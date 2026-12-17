@@ -44,7 +44,7 @@ A Durable Object has one alarm, so the room keeps a small queue of due times and
 | Claim window maximum | `rules.claimWindowMs.max` (8 s) | pass for silent seats, `resolveClaims` |
 | Auto-discard after 敲 | 600 ms | emit the forced discard or kong |
 | Bot thinking | 0.8 to 1.5 s | `botAction` for the bot's seat |
-| Turn nudge | 20 s | send a nudge in the view |
+| Turn nudge | 30 s, then 60 s and 90 s | add a `Nudged { seat, n }` public event; the app picks the line |
 
 ## Claim windows
 

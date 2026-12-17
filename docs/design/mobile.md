@@ -95,6 +95,9 @@ type World = {
   flowerArt: Record<FlowerName, ComponentType>;   // e.g. Eight Immortals: one emblem per flower tile
   markers: { dealer: ComponentType; ready: ComponentType };
   lines: Partial<Record<'pung' | 'kong' | 'chow' | 'win' | 'selfWin' | 'ready', { en: string[]; zh: string[] }>>;
+  nudges: { en: string[]; zh: string[] };          // {name} the slow player, {speaker} the teasing figure
+  quickLines: { en: string[]; zh: string[] };      // exactly 12, same order in both languages
+  reactions: Record<'twoMouths' | 'kongWin' | 'dealIn' | 'leziHand' | 'drawnHand', { en: string[]; zh: string[] }>;
 };
 ```
 
@@ -102,6 +105,21 @@ type World = {
 - **Lobby:** the creator changes the table's world and theme; each player picks a figure from the cast. Changing the world keeps each player's slot, so everyone gets the matching figure in the new cast.
 - **At the table:** the table's look wins over the phone's own picks, so every phone shows the same names, figures and backdrop.
 - **Spoken lines:** each world gives its figures their own calls for 碰, 杠, 吃, 胡, 自摸 and 敲 in English and Chinese, spoken in the figure's voice with 80 Points' voice settings. Tang Poets greet a win with a public-domain line of the poet's own verse.
+- **Lines:** every world has its own nudges (at least 6), 12 💬 quick lines and reactions, in English and Chinese; themes add a few nudges of their own. Lines are written in the world's voice; Shikumen Lane and Summer Night use Shanghainese in Chinese. A unit test checks every world has every line in both languages. Sample nudges:
+
+  | World | Sample nudge |
+  | --- | --- |
+  | Classic | "Wake up, {name}! The tiles won't play themselves!" |
+  | Four Symbols | "{speaker} breathes fire. Your move, {name}!" / "{name}, even the Black Tortoise moves faster!" |
+  | Old Shanghai | "{name}, the band has played three songs already!" / "{name}，电车都开过三班了！" |
+  | Shikumen Lane | "{name}，侬睏着啦？快点出牌！" / "{name}，阿姨饭都烧好了！" |
+  | Summer Night | "{name}，西瓜都要晒熟了！" / "{name}, the ice lolly is melting!" |
+  | Eight Immortals | "{name}, even Zhang Guolao riding backwards on his donkey is faster!" |
+  | Four Beauties | "{name}, Xi Shi has washed all the silk in the river already!" |
+  | Tang Poets | "{speaker} has finished a whole poem, {name}!" / "{name}，床前明月光都照到天亮了！" |
+  | Strange Tales | "{name}, the fox spirit is getting bored. Careful!" / "{name}，鬼都等得不耐烦了！" |
+
+- **Speech bubbles** follow 80 Points: calls in a starburst, quick lines in chat bubbles, nudges in dashed thought clouds, coloured to the world.
 - **Themes** add overlays only: hats on figures, a backdrop layer, effects on a win and on the result screen (snow, firecrackers, the full moon). `autoTheme(date)` checks Christmas (Dec 1 to Jan 6), then the lunar table for Chinese New Year (小年 to 元宵) and Mid-Autumn (the week around 八月十五).
 - **Order of work:** Classic ships with the game; the other eight worlds follow one per PR, each with its cast, backdrop, tile style and back, flower art and lines.
 

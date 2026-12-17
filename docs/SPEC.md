@@ -227,12 +227,16 @@ No accounts in v1: a player is a name plus a device token, so a dropped player c
 - A "three mouths" counter appears between two seats from the second mouth, so the table sees liability coming.
 - Your hand highlights the tiles that win when you are ready (a "waiting on" strip).
 - Sounds and haptics for your turn, claims (spoken "碰!", "杠!", "吃!", "胡!"), and a win.
+- **Spoken lines and speech bubbles**, as in 80 Points: every call is spoken in the voice of the caller's figure and shown in a bubble by the seat until the next line. The 🔊 voice menu and the EN / 中 switch work the same way.
+- **Nudges:** after 30 seconds with no move on a player's turn, another seat's figure teases them in the world's voice, up to 3 times (at 30, 60 and 90 seconds), with a phone buzz. The theme adds a few lines of its own (Christmas, Chinese New Year, Mid-Autumn). Claim windows have their own short timer and are never nudged.
+- **💬 panel:** 12 ready-made lines for each world, in its own voice (no free typing), plus the same 16 flying emoji as 80 Points (😂 👍 😡 🔥 😭 🎉 🤔 😎 🐢 💤 🤡 🙈 🐒 💩 ❤️ 👏), at most one throw per player every 0.7 seconds. The server only carries the line or emoji number.
+- **Mahjong-aware lines:** the table reacts to the game in the world's voice, at most once a hand each: a jab when two players reach 2 mouths ("Who's feeding whom? That's two mouths already!"), a cheer on a 杠开, a groan when someone discards the winning tile, a gasp at a 勒子 hand, and a sigh on a drawn hand.
 
 ### Worlds and themes
 
 As in 80 Points, a table has a **world** and a **theme**, chosen by its creator and seen by everyone at the table.
 
-- **A world** decides who sits at the table and what it looks like: the cast of figures players pick from (with names in English and Chinese, and a man's or woman's voice), computer players' names, the table cloth and backdrop, the tile backs, the dealer marker, the 敲 marker, the art on the eight flower tiles, and each figure's spoken lines for 碰, 杠, 吃, 胡 and 自摸.
+- **A world** decides who sits at the table and what it looks like: the cast of figures players pick from (with names in English and Chinese, and a man's or woman's voice), computer players' names, the table cloth and backdrop, the tile backs, the dealer marker, the 敲 marker, the art on the eight flower tiles, and each figure's spoken lines: calls for 碰, 杠, 吃, 胡, 自摸 and 敲, nudge lines, the 12 💬 quick lines, and the mahjong-aware reactions (see Table feel).
 - **A theme** is laid over any world: Christmas adds hats, snow and decorations, and so on.
 - **The tiles carry the world too.** Each world styles the tile body (material, colour, edge and face background), the tile backs and the art on the eight flower tiles. The marks on suit, wind and dragon tiles (numbers, dots, bamboo, characters) keep the same shapes in every world, so they always read at a glance; only their ink colours may shift to suit the body, and they keep the usual contrast (see the table below).
 - **The look never changes the game.** The rules engine never sees the world or theme.
