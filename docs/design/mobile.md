@@ -106,8 +106,8 @@ Every tile has a label ("Five of bamboo", "Red dragon 中"). Colour is never the
 
 Pure logic (sorting, layout, claim bar state) tested with Vitest, as in 80 Points; full hands checked in the web build against `wrangler dev` with three bots.
 
-## Open questions
+## Questions (answered)
 
-1. Landscape by default, or portrait like 80 Points? Proposed: landscape on phones, both on tablets.
-2. Tile faces: traditional characters (一万, 東) or simplified (一万, 东)? Proposed: simplified.
-3. The order the worlds are built in: see SPEC.md Open question 16.
+1. Landscape by default, or portrait like 80 Points? Accepted (Dec 17, 2026): landscape on phones, both on tablets.
+2. Tile faces: traditional characters (一万, 東) or simplified (一万, 东)? Accepted (Dec 17, 2026): simplified.
+3. The order the worlds are built in: see SPEC.md Rules question 16.

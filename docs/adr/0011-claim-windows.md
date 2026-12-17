@@ -22,7 +22,7 @@ Option 1:
 
 - After each discard the room opens a window. Every seat sees the same short "waiting" pause (proposed minimum 1.2 seconds, maximum 8 seconds).
 - Only seats with a legal claim get buttons, sent in their own view. A seat with no claim gets nothing, so its view looks the same either way.
-- Answers are collected, not applied. When the window closes, the engine applies the highest priority claim: 胡 first (ties as Open question 4 in SPEC.md), then 碰 or 杠, then 吃.
+- Answers are collected, not applied. When the window closes, the engine applies the highest priority claim: 胡 first (ties as Rules question 4 in SPEC.md), then 碰 or 杠, then 吃.
 - A seat that has not answered when the maximum is reached passes automatically.
 - A player may turn on **auto-pass** for 吃 and 碰 to speed up play; 胡 is never auto-passed (and after 敲 it is taken automatically, ADR 0007).
 - Computer players answer within the window like everyone else.

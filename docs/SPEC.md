@@ -1,18 +1,18 @@
 # Shanghai Mahjong (上海麻将): rules spec and design
 
-Last updated Dec 17, 2026 (worlds and themes added)
+Last updated Dec 17, 2026 (rules questions answered)
 
 ## Overview
 
 Shanghai Mahjong is a four-player game with 144 tiles. Its character comes from counting flowers (算花), capping big hands with 勒子 (also called 辣子), letting chow, pung and kong count toward flowers, and the "three mouths" (三口包) liability rule. The first version is a phone game where four friends join one table by invitation and each plays from their own phone, simulating real play at the table. It follows the same approach and stack as 80 Points.
 
-- **Who plays:** 4 seats, filled by friends invited by link through text message, email or a phone contact. Computer players may fill empty seats (see Open questions).
+- **Who plays:** 4 seats, filled by friends invited by link through text message, email or a phone contact. Computer players may fill empty seats (see Rules questions).
 - **What it simulates:** the deal, flower replacement from the back of the wall, live claims on every discard (胡, 碰, 杠, 吃) with the table's priority, and flower counting at the end of each hand.
 - **Two rule sets:** 清混碰 and 敲麻, chosen per table before the game. Platforms and tables tune details between the two; each tunable detail is a table setting (ADR 0012).
 - **Scores, not money.** The app keeps a running score in points. It never handles stakes or payments.
 - **Out of scope for v1:** strangers matchmaking, rankings, the opening tile exchange or "burying" some online versions add, and seven pairs (七小对).
 
-Rules below are recorded as Wei Ru described them. Where a rule is missing or ambiguous, the gap is listed under Open questions with a **proposed default** in bold, so the engine can be designed now and the numbers changed in one place once confirmed.
+Rules below are recorded as Wei Ru described them. Where a rule was missing or ambiguous, the gap is listed under Rules questions with the answer Wei Ru accepted, and the engine reads each one from the table's config so it can change in one place.
 
 ## Rules spec
 
@@ -55,7 +55,7 @@ Winds and dragons together are honours (字牌).
 
 - The tiles are shuffled and built into the wall. The dealer takes 14 tiles; the other three take 13 each. The app simulates the deal in blocks so it feels like the table.
 - **First dealer:** chosen at random for the first hand (a dice roll at a real table).
-- **Later dealers:** the winner usually keeps or takes the deal (连庄/接庄); the exact rule is a table setting (Open question 1).
+- **Later dealers:** the winner usually keeps or takes the deal (连庄/接庄); the exact rule is a table setting (Rules question 1).
 - **Flower replacement (补花):** any flower in a starting hand is laid face up and replaced from the back of the wall, starting with the dealer and going in turn order, repeated until nobody holds a flower. A flower drawn later in the hand is laid out and replaced at once, before discarding.
 - The dealer then discards first, without drawing.
 
@@ -66,23 +66,23 @@ Winds and dragons together are honours (字牌).
   - **Win (胡)** on the discard: any seat.
   - **Pung (碰)** or **exposed kong (杠)**: any seat.
   - **Chow (吃)**: only the next player.
-- **Priority:** 胡 beats 碰 and 杠, which beat 吃. Pung and kong beat chow even when the chow is claimed first. If two players claim a win on the same discard, see Open question 4.
+- **Priority:** 胡 beats 碰 and 杠, which beat 吃. Pung and kong beat chow even when the chow is claimed first. If two players claim a win on the same discard, see Rules question 4.
 - A claim takes the turn: the claimer shows the meld and discards (after a kong, they first draw a replacement tile). Play then continues from the claimer's next player, so seats in between are skipped.
 - **Kongs:** every kong, exposed or concealed, draws a replacement tile from the back of the wall.
-- **Kong robbing** (抢杠): whether another player may win on the tile added to an exposed pung is Open question 5.
+- **Kong robbing** (抢杠): whether another player may win on the tile added to an exposed pung is Rules question 5.
 - The app gives each claim a short window, and nobody can see who could have claimed (see ADR 0011).
 
 ### Winning hands
 
 - **Standard shape:** four sets plus a pair (3+3+3+3+2). Sets may be chows, pungs or kongs, shown or concealed. A kong counts as a set of three for the shape and draws an extra tile.
 - **No seven pairs** (七小对) in the default rules.
-- **Exception, 乱风向:** a hand made entirely of honours in any arrangement (Open question 7).
+- **Exception, 乱风向:** a hand made entirely of honours in any arrangement (Rules question 7).
 - **What counts as a win also depends on the rule set:** in 清混碰 only the big patterns below may win; in 敲麻 a player must have declared 敲 (see the variants below).
 - The app checks every win. A player cannot declare a hand that doesn't win, so a false win (诈胡) can't happen in the app.
 
 ### Patterns (番型)
 
-Named as Wei Ru listed them. Platforms differ in names and grouping; the value of each is a table setting (Open question 9).
+Named as Wei Ru listed them. Platforms differ in names and grouping; the value of each is a table setting (Rules question 9).
 
 | Pattern | Meaning |
 | --- | --- |
@@ -105,18 +105,18 @@ A hand's value is its flowers. Sources of flowers, as described:
 - Depending on the rules, honour pungs, concealed pungs, exposed kongs and concealed kongs also convert into flowers. Dragons (中发白) usually count more than winds (东南西北).
 - Some rules add base flowers (底花) to every win, and a fixed amount for a win with no flowers at all (无花果).
 
-The exact table is Open question 8.
+The exact table is Rules question 8.
 
 ### 勒子 / 辣子 and the cap
 
 - High patterns usually score a fixed 勒子 value (or a number of 勒子) instead of counting flowers, and 勒子 also caps what a single hand can cost, so one hand cannot swing the game out of control.
-- How many flowers one 勒子 is worth, and which patterns score 1 or 2 勒子, are Open question 9.
+- How many flowers one 勒子 is worth, and which patterns score 1 or 2 勒子, are Rules question 9.
 
 ### Settling a hand
 
 - **Self-drawn win (自摸):** each of the other three pays the winner the hand's value.
-- **Win on a discard (点炮):** who pays, and how much, is Open question 10.
-- **Exhausted wall (荒庄):** nobody wins and nobody pays (Open question 11).
+- **Win on a discard (点炮):** who pays, and how much, is Rules question 10.
+- **Exhausted wall (荒庄):** nobody wins and nobody pays (Rules question 11).
 - The payment per player never exceeds the 勒子 cap.
 
 ### Three mouths (三口包)
@@ -124,12 +124,12 @@ The exact table is Open question 8.
 - When the melds one player has taken from another player's discards (chows, pungs and kongs together) reach 3, the feeding player becomes liable (包) for that player.
 - If the player who was fed wins, the liable player pays according to the table's choice, agreed before the game:
   - **大包 (full liability):** the liable player pays everything the other two would have paid as well.
-  - **小包 (partial liability):** the details are Open question 12.
+  - **小包 (partial liability):** the details are Rules question 12.
 - The app counts mouths between every pair of players and shows them, so nobody has to remember.
 
 ### Rule set: 清混碰
 
-- The default 上海 table game. Only the big patterns may win: 混一色, 清一色, 碰碰胡 and their combinations, plus 乱风向 and 全风向. An ordinary mixed hand (平胡) cannot win (Open question 6).
+- The default 上海 table game. Only the big patterns may win: 混一色, 清一色, 碰碰胡 and their combinations, plus 乱风向 and 全风向. An ordinary mixed hand (平胡) cannot win (Rules question 6).
 - Flower counting and 勒子 apply as above.
 
 ### Rule set: 敲麻
@@ -140,23 +140,23 @@ The exact table is Open question 8.
   - They cannot pass on a winning tile (no 漏胡) and cannot change their wait.
   - When they draw the fourth tile of one of their pungs, they must kong it.
 - A false win carries a heavy penalty at a real table. The app checks every win, so a false win cannot be declared.
-- Whether ordinary hands may win once ready, and the bonus for 敲, are Open question 6.
+- Whether ordinary hands may win once ready, and the bonus for 敲, are Rules question 6.
 
 ### Ending the game
 
-- A game is a run of hands with a running score for each player. When it ends is Open question 13.
+- A game is a run of hands with a running score for each player. When it ends is Rules question 13.
 
-## Open questions
+## Rules questions (answered)
 
-Each has a proposed default in bold. Answering these updates the spec; the engine reads every one of them from the table's rules config (ADR 0012), so changing a number is a config change, not a rewrite.
+All answered by Wei Ru on Dec 17, 2026: 8 confirmed, 3 and 5 made table settings, and every other proposal accepted for now. They stay listed here so they can be revisited; the engine reads every one of them from the table's rules config (ADR 0012), so changing a number is a config change, not a rewrite.
 
-1. **Dealer rotation.** **Proposed: the winner deals next (接庄); a dealer who wins keeps the deal (连庄); after a drawn hand the dealer keeps the deal.** Alternatives: the deal always passes to the next seat unless the dealer wins.
-2. **Dealing simulation.** **Proposed: the app animates the dice and dealing in blocks of 4, then the dealer's 14th tile, then flower replacement. No real wall-breaking position.**
+1. **Dealer rotation.** **Accepted: the winner deals next (接庄); a dealer who wins keeps the deal (连庄); after a drawn hand the dealer keeps the deal.** Alternatives: the deal always passes to the next seat unless the dealer wins.
+2. **Dealing simulation.** **Accepted: the app animates the dice and dealing in blocks of 4, then the dealer's 14th tile, then flower replacement. No real wall-breaking position.**
 3. **End of the wall.** **Decided by Wei Ru: a table setting.** Default: play to the last tile. The creator can choose to keep the last 16 tiles back instead.
-4. **Two wins on one discard.** **Proposed: only the first seat in turn order after the discarder wins (截胡).** Alternative: both win and the discarder pays both.
+4. **Two wins on one discard.** **Accepted: only the first seat in turn order after the discarder wins (截胡).** Alternative: both win and the discarder pays both.
 5. **Robbing a kong (抢杠胡).** **Decided by Wei Ru: a table setting.** Default: on, when a player adds a tile to an exposed pung, and the kong player pays as if they had discarded it. The creator can turn it off.
-6. **What may win in each rule set.** **Proposed: in 清混碰, only 混一色, 清一色, 碰碰胡 (and their combinations), 乱风向 and 全风向. In 敲麻, any standard hand may win after 敲.**
-7. **乱风向.** **Proposed: any 14 honour tiles, in any arrangement, win.**
+6. **What may win in each rule set.** **Accepted: in 清混碰, only 混一色, 清一色, 碰碰胡 (and their combinations), 乱风向 and 全风向. In 敲麻, any standard hand may win after 敲.**
+7. **乱风向.** **Accepted: any 14 honour tiles, in any arrangement, win.**
 8. **Flower values.** **Confirmed by Wei Ru, Dec 17, 2026:**
 
    | Source | Flowers |
@@ -174,9 +174,9 @@ Each has a proposed default in bold. Answering these updates the spec; the engin
    | Win with no flowers (无花果) | counts as 10 |
 
    The seat's own wind counts no extra.
-9. **Patterns, 勒子 and the cap.** **Proposed: 1 勒子 = 20 flowers, and one player's payment per hand is capped at 1 勒子 (a table can choose 2).** Pattern values:
+9. **Patterns, 勒子 and the cap.** **Accepted: 1 勒子 = 20 flowers, and one player's payment per hand is capped at 1 勒子 (a table can choose 2).** Pattern values:
 
-   | Pattern | Proposed value |
+   | Pattern | Value |
    | --- | --- |
    | 门清 | flowers x2 |
    | 杠开 | flowers x2 |
@@ -187,13 +187,13 @@ Each has a proposed default in bold. Answering these updates the spec; the engin
    | 清碰, 全风向, 乱风向 | 2 勒子 (only when the cap is 2; otherwise 1) |
 
    Multipliers stack (for example 门清 混一色 is x4) until they reach the cap.
-10. **Paying for a discard win.** **Proposed: the discarder alone pays the hand's value; the other two pay nothing.** Alternative: all three pay and the discarder pays double.
-11. **Drawn hand (荒庄).** **Proposed: no payments, the dealer keeps the deal.**
-12. **小包.** **Proposed: under 小包 the liable player pays their own share plus the share of whichever other player would have paid; under 大包 they pay all three shares.** Also: do mouths reset after each hand? **Proposed: yes.** Does a liable player's discard win also count? **Proposed: yes, they pay as the discarder in any case.**
-13. **End of the game.** **Proposed: a game is four rounds (东风圈 to 北风圈), each round ending when the deal has passed all four seats, with the final score shown. The table can also end early by agreement.**
-14. **Computer players.** **Proposed: in v1, the table creator can fill an empty seat with a simple computer player, so three friends (or one person learning) can play.** 80 Points left bots for later; mahjong needs four seats more often.
-15. **Opening exchange or burying (换牌/埋牌).** **Proposed: out of scope for v1.**
-16. **Order of the worlds.** All nine under Worlds and themes are wanted (Zodiac was dropped). **Proposed order: Classic with the game, then Old Shanghai, Shikumen Lane, Summer Night by the Road, Four Symbols, Eight Immortals, Four Beauties, Tang Poets, Strange Tales, one per PR.**
+10. **Paying for a discard win.** **Accepted: the discarder alone pays the hand's value; the other two pay nothing.** Alternative: all three pay and the discarder pays double.
+11. **Drawn hand (荒庄).** **Accepted: no payments, the dealer keeps the deal.**
+12. **小包.** **Accepted: under 小包 the liable player pays their own share plus the share of whichever other player would have paid; under 大包 they pay all three shares.** Also: do mouths reset after each hand? **Accepted: yes.** Does a liable player's discard win also count? **Accepted: yes, they pay as the discarder in any case.**
+13. **End of the game.** **Accepted: a game is four rounds (东风圈 to 北风圈), each round ending when the deal has passed all four seats, with the final score shown. The table can also end early by agreement.**
+14. **Computer players.** **Accepted: in v1, the table creator can fill an empty seat with a simple computer player, so three friends (or one person learning) can play.** 80 Points left bots for later; mahjong needs four seats more often.
+15. **Opening exchange or burying (换牌/埋牌).** **Accepted: out of scope for v1.**
+16. **Order of the worlds.** All nine under Worlds and themes are wanted (Zodiac was dropped). **Accepted order: Classic with the game, then Old Shanghai, Shikumen Lane, Summer Night by the Road, Four Symbols, Eight Immortals, Four Beauties, Tang Poets, Strange Tales, one per PR.**
 
 ## Product design
 
@@ -293,7 +293,7 @@ flowchart LR
 
 ## Milestones
 
-1. **Rules settled.** Open questions answered and this spec updated.
+1. **Rules settled.** Rules questions answered and this spec updated.
 2. **Rules engine.** Tiles, deal, flowers, claims, win detection, patterns, flowers, 勒子, liability and settlement, with a test for every rule above. No UI.
 3. **One-phone prototype.** One person plays against three computer players on one phone, to feel out the rules and the tile layout.
 4. **Online table.** Game server, lobby, invite link and share sheet; four phones play a full game.

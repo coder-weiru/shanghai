@@ -90,7 +90,7 @@ DEALING -> FLOWERS -> TURN <-> CLAIM_WINDOW
 The seat to act has 14 tiles (counting melds as 3). It has just drawn (`Drawn`), claimed (no draw), or is the dealer at the start. Legal actions:
 
 - `SelfWin` if `isWin(hand, melds, config)`.
-- `ConcealedKong { kind }` with four in hand; `AddedKong { kind }` onto its own exposed pung. Both draw from the back (`Drawn { replacement: true }`). An added kong first opens a robbing window if `config.robKong` (SPEC Open question 5).
+- `ConcealedKong { kind }` with four in hand; `AddedKong { kind }` onto its own exposed pung. Both draw from the back (`Drawn { replacement: true }`). An added kong first opens a robbing window if `config.robKong` (SPEC Rules question 5).
 - `Ready` (敲) in the 敲麻 preset when the hand is one tile from winning and not yet ready.
 - `Discard { tile }`. After 敲, the only legal discard is the tile just drawn, and the engine emits it automatically (ADR 0007); a forced kong of a 4th tile is emitted the same way.
 
@@ -188,7 +188,7 @@ type RulesConfig = {
   robKong: boolean;                            // lobby setting, default true
   multipleWins: 'first' | 'all';
   reservedTiles: 0 | 16;                       // lobby setting, default 0
-  flowerValues: FlowerValues;                  // SPEC Open question 8
+  flowerValues: FlowerValues;                  // SPEC Rules question 8
   baseFlowers: number; noFlowerValue: number;
   patterns: Record<PatternName, { times: number } | { lezi: number }>;
   leziFlowers: number; leziCap: 1 | 2;
@@ -213,7 +213,7 @@ Each event carries `v` (engine event version).
 
 Per ADR 0016: rule tests per SPEC section for both presets; table-driven scoring tests; property tests (tiles conserved, `winningTiles` matches brute force, transfers sum to zero, `legalActions` never empty for the seat to act); 10,000 simulated bot games per preset with no errors or stuck phases; golden hands from real play.
 
-## Open questions
+## Questions (answered)
 
-1. When a hand splits several ways, is "highest value" the right choice, or does the table always use a fixed reading? Proposed: highest value.
-2. Do 门清 and 杠开 count when the hand scores a fixed 勒子 pattern? Proposed: no, a fixed 勒子 value ignores multipliers.
+1. When a hand splits several ways, is "highest value" the right choice, or does the table always use a fixed reading? Accepted (Dec 17, 2026): highest value.
+2. Do 门清 and 杠开 count when the hand scores a fixed 勒子 pattern? Accepted (Dec 17, 2026): no, a fixed 勒子 value ignores multipliers.
