@@ -35,8 +35,10 @@ type Tile =
   | { id: TileId; kind: KindIndex; copy: 0|1|2|3 }
   | { id: TileId; flower: FlowerName };
 type KindIndex = number; // 0..33: 0-8 万, 9-17 条, 18-26 筒, 27-30 winds, 31-33 dragons
-type TileId = string;    // e.g. "m5-2", "E-0", "R-3", "F-plum"
+type TileId = number;    // 0..143: ids 0..135 are kind * 4 + copy, 136..143 are the eight flowers
 ```
+
+(Built as numbers rather than strings: they are small in views and logs, and `kind = id >> 2`.)
 
 Hands are also kept as a count vector `number[34]`, which is what win detection and scoring work on.
 
@@ -209,9 +211,34 @@ type RulesConfig = {
 
 Each event carries `v` (engine event version).
 
+## Implementation status (first engine PR)
+
+Built in `packages/engine`, pure TypeScript with no dependencies:
+
+| File | What it does |
+| --- | --- |
+| `tiles.ts` | Tile ids, kinds, names, counting. |
+| `config.ts` | `RulesConfig`, the 清混碰 and 敲麻 presets with the accepted defaults, `makeConfig`. |
+| `shuffle.ts` | Seeded xoshiro128** and Fisher-Yates (same generator as 80 Points). Seeds are 32 hex characters in events. |
+| `win.ts` | Every split of a hand into sets and a pair. |
+| `scoring.ts` | Patterns, flower items, multipliers, 勒子 and the cap; `scoreWin` picks the most valuable reading allowed by the rule set. |
+| `settle.ts` | Payers for 自摸, 点炮 and robbed kongs, and 三口包 under 大包 or 小包. |
+| `game.ts` | State, actions, events, `decide`, `apply`, `replay`, `legalActions`, `forcedAction` (敲), `winningKinds`, `allAnswered`, `act`. |
+| `view.ts` | `viewFor`: own hand, others' counts, concealed kongs hidden from others until the hand ends. |
+| `bot.ts` | `shanten` and `botAction`: wins, kongs, claims that lower its cost, flush chasing in 清混碰, 敲 when ready. |
+
+Differences from the sketch above:
+
+- The deal and the starting flower replacement happen inside `HandStarted` (the same seed always gives the same result), so the server animates them from the view rather than from one event per block.
+- Actions are `startHand { seed }`, `discard { tile, ready? }` (敲 is declared with a discard), `kong { kind }` (concealed or added, worked out by the engine), `selfWin`, `claim`, `pass`, and the room's `closeClaims`, which passes silent seats, takes forced wins for ready seats, and resolves the window.
+- Events are `HandStarted`, `Drew`, `FlowerOut`, `Discarded`, `ClaimAnswered`, `Melded`, `KongDeclared`, `RobWindow`, `Won` (with settlement worked out in `apply`) and `HandExhausted`.
+- Game length counts the times the deal changes hands: four rounds is 16 changes.
+
 ## Testing
 
-Per ADR 0016: rule tests per SPEC section for both presets; table-driven scoring tests; property tests (tiles conserved, `winningTiles` matches brute force, transfers sum to zero, `legalActions` never empty for the seat to act); 10,000 simulated bot games per preset with no errors or stuck phases; golden hands from real play.
+Per ADR 0016 (all in `packages/engine/test`, 47 tests): rule and flow tests for deals, claims and priority, chow only from the player before, two wins on one discard, kongs and 杠开, 抢杠胡, 敲 (ready check, locked discards, forced wins) and the end of the wall; table tests for every flower source, pattern, the cap and both rule sets; settlement and liability tests; and fast-check simulations where four bots play 12 games of 8 hands per preset (`SIM_GAMES` raises it), checking every tile after every step and that scores sum to zero.
+
+The original plan: rule tests per SPEC section for both presets; table-driven scoring tests; property tests (tiles conserved, `winningTiles` matches brute force, transfers sum to zero, `legalActions` never empty for the seat to act); 10,000 simulated bot games per preset with no errors or stuck phases; golden hands from real play.
 
 ## Questions (answered)
 
