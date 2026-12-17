@@ -185,9 +185,9 @@ type RulesConfig = {
   requireReady: boolean;                       // 敲麻: true
   sevenPairs: false;
   luanFengXiang: boolean;
-  robKong: boolean;
+  robKong: boolean;                            // lobby setting, default true
   multipleWins: 'first' | 'all';
-  reservedTiles: number;                       // default 0
+  reservedTiles: 0 | 16;                       // lobby setting, default 0
   flowerValues: FlowerValues;                  // SPEC Open question 8
   baseFlowers: number; noFlowerValue: number;
   patterns: Record<PatternName, { times: number } | { lezi: number }>;

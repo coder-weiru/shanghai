@@ -152,9 +152,9 @@ Each has a proposed default in bold. Answering these updates the spec; the engin
 
 1. **Dealer rotation.** **Proposed: the winner deals next (接庄); a dealer who wins keeps the deal (连庄); after a drawn hand the dealer keeps the deal.** Alternatives: the deal always passes to the next seat unless the dealer wins.
 2. **Dealing simulation.** **Proposed: the app animates the dice and dealing in blocks of 4, then the dealer's 14th tile, then flower replacement. No real wall-breaking position.**
-3. **End of the wall.** **Proposed: play to the last tile, with no reserved tiles at the end.** Some tables keep the last 16 tiles back.
+3. **End of the wall.** **Decided by Wei Ru: a table setting.** Default: play to the last tile. The creator can choose to keep the last 16 tiles back instead.
 4. **Two wins on one discard.** **Proposed: only the first seat in turn order after the discarder wins (截胡).** Alternative: both win and the discarder pays both.
-5. **Robbing a kong (抢杠胡).** **Proposed: allowed when a player adds a tile to an exposed pung; the kong player pays as if they discarded it.**
+5. **Robbing a kong (抢杠胡).** **Decided by Wei Ru: a table setting.** Default: on, when a player adds a tile to an exposed pung, and the kong player pays as if they had discarded it. The creator can turn it off.
 6. **What may win in each rule set.** **Proposed: in 清混碰, only 混一色, 清一色, 碰碰胡 (and their combinations), 乱风向 and 全风向. In 敲麻, any standard hand may win after 敲.**
 7. **乱风向.** **Proposed: any 14 honour tiles, in any arrangement, win.**
 8. **Flower values.** **Confirmed by Wei Ru, Dec 17, 2026:**
@@ -204,7 +204,7 @@ One player creates a table and shares an invite link; when four seats are filled
 1. The creator opens the app, picks a display name, and taps **New table**.
 2. The app makes a short table code and an invite link, and opens the phone's share sheet so the link can go by text message, email or any chat app.
 3. A friend taps the link. It opens the app if installed (or the web version as a fallback), asks for a name, and seats them.
-4. The lobby shows four seats around a table. Each player picks a figure from the table's world. The creator picks the world and theme, the rule set (清混碰 or 敲麻), the 勒子 cap, 大包 or 小包, and can fill empty seats with computer players.
+4. The lobby shows four seats around a table. Each player picks a figure from the table's world. The creator picks the world and theme, the rule set (清混碰 or 敲麻), the 勒子 cap, 大包 or 小包, playing to the last tile or keeping 16 back, and 抢杠胡 on or off, and can fill empty seats with computer players.
 5. When all four seats are full, the creator taps **Start**.
 
 No accounts in v1: a player is a name plus a device token, so a dropped player can rejoin the same seat from the same phone.
