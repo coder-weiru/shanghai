@@ -12,7 +12,7 @@ One Worker and one `TableRoom` Durable Object per table. The room owns the event
 
 | Route | Job |
 | --- | --- |
-| `POST /api/tables` | Create a table; returns the code and the creator's token. |
+| `POST /api/tables` | Create a table with the creator's look (world and theme); returns the code and the creator's token. |
 | `GET /api/tables/:code/ws` | WebSocket upgrade into the room. |
 | `GET /t/:code` | Invite page: open in the app, or play in the browser. |
 | other paths | The web build of the app. |
@@ -21,7 +21,8 @@ One Worker and one `TableRoom` Durable Object per table. The room owns the event
 
 - `events(id INTEGER PRIMARY KEY, v, type, body)`: the log.
 - `seats(seat, token_hash, name, bot)`.
-- `meta(key, value)`: rules config, created time, creator token hash.
+- `meta(key, value)`: rules config, look (world and theme, ADR 0018), created time, creator token hash.
+- `seats` also stores each player's figure slot.
 - The current `GameState` is cached in memory and rebuilt from the log after the room wakes.
 
 ## Handling an action

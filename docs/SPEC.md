@@ -1,6 +1,6 @@
 # Shanghai Mahjong (上海麻将): rules spec and design
 
-Last updated Dec 17, 2026
+Last updated Dec 17, 2026 (worlds and themes added)
 
 ## Overview
 
@@ -193,6 +193,8 @@ Each has a proposed default in bold. Answering these updates the spec; the engin
 13. **End of the game.** **Proposed: a game is four rounds (东风圈 to 北风圈), each round ending when the deal has passed all four seats, with the final score shown. The table can also end early by agreement.**
 14. **Computer players.** **Proposed: in v1, the table creator can fill an empty seat with a simple computer player, so three friends (or one person learning) can play.** 80 Points left bots for later; mahjong needs four seats more often.
 15. **Opening exchange or burying (换牌/埋牌).** **Proposed: out of scope for v1.**
+16. **Which worlds to build.** The candidates are listed under Worlds and themes. **Proposed: build Classic, Four Symbols, Old Shanghai and Eight Immortals first; keep the others for later.**
+17. **Themes beyond Christmas.** **Proposed: Everyday, Christmas, Spring Festival and Mid-Autumn, with Auto picking by date.**
 
 ## Product design
 
@@ -203,7 +205,7 @@ One player creates a table and shares an invite link; when four seats are filled
 1. The creator opens the app, picks a display name, and taps **New table**.
 2. The app makes a short table code and an invite link, and opens the phone's share sheet so the link can go by text message, email or any chat app.
 3. A friend taps the link. It opens the app if installed (or the web version as a fallback), asks for a name, and seats them.
-4. The lobby shows four seats around a table. The creator picks the rule set (清混碰 or 敲麻), the 勒子 cap, 大包 or 小包, and can fill empty seats with computer players.
+4. The lobby shows four seats around a table. Each player picks a figure from the table's world. The creator picks the world and theme, the rule set (清混碰 or 敲麻), the 勒子 cap, 大包 or 小包, and can fill empty seats with computer players.
 5. When all four seats are full, the creator taps **Start**.
 
 No accounts in v1: a player is a name plus a device token, so a dropped player can rejoin the same seat from the same phone.
@@ -212,8 +214,8 @@ No accounts in v1: a player is a name plus a device token, so a dropped player c
 
 | Screen | What the player sees and does |
 | --- | --- |
-| Home | New table, join by code, resume a game in progress. |
-| Lobby | Four seats with wind labels, share link, rule settings (creator only), Start. |
+| Home | New table, join by code, resume a game in progress. A ⚙️ picker sets this phone's World, Theme and language; new tables start with this phone's World and Theme. |
+| Lobby | Four seats with wind labels and each player's figure, share link, Start. Behind ⚙️: the rule settings and the table's World and Theme, which only the creator can change. Every player at the table sees that look, so names and figures match. Language stays each player's own. |
 | Deal | Dice roll for the first dealer, tiles arriving in blocks, flowers flying out and being replaced. |
 | Play | Your hand along the bottom, sorted by suit; tap a tile to select, tap again (or swipe up) to discard. Each seat's melds and flowers in front of it, discards in rows in the middle. Claim buttons (胡, 杠, 碰, 吃) appear only when you can make them, with a countdown ring. |
 | 敲 | In 敲麻, an **敲** button appears when your hand is ready; your marker stands up and your hand locks. |
@@ -226,6 +228,42 @@ No accounts in v1: a player is a name plus a device token, so a dropped player c
 - A "three mouths" counter appears between two seats from the second mouth, so the table sees liability coming.
 - Your hand highlights the tiles that win when you are ready (a "waiting on" strip).
 - Sounds and haptics for your turn, claims (spoken "碰!", "杠!", "吃!", "胡!"), and a win.
+
+### Worlds and themes
+
+As in 80 Points, a table has a **world** and a **theme**, chosen by its creator and seen by everyone at the table.
+
+- **A world** decides who sits at the table and what it looks like: the cast of figures players pick from (with names in English and Chinese, and a man's or woman's voice), computer players' names, the table cloth and backdrop, the tile backs, the dealer marker, the 敲 marker, the art on the eight flower tiles, and each figure's spoken lines for 碰, 杠, 吃, 胡 and 自摸.
+- **A theme** is laid over any world: Christmas adds hats, snow and decorations, and so on.
+- **The look never changes the game.** Tile faces for suits, winds and dragons stay standard and readable in every world; only the backs, flower art and surroundings change. The rules engine never sees the world or theme.
+- **Language** (EN / 中) stays each player's own choice.
+
+**Worlds: different from 80 Points.** 80 Points has Classic, Three Kingdoms, Time-Travel Squad, Water Margin, Red Chamber and Journey to the West. Mahjong gets its own set, none of them repeated. Candidates for Wei Ru to choose from (Open question 16):
+
+| World | Cast (examples) | Look | Why it fits mahjong |
+| --- | --- | --- | --- |
+| 🀄 Classic (经典) | Friendly animal figures, different from 80 Points' (Panda, Crane, Carp, Cat...) | Green felt, ivory tiles | The plain default. |
+| 🐉 Four Symbols (四象) | Azure Dragon 青龙, Vermilion Bird 朱雀, White Tiger 白虎, Black Tortoise 玄武, and their attendants | Star map table, constellation tile backs | The four guardians of East, South, West and North, like the four winds and four seats. |
+| 🌃 Old Shanghai (老上海) | Bund gentleman, qipao singer, rickshaw puller, newspaper boy, tram conductor, tea house owner | 1930s Bund at night, neon, gramophone; Art Deco tile backs | Shanghai mahjong in the city it comes from. |
+| 🏮 Shikumen Lane (石库门弄堂) | Lane aunties and uncles (阿姨, 爷叔), the tofu seller, the barber, the schoolkid | A lane house courtyard, laundry poles, a thermos of tea | Where Shanghai people actually play: neighbours round a folding table, with Shanghainese one-liners. |
+| 🌊 Eight Immortals (八仙过海) | Lü Dongbin 吕洞宾, Iron-Crutch Li 铁拐李, He Xiangu 何仙姑, Zhang Guolao 张果老, Han Xiangzi 韩湘子, Cao Guojiu 曹国舅, Lan Caihe 蓝采和, Zhongli Quan 汉钟离 | Clouds and sea, each immortal's emblem | Eight immortals for eight flower tiles: each flower tile shows one emblem. |
+| 🌙 Four Beauties (四大美女) | Xi Shi 西施, Wang Zhaojun 王昭君, Diaochan 貂蝉, Yang Guifei 杨贵妃 | Palace garden, moon gate | Exactly four, one per seat. |
+| 📜 Tang Poets (唐诗) | Li Bai 李白, Du Fu 杜甫, Wang Wei 王维, Bai Juyi 白居易, Meng Haoran 孟浩然, Wang Changling 王昌龄 | Ink-wash landscape, wine cups | Each 胡 is greeted with a line of their own poetry (public domain). |
+| 🦊 Strange Tales (聊斋) | Fox spirit, scholar, Taoist priest, painted-skin ghost, a lantern spirit | Lantern-lit temple at night | Spooky and playful; ghosts that cheer a 杠开. |
+| 🐭 Zodiac (十二生肖) | The twelve zodiac animals | Paper-cut style | Kid friendly; the animal of the year gets a crown. |
+
+All art is drawn for this game. Figures are historical, legendary or folk characters, not characters from any modern game, film or novel still in copyright.
+
+**Themes.** Everyday and Christmas, as in 80 Points, plus two that suit mahjong, the game of family gatherings (Open question 17):
+
+| Theme | Auto turns it on | Touches |
+| --- | --- | --- |
+| 🌿 Everyday | the rest of the year | none |
+| 🎄 Christmas | Dec 1 to Jan 6 | hats, scarves, snow, a red and green edge on speech bubbles |
+| 🧧 Spring Festival (春节) | from Little New Year (小年) to the Lantern Festival (元宵) | red lanterns, 福 on the table, firecrackers on a 胡, red envelopes on the result screen |
+| 🥮 Mid-Autumn (中秋) | the week around the 15th of the 8th lunar month | full moon backdrop, mooncakes, lanterns |
+
+The two lunar festivals move each year, so the app carries a table of their dates. If two seasons ever overlap, the later one in the year wins.
 
 ## Technical design
 
