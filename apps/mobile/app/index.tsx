@@ -1,0 +1,101 @@
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Button } from '../src/components/Button';
+import { createTable, normalizeCode } from '../src/lib/api';
+import { tablePath } from '../src/lib/config';
+import { setPrefs, usePrefs, useT } from '../src/lib/prefs';
+import { deviceToken, savedTables, saveTable, type SavedTable } from '../src/lib/storage';
+import { colors, radius } from '../src/theme';
+
+export default function Home() {
+  const tr = useT();
+  const { lang, sound, world } = usePrefs();
+  const [name, setName] = useState('');
+  const [code, setCode] = useState('');
+  const [tables, setTables] = useState<SavedTable[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useFocusEffect(
+    useCallback(() => {
+      void savedTables().then(setTables);
+    }, []),
+  );
+
+  const create = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const token = await deviceToken();
+      const t = await createTable(name.trim(), token, { world, theme: 'auto' });
+      await saveTable(t.code, name.trim());
+      router.push(tablePath(t.code));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const join = () => {
+    const c = normalizeCode(code);
+    if (c.length !== 6) return setError(lang === 'zh' ? '桌号是6位。' : 'A table code has 6 letters.');
+    router.push(tablePath(c));
+  };
+
+  return (
+    <SafeAreaView style={styles.screen}>
+      <ScrollView contentContainerStyle={styles.wrap}>
+        <Text style={styles.title}>🀄 上海麻将</Text>
+        <Text style={styles.subtitle}>Shanghai Mahjong</Text>
+
+        <View style={styles.panel}>
+          <TextInput style={styles.input} value={name} onChangeText={setName} placeholder={tr('Your name')} maxLength={24} />
+          <Button title={tr('New table')} onPress={() => void create()} disabled={busy} />
+        </View>
+
+        <View style={styles.panel}>
+          <TextInput style={styles.input} value={code} onChangeText={setCode} placeholder={tr('Table code')} autoCapitalize="characters" maxLength={8} />
+          <Button kind="secondary" title={tr('Join')} onPress={join} />
+        </View>
+
+        {tables.length > 0 && (
+          <View style={styles.panel}>
+            <Text style={styles.heading}>{tr('Your tables')}</Text>
+            {tables.map((t) => (
+              <Pressable key={t.code} style={styles.saved} onPress={() => router.push(tablePath(t.code))}>
+                <Text style={styles.savedText}>
+                  {t.code.slice(0, 3)} {t.code.slice(3)}
+                </Text>
+                <Text style={styles.savedSub}>{new Date(t.lastSeen).toLocaleDateString()}</Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
+
+        <View style={styles.row}>
+          <Button small kind="ghost" title={lang === 'zh' ? 'EN' : '中文'} onPress={() => setPrefs({ lang: lang === 'zh' ? 'en' : 'zh' })} />
+          <Button small kind="ghost" title={`${tr('Sound')} ${sound ? '🔊' : '🔇'}`} onPress={() => setPrefs({ sound: !sound })} />
+        </View>
+        {error && <Text style={styles.error}>{error}</Text>}
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.felt },
+  wrap: { padding: 20, gap: 16, maxWidth: 460, width: '100%', alignSelf: 'center' },
+  title: { color: colors.white, fontSize: 36, fontWeight: '900', textAlign: 'center', marginTop: 20 },
+  subtitle: { color: colors.muted, fontSize: 16, textAlign: 'center', marginTop: -10 },
+  panel: { backgroundColor: colors.feltDark, borderRadius: radius, padding: 14, gap: 10 },
+  heading: { color: colors.white, fontWeight: '800', fontSize: 16 },
+  input: { backgroundColor: colors.white, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16 },
+  saved: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 8 },
+  savedText: { color: colors.white, fontWeight: '700', fontSize: 16, letterSpacing: 1 },
+  savedSub: { color: colors.muted },
+  row: { flexDirection: 'row', gap: 10, justifyContent: 'center' },
+  error: { color: '#ffb4ab', textAlign: 'center', fontWeight: '700' },
+});

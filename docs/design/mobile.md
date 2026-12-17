@@ -136,3 +136,8 @@ Pure logic (sorting, layout, claim bar state) tested with Vitest, as in 80 Point
 1. Landscape by default, or portrait like 80 Points? Accepted (Dec 17, 2026): landscape on phones, both on tablets.
 2. Tile faces: traditional characters (一万, 東) or simplified (一万, 东)? Accepted (Dec 17, 2026): simplified.
 3. The order the worlds are built in: see SPEC.md Rules question 16.
+
+
+## Implementation status (first app PR)
+
+Built in `apps/mobile`: home (new table, join by code, saved tables, EN / 中 and sound), lobby (seats, figures, rules settings, computer players, share link), the play screen (opponents with melds, flowers and 敲 marks, discards, claim window, claim buttons, tap twice to discard, 敲 + discard, waiting-on strip), the hand result (hand, flower items, pattern, 勒子, transfers, scores), spoken calls, speech bubbles, nudges at 30/60/90 s, mahjong-aware reactions and the 💬 panel. Only the Classic world is playable; the other eight worlds already have their tile styles in `src/lib/worlds.ts` and come one per PR. Not built yet: themes, deal animation, scoreboard screen, voice menu.

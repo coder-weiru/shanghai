@@ -1,0 +1,68 @@
+/** This phone's own choices: language, sound, and the world new tables start with. */
+import type { WorldId } from '@shanghai/protocol';
+import { create } from 'zustand';
+import { getItem, setItem } from './storage';
+import type { Lang } from './worlds';
+
+type Prefs = { lang: Lang; sound: boolean; world: WorldId; loaded: boolean };
+const KEY = 'prefs';
+
+export const usePrefs = create<Prefs>(() => ({ lang: 'en', sound: true, world: 'classic', loaded: false }));
+
+export async function loadPrefs(): Promise<void> {
+  try {
+    const saved = JSON.parse((await getItem(KEY)) ?? '{}') as Partial<Prefs>;
+    usePrefs.setState({ ...saved, loaded: true });
+  } catch {
+    usePrefs.setState({ loaded: true });
+  }
+}
+
+export function setPrefs(p: Partial<Omit<Prefs, 'loaded'>>): void {
+  usePrefs.setState(p);
+  const { lang, sound, world } = usePrefs.getState();
+  void setItem(KEY, JSON.stringify({ lang, sound, world }));
+}
+
+/** Short UI strings in both languages. */
+const ZH: Record<string, string> = {
+  'New table': '开新桌',
+  'Join': '加入',
+  'Table code': '桌号',
+  'Your name': '你的名字',
+  'Your tables': '我的牌桌',
+  'Start': '开始',
+  'Fill with computer players': '用电脑补位',
+  'Remove computer players': '移除电脑玩家',
+  'Share invite link': '分享邀请链接',
+  'Waiting for four players.': '等待四位玩家。',
+  'Rules': '规则',
+  'Pass': '过',
+  'Next hand': '下一局',
+  'Home': '首页',
+  'Connecting…': '连接中…',
+  'Reconnecting…': '重新连接中…',
+  'Drawn hand': '荒庄',
+  'Waiting on': '听',
+  'Your turn': '轮到你了',
+  'Tap a tile, then tap it again to discard.': '点一张牌，再点一次打出。',
+  'Auto-pass': '自动过',
+  'Game over': '牌局结束',
+  'Scores': '分数',
+  'Pick your figure': '选你的角色',
+  'Only the creator can change these.': '只有开桌人可以改。',
+  'Play to the last tile': '摸到最后一张',
+  'Keep 16 tiles back': '留16张',
+  'Rob a kong (抢杠胡)': '抢杠胡',
+  'Liability': '包牌',
+  'Wall': '牌墙',
+  'Hand': '局',
+  'pays': '付',
+  'Language': '语言',
+  'Sound': '声音',
+};
+export const t = (s: string, lang: Lang) => (lang === 'zh' ? ZH[s] ?? s : s);
+export const useT = () => {
+  const lang = usePrefs((p) => p.lang);
+  return (s: string) => t(s, lang);
+};
