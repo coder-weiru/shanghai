@@ -234,7 +234,8 @@ As in 80 Points, a table has a **world** and a **theme**, chosen by its creator 
 
 - **A world** decides who sits at the table and what it looks like: the cast of figures players pick from (with names in English and Chinese, and a man's or woman's voice), computer players' names, the table cloth and backdrop, the tile backs, the dealer marker, the 敲 marker, the art on the eight flower tiles, and each figure's spoken lines for 碰, 杠, 吃, 胡 and 自摸.
 - **A theme** is laid over any world: Christmas adds hats, snow and decorations, and so on.
-- **The look never changes the game.** Tile faces for suits, winds and dragons stay standard and readable in every world; only the backs, flower art and surroundings change. The rules engine never sees the world or theme.
+- **The tiles carry the world too.** Each world styles the tile body (material, colour, edge and face background), the tile backs and the art on the eight flower tiles. The marks on suit, wind and dragon tiles (numbers, dots, bamboo, characters) keep the same shapes in every world, so they always read at a glance; only their ink colours may shift to suit the body, and they keep the usual contrast (see the table below).
+- **The look never changes the game.** The rules engine never sees the world or theme.
 - **Language** (EN / 中) stays each player's own choice.
 
 **Worlds: different from 80 Points.** 80 Points has Classic, Three Kingdoms, Time-Travel Squad, Water Margin, Red Chamber and Journey to the West. Mahjong gets its own set, none of them repeated. Wei Ru chose these nine (Dec 17, 2026):
@@ -250,6 +251,20 @@ As in 80 Points, a table has a **world** and a **theme**, chosen by its creator 
 | 🌙 Four Beauties (四大美女) | Xi Shi 西施, Wang Zhaojun 王昭君, Diaochan 貂蝉, Yang Guifei 杨贵妃 | Palace garden, moon gate | Exactly four, one per seat. |
 | 📜 Tang Poets (唐诗) | Li Bai 李白, Du Fu 杜甫, Wang Wei 王维, Bai Juyi 白居易, Meng Haoran 孟浩然, Wang Changling 王昌龄 | Ink-wash landscape, wine cups | Each 胡 is greeted with a line of their own poetry (public domain). |
 | 🦊 Strange Tales (聊斋) | Fox spirit, scholar, Taoist priest, painted-skin ghost, a lantern spirit | Lantern-lit temple at night | Spooky and playful; ghosts that cheer a 杠开. |
+
+**Tiles in each world** (agreed with Wei Ru, Dec 17, 2026):
+
+| World | Tile body | Back | Flower tiles |
+| --- | --- | --- | --- |
+| Classic | Ivory face on a jade-green body | Plain jade | Traditional seasons and plants |
+| Four Symbols | Pale stone face on a deep night-blue body | Constellations of the four guardians | The four guardians and their four stars |
+| Old Shanghai | Cream face with an Art Deco gold rim, black lacquer body | Gold sunburst Art Deco pattern | Calendar-poster style seasons and flowers |
+| Shikumen Lane | Warm bone face, wood-brown body | Shikumen stone gate lintel pattern | Lane life: potted plants, birdcage, laundry pole, stove |
+| Summer Night by the Road | Bamboo-mat textured face, pale green body | Woven 竹席 pattern | Summer things: watermelon, palm-leaf fan, ice lolly, cicada |
+| Eight Immortals | Cloud-white face, sea-blue body | Waves and clouds | One immortal's emblem on each (gourd, fan, lotus, flute and the rest) |
+| Four Beauties | Porcelain face, peach-pink body | Moon gate lattice | Each beauty's flower and season |
+| Tang Poets | Rice-paper face with ink-wash marks, celadon body | Ink-wash mountains | A plant or season from a famous Tang line |
+| Strange Tales | Parchment face, dark crimson lacquer body | Paper lantern pattern | Fox, lantern, willow, moon |
 
 All art is drawn for this game. Figures are historical, legendary or folk characters, not characters from any modern game, film or novel still in copyright.
 

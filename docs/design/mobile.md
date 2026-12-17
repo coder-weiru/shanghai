@@ -59,7 +59,13 @@ Spoken calls use the device's text-to-speech in Chinese, with 80 Points' voice s
 
 ## Tile art
 
-Our own SVG tile faces: numbers and suit marks drawn for this game, wind and dragon characters, eight flowers. Not copied from any existing mahjong game's art. A large-number mode helps players who read the tiles by their Arabic number. Suit, wind and dragon faces are the same in every world; the back and the flower art come from the world.
+Our own SVG tile faces: numbers and suit marks drawn for this game, wind and dragon characters, eight flowers. Not copied from any existing mahjong game's art. A large-number mode helps players who read the tiles by their Arabic number. The tile is drawn in layers, so a world can restyle it without redrawing every face:
+
+1. **Body:** the world's `tileStyle` (face colour or texture, body colour, rim, corner radius, shadow).
+2. **Marks:** the shared suit, wind and dragon glyphs, the same shapes in every world, coloured from `tileStyle.ink` (red, green and blue inks for the traditional colours, or the world's own trio).
+3. **Overlays:** highlights for the selected tile, the latest discard and "waiting on" tiles.
+
+Flower tiles and backs are drawn per world. A unit test checks that every world's ink colours meet a 4.5:1 contrast ratio against its face colour.
 
 ## Worlds and themes
 
@@ -84,6 +90,7 @@ type World = {
   cast: { slot: FigureSlot; name: string; zh: string; voice: 'man' | 'woman'; draw: FigureParts }[];
   botNames: [string, string, string];
   table: { cloth: string; backdrop: ComponentType };
+  tileStyle: { face: string | ComponentType; body: string; rim: string; ink: { red: string; green: string; blue: string; black: string } };
   tileBack: ComponentType;
   flowerArt: Record<FlowerName, ComponentType>;   // e.g. Eight Immortals: one emblem per flower tile
   markers: { dealer: ComponentType; ready: ComponentType };
@@ -96,7 +103,7 @@ type World = {
 - **At the table:** the table's look wins over the phone's own picks, so every phone shows the same names, figures and backdrop.
 - **Spoken lines:** each world gives its figures their own calls for 碰, 杠, 吃, 胡, 自摸 and 敲 in English and Chinese, spoken in the figure's voice with 80 Points' voice settings. Tang Poets greet a win with a public-domain line of the poet's own verse.
 - **Themes** add overlays only: hats on figures, a backdrop layer, effects on a win and on the result screen (snow, firecrackers, the full moon). `autoTheme(date)` checks Christmas (Dec 1 to Jan 6), then the lunar table for Chinese New Year (小年 to 元宵) and Mid-Autumn (the week around 八月十五).
-- **Order of work:** Classic ships with the game; the other eight worlds follow one per PR, each with its cast, backdrop, tile back, flower art and lines.
+- **Order of work:** Classic ships with the game; the other eight worlds follow one per PR, each with its cast, backdrop, tile style and back, flower art and lines.
 
 ## Accessibility
 
