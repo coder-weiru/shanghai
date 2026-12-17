@@ -193,8 +193,7 @@ Each has a proposed default in bold. Answering these updates the spec; the engin
 13. **End of the game.** **Proposed: a game is four rounds (东风圈 to 北风圈), each round ending when the deal has passed all four seats, with the final score shown. The table can also end early by agreement.**
 14. **Computer players.** **Proposed: in v1, the table creator can fill an empty seat with a simple computer player, so three friends (or one person learning) can play.** 80 Points left bots for later; mahjong needs four seats more often.
 15. **Opening exchange or burying (换牌/埋牌).** **Proposed: out of scope for v1.**
-16. **Which worlds to build.** The candidates are listed under Worlds and themes. **Proposed: build Classic, Four Symbols, Old Shanghai and Eight Immortals first; keep the others for later.**
-17. **Themes beyond Christmas.** **Proposed: Everyday, Christmas, Spring Festival and Mid-Autumn, with Auto picking by date.**
+16. **Order of the worlds.** All eight under Worlds and themes are wanted (Zodiac was dropped). **Proposed order: Classic with the game, then Old Shanghai, Shikumen Lane, Four Symbols, Eight Immortals, Four Beauties, Tang Poets, Strange Tales, one per PR.**
 
 ## Product design
 
@@ -238,7 +237,7 @@ As in 80 Points, a table has a **world** and a **theme**, chosen by its creator 
 - **The look never changes the game.** Tile faces for suits, winds and dragons stay standard and readable in every world; only the backs, flower art and surroundings change. The rules engine never sees the world or theme.
 - **Language** (EN / 中) stays each player's own choice.
 
-**Worlds: different from 80 Points.** 80 Points has Classic, Three Kingdoms, Time-Travel Squad, Water Margin, Red Chamber and Journey to the West. Mahjong gets its own set, none of them repeated. Candidates for Wei Ru to choose from (Open question 16):
+**Worlds: different from 80 Points.** 80 Points has Classic, Three Kingdoms, Time-Travel Squad, Water Margin, Red Chamber and Journey to the West. Mahjong gets its own set, none of them repeated. Wei Ru chose these eight (Dec 17, 2026):
 
 | World | Cast (examples) | Look | Why it fits mahjong |
 | --- | --- | --- | --- |
@@ -250,11 +249,10 @@ As in 80 Points, a table has a **world** and a **theme**, chosen by its creator 
 | 🌙 Four Beauties (四大美女) | Xi Shi 西施, Wang Zhaojun 王昭君, Diaochan 貂蝉, Yang Guifei 杨贵妃 | Palace garden, moon gate | Exactly four, one per seat. |
 | 📜 Tang Poets (唐诗) | Li Bai 李白, Du Fu 杜甫, Wang Wei 王维, Bai Juyi 白居易, Meng Haoran 孟浩然, Wang Changling 王昌龄 | Ink-wash landscape, wine cups | Each 胡 is greeted with a line of their own poetry (public domain). |
 | 🦊 Strange Tales (聊斋) | Fox spirit, scholar, Taoist priest, painted-skin ghost, a lantern spirit | Lantern-lit temple at night | Spooky and playful; ghosts that cheer a 杠开. |
-| 🐭 Zodiac (十二生肖) | The twelve zodiac animals | Paper-cut style | Kid friendly; the animal of the year gets a crown. |
 
 All art is drawn for this game. Figures are historical, legendary or folk characters, not characters from any modern game, film or novel still in copyright.
 
-**Themes.** Everyday and Christmas, as in 80 Points, plus two that suit mahjong, the game of family gatherings (Open question 17):
+**Themes.** Everyday and Christmas, as in 80 Points, plus two that suit mahjong, the game of family gatherings:
 
 | Theme | Auto turns it on | Touches |
 | --- | --- | --- |
