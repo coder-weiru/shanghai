@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "Shanghai Mahjong",
+    "slug": "shanghai-mahjong",
+    "scheme": "shanghaimahjong",
+    "version": "0.1.0",
+    "orientation": "default",
+    "userInterfaceStyle": "light",
+    "platforms": ["ios", "android", "web"],
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./public/favicon.png",
+      "name": "Shanghai Mahjong",
+      "themeColor": "#1f5f45"
+    },
+    "plugins": ["expo-router", "expo-secure-store"],
+    "experiments": { "typedRoutes": false },
+    "icon": "./assets/icon.png"
+  }
+}

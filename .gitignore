@@ -5,3 +5,5 @@ coverage/
 *.log
 .wrangler/
 .dev.vars
+.expo/
+expo-env.d.ts

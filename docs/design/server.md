@@ -61,3 +61,8 @@ At most 10 actions a second per socket. A hand is roughly 150 to 250 events; wit
 ## Local development and tests
 
 `wrangler dev` runs the Worker locally. Room tests use the fakes from 80 Points (an in-memory storage and socket) with the real engine, and drive whole hands with four bots.
+
+
+## Implementation status (first server PR)
+
+Built in `apps/server`: `src/room.ts` holds the table logic with no Cloudflare imports (tested with a fake host in `test/`), `src/table-room.ts` adapts it to a Durable Object with SQLite storage, WebSocket hibernation and alarms, and `src/index.ts` routes `POST /api/tables`, `GET /api/tables/:code`, the WebSocket at `/api/tables/:code/ws` and the invite page at `/t/:code`. Claim windows last at least 1.2 s and at most 8 s whoever can claim, computer players answer after 0.4 s and move after 0.9 s, and a 敲 seat's forced move goes out after 0.7 s. Not built yet: pause and resume beyond the basic messages, game history, deploy settings.
