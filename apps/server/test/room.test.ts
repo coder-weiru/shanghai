@@ -1,0 +1,161 @@
+import { describe, expect, it } from 'vitest';
+import { botAction, legalActions, viewFor, type Action, type Seat } from '@shanghai/engine';
+import { CLOSE } from '@shanghai/protocol';
+import { Room } from '../src/room.js';
+import { CODE_PATTERN, newCode } from '../src/codes.js';
+import { invitePage } from '../src/invite.js';
+import { FakeHost, fullTable, runTimers, send, token } from './fakes.js';
+
+function toMessage(a: Action): object {
+  const { type, ...rest } = a as Action & { seat?: Seat };
+  delete (rest as { seat?: Seat }).seat;
+  return { t: type, ...rest };
+}
+
+/** Plays the current hand to its end: people move through their sockets (as a bot would), timers run the rest. */
+async function playHand(ctx: Awaited<ReturnType<typeof fullTable>>, humans: Seat[]) {
+  const { host, room, conns } = ctx;
+  for (let guard = 0; guard < 5000; guard++) {
+    const s = room.gameState!;
+    if (s.phase !== 'playing') return;
+    const seat = humans.find((x) => legalActions(s, x).length > 0 && !(s.hand!.phase === 'turn' && s.hand!.ready[x]));
+    if (seat !== undefined) {
+      host.clock += 300;
+      await send(room, conns[seat]!, toMessage(botAction(viewFor(s, seat))!));
+      const last = conns[seat]!.inbox.at(-1);
+      if (last?.t === 'error') throw new Error(`${last.code} ${last.message}`);
+      continue;
+    }
+    if (host.alarmMs === null) throw new Error(`Stuck in ${s.hand!.phase}`);
+    host.clock += host.alarmMs;
+    room.alarm();
+  }
+  throw new Error('Hand did not finish');
+}
+
+describe('Joining a table', () => {
+  it('seats four players in order, then refuses a fifth', async () => {
+    const { host, room, conns } = await fullTable();
+    expect(conns.map((c) => c.last('welcome')!.seat)).toEqual([0, 1, 2, 3]);
+    expect(conns[0]!.last('welcome')!.isCreator).toBe(true);
+    const fifth = host.open();
+    await send(room, fifth, { t: 'hello', v: 1, token: token(9), name: 'Eve' });
+    expect(fifth.last('error')!.code).toBe('TABLE_FULL');
+  });
+
+  it('requires hello first and the current protocol version', async () => {
+    const host = new FakeHost();
+    const room = new Room(host);
+    await room.init('K7QXRM', 'Ann', token(0));
+    const a = host.open();
+    await send(room, a, { t: 'start' });
+    expect(a.closed?.code).toBe(CLOSE.UNAUTHORIZED);
+    const b = host.open();
+    await send(room, b, { t: 'hello', v: 99, token: token(0) });
+    expect(b.closed?.code).toBe(CLOSE.UPGRADE);
+  });
+
+  it('gives a returning phone its own seat back and closes the old socket', async () => {
+    const { host, room, conns } = await fullTable();
+    const again = host.open();
+    await send(room, again, { t: 'hello', v: 1, token: token(2) });
+    expect(again.last('welcome')!.seat).toBe(2);
+    expect(conns[2]!.closed?.code).toBe(CLOSE.REPLACED);
+  });
+});
+
+describe('The lobby', () => {
+  it('lets only the creator change rules and look', async () => {
+    const { room, conns } = await fullTable();
+    await send(room, conns[1]!, { t: 'config', preset: 'qiaoma' });
+    expect(conns[1]!.last('error')!.code).toBe('NOT_CREATOR');
+    await send(room, conns[0]!, { t: 'config', preset: 'qiaoma', reservedTiles: 16, robKong: false, world: 'oldshanghai', theme: 'chinesenewyear' });
+    const t = conns[1]!.last('view')!.table;
+    expect(t.rules).toMatchObject({ preset: 'qiaoma', reservedTiles: 16, robKong: false });
+    expect(t.look).toEqual({ world: 'oldshanghai', theme: 'chinesenewyear' });
+  });
+
+  it('fills empty seats with computer players', async () => {
+    const host = new FakeHost();
+    const room = new Room(host);
+    await room.init('K7QXRM', 'Ann', token(0));
+    const c = host.open();
+    await send(room, c, { t: 'hello', v: 1, token: token(0) });
+    await send(room, c, { t: 'addBots' });
+    const seats = c.last('view')!.table.seats;
+    expect(seats.filter((s) => s.bot)).toHaveLength(3);
+    await send(room, c, { t: 'start' });
+    expect(c.last('view')!.table.status).toBe('playing');
+  });
+});
+
+describe('Playing', () => {
+  it('never shows a player another hand', async () => {
+    const ctx = await fullTable();
+    await send(ctx.room, ctx.conns[0]!, { t: 'start' });
+    const v = ctx.conns[1]!.last('view')!.table.game!;
+    expect(v.me.seat).toBe(1);
+    expect(JSON.stringify(v)).not.toContain('"hands"');
+    expect(v.revealed).toBeNull();
+  });
+
+  it('keeps every claim window open for its minimum, even when nobody can claim', async () => {
+    const ctx = await fullTable();
+    await send(ctx.room, ctx.conns[0]!, { t: 'start' });
+    const s = ctx.room.gameState!;
+    const dealer = s.hand!.dealer;
+    await send(ctx.room, ctx.conns[dealer]!, { t: 'discard', tile: s.hand!.hands[dealer]![0] });
+    expect(ctx.room.gameState!.hand!.phase).toBe('claims');
+    expect(ctx.host.alarmMs).toBeGreaterThanOrEqual(1200);
+    ctx.host.clock += 500;
+    ctx.room.alarm();
+    expect(ctx.room.gameState!.hand!.phase).toBe('claims');
+  });
+
+  it('plays whole hands with one person and three computer players', async () => {
+    const host = new FakeHost();
+    const room = new Room(host);
+    await room.init('K7QXRM', 'Ann', token(0));
+    const c = host.open();
+    await send(room, c, { t: 'hello', v: 1, token: token(0) });
+    await send(room, c, { t: 'addBots' });
+    await send(room, c, { t: 'start' });
+    for (let hand = 0; hand < 3; hand++) {
+      await playHand({ host, room, conns: [c] }, [0]);
+      const g = room.gameState!;
+      expect(g.phase === 'handOver' || g.phase === 'over').toBe(true);
+      expect(g.scores.reduce((a, b) => a + b, 0)).toBe(0);
+      await send(room, c, { t: 'nextHand' });
+    }
+  });
+
+  it('plays a 敲麻 hand with four people, forced moves made by the timer', async () => {
+    const ctx = await fullTable();
+    await send(ctx.room, ctx.conns[0]!, { t: 'config', preset: 'qiaoma' });
+    await send(ctx.room, ctx.conns[0]!, { t: 'start' });
+    await playHand(ctx, [0, 1, 2, 3]);
+    expect(ctx.room.gameState!.phase).toBe('handOver');
+  });
+
+  it('rebuilds the game from storage after a restart', async () => {
+    const ctx = await fullTable();
+    await send(ctx.room, ctx.conns[0]!, { t: 'start' });
+    const s = ctx.room.gameState!;
+    await send(ctx.room, ctx.conns[s.hand!.dealer]!, { t: 'discard', tile: s.hand!.hands[s.hand!.dealer]![0] });
+    runTimers(ctx.host, ctx.room, 2000, 1);
+    const again = new Room(ctx.host);
+    expect(again.gameState!.hand!.hands).toEqual(ctx.room.gameState!.hand!.hands);
+  });
+});
+
+describe('Codes and the invite page', () => {
+  it('makes codes without look-alike characters', () => {
+    for (let i = 0; i < 50; i++) expect(newCode()).toMatch(CODE_PATTERN);
+  });
+  it('shows the table and who is seated', () => {
+    const html = invitePage('K7QXRM', { code: 'K7QXRM', status: 'lobby', names: ['Ann', null, null, null], open: true });
+    expect(html).toContain('上海麻将');
+    expect(html).toContain('Ann is at the table');
+    expect(html).toContain('/play/K7QXRM');
+  });
+});
