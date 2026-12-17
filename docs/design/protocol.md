@@ -31,6 +31,8 @@ One WebSocket per phone per table at `/api/tables/:code/ws`. JSON messages. Ever
 | `pass` | | claim window |
 | `autoPass` | `on: boolean` | any time; 吃 and 碰 only |
 | `nextHand` | | result screen |
+| `say` | `line` (0 to 11) | any time; the app shows the world's line with that number |
+| `emoji` | `emoji` (0 to 15) | any time; at most one every 0.7 s per seat |
 
 Every action carries `at`, the event id the phone last saw, so a stale tap (for example a claim after the window closed) is rejected cleanly.
 

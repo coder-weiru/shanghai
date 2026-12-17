@@ -18,7 +18,7 @@ Mahjong has many short decisions (a claim window after every discard), so a miss
 Option 2:
 
 - Claim windows always close on their timer (ADR 0011); a silent seat passes.
-- On their own turn, a player gets a nudge after 20 seconds. A disconnected player's turn waits.
+- On their own turn, a player gets a nudge after 30 seconds, repeated at 60 and 90 seconds (a teasing line in the world's voice, see SPEC.md Table feel). A disconnected player's turn waits.
 - The table creator can hand a disconnected seat to a computer player, and give it back when the player returns.
 - Seats show connected, away or disconnected.
 

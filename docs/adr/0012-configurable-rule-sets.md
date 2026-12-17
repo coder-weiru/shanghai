@@ -15,7 +15,7 @@ Shanghai Mahjong varies by platform and table: 清混碰 or 敲麻, flower value
 
 ## Recommendation
 
-Option 2. The engine reads every number and switch from `RulesConfig`, never from constants. The lobby shows the preset plus a few settings (the 勒子 cap, 大包 or 小包, the claim window), and the rest stays at the preset's values until someone needs to change them.
+Option 2. The engine reads every number and switch from `RulesConfig`, never from constants. The lobby shows the preset plus a few settings (the 勒子 cap, 大包 or 小包, the end of the wall, 抢杠胡, the claim window), and the rest stays at the preset's values until someone needs to change them.
 
 ## Consequences
 
