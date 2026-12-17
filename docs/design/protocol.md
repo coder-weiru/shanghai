@@ -19,6 +19,8 @@ One WebSocket per phone per table at `/api/tables/:code/ws`. JSON messages. Ever
 | `hello` | `token` | first message; the server replies with a `view` |
 | `join` | `name`, `seat?` | take a seat in the lobby |
 | `setRules` | partial `RulesConfig` | creator, lobby only |
+| `setLook` | `world?`, `theme?` | creator, lobby only (ADR 0018) |
+| `setFigure` | `figure` | own seat, lobby |
 | `addBot` / `removeBot` | `seat` | creator, lobby, or for a disconnected seat |
 | `start` | | creator, four seats filled |
 | `discard` | `tile` | own turn |
@@ -41,8 +43,9 @@ Every action carries `at`, the event id the phone last saw, so a stale tap (for 
 
 ```ts
 type SeatView = {
-  table: { code: string; phase: 'lobby' | 'playing' | 'result' | 'over'; rules: RulesConfig };
-  seats: { name: string; bot: boolean; connected: 'on' | 'away' | 'off'; wind: Wind; score: number }[];
+  table: { code: string; phase: 'lobby' | 'playing' | 'result' | 'over'; rules: RulesConfig;
+           look: { world: WorldId; theme: ThemeChoice } };
+  seats: { name: string; figure: FigureSlot | null; bot: boolean; connected: 'on' | 'away' | 'off'; wind: Wind; score: number }[];
   me: { seat: Seat; hand: TileId[]; legal: Action[]; waitingOn: KindIndex[]; autoPass: boolean };
   hand: {
     dealer: Seat; prevailingWind: Wind; wallLeft: number; turn: Seat;

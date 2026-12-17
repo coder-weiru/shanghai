@@ -59,7 +59,44 @@ Spoken calls use the device's text-to-speech in Chinese, with 80 Points' voice s
 
 ## Tile art
 
-Our own SVG tile faces: numbers and suit marks drawn for this game, wind and dragon characters, eight flowers. Not copied from any existing mahjong game's art. A large-number mode helps players who read the tiles by their Arabic number.
+Our own SVG tile faces: numbers and suit marks drawn for this game, wind and dragon characters, eight flowers. Not copied from any existing mahjong game's art. A large-number mode helps players who read the tiles by their Arabic number. Suit, wind and dragon faces are the same in every world; the back and the flower art come from the world.
+
+## Worlds and themes
+
+Per ADR 0018 and SPEC.md's Worlds and themes. The theme store, `TableLookProvider`, `useWorld`, `useThemeId` and themed seat names are copied from 80 Points (`apps/mobile/src/lib/theme.ts`, `themes.ts`, `components/themedNames.ts`), with mahjong's own world list.
+
+```
+apps/mobile/src/worlds/
+  index.ts            // WORLDS list: id, English and Chinese name, emoji
+  types.ts            // World type below
+  classic/            // one folder per world: cast.ts, art.tsx, lines.ts
+  foursymbols/
+  oldshanghai/
+  ...
+apps/mobile/src/themes/
+  index.ts            // THEMES, autoTheme(date), lunar date table
+  christmas.tsx  chinesenewyear.tsx  midautumn.tsx
+```
+
+```ts
+type World = {
+  id: WorldId; name: string; zh: string; emoji: string;
+  cast: { slot: FigureSlot; name: string; zh: string; voice: 'man' | 'woman'; draw: FigureParts }[];
+  botNames: [string, string, string];
+  table: { cloth: string; backdrop: ComponentType };
+  tileBack: ComponentType;
+  flowerArt: Record<FlowerName, ComponentType>;   // e.g. Eight Immortals: one emblem per flower tile
+  markers: { dealer: ComponentType; ready: ComponentType };
+  lines: Partial<Record<'pung' | 'kong' | 'chow' | 'win' | 'selfWin' | 'ready', { en: string[]; zh: string[] }>>;
+};
+```
+
+- **Home screen:** ⚙️ opens World, Theme (Auto, Everyday, Christmas, Chinese New Year, Mid-Autumn) and language. Saved on the phone and sent with each new table.
+- **Lobby:** the creator changes the table's world and theme; each player picks a figure from the cast. Changing the world keeps each player's slot, so everyone gets the matching figure in the new cast.
+- **At the table:** the table's look wins over the phone's own picks, so every phone shows the same names, figures and backdrop.
+- **Spoken lines:** each world gives its figures their own calls for 碰, 杠, 吃, 胡, 自摸 and 敲 in English and Chinese, spoken in the figure's voice with 80 Points' voice settings. Tang Poets greet a win with a public-domain line of the poet's own verse.
+- **Themes** add overlays only: hats on figures, a backdrop layer, effects on a win and on the result screen (snow, firecrackers, the full moon). `autoTheme(date)` checks Christmas (Dec 1 to Jan 6), then the lunar table for Chinese New Year (小年 to 元宵) and Mid-Autumn (the week around 八月十五).
+- **Order of work:** Classic ships with the game; the other eight worlds follow one per PR, each with its cast, backdrop, tile back, flower art and lines.
 
 ## Accessibility
 
@@ -73,3 +110,4 @@ Pure logic (sorting, layout, claim bar state) tested with Vitest, as in 80 Point
 
 1. Landscape by default, or portrait like 80 Points? Proposed: landscape on phones, both on tablets.
 2. Tile faces: traditional characters (一万, 東) or simplified (一万, 东)? Proposed: simplified.
+3. The order the worlds are built in: see SPEC.md Open question 16.
