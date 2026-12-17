@@ -193,7 +193,7 @@ Each has a proposed default in bold. Answering these updates the spec; the engin
 13. **End of the game.** **Proposed: a game is four rounds (东风圈 to 北风圈), each round ending when the deal has passed all four seats, with the final score shown. The table can also end early by agreement.**
 14. **Computer players.** **Proposed: in v1, the table creator can fill an empty seat with a simple computer player, so three friends (or one person learning) can play.** 80 Points left bots for later; mahjong needs four seats more often.
 15. **Opening exchange or burying (换牌/埋牌).** **Proposed: out of scope for v1.**
-16. **Order of the worlds.** All eight under Worlds and themes are wanted (Zodiac was dropped). **Proposed order: Classic with the game, then Old Shanghai, Shikumen Lane, Four Symbols, Eight Immortals, Four Beauties, Tang Poets, Strange Tales, one per PR.**
+16. **Order of the worlds.** All nine under Worlds and themes are wanted (Zodiac was dropped). **Proposed order: Classic with the game, then Old Shanghai, Shikumen Lane, Summer Night by the Road, Four Symbols, Eight Immortals, Four Beauties, Tang Poets, Strange Tales, one per PR.**
 
 ## Product design
 
@@ -237,7 +237,7 @@ As in 80 Points, a table has a **world** and a **theme**, chosen by its creator 
 - **The look never changes the game.** Tile faces for suits, winds and dragons stay standard and readable in every world; only the backs, flower art and surroundings change. The rules engine never sees the world or theme.
 - **Language** (EN / 中) stays each player's own choice.
 
-**Worlds: different from 80 Points.** 80 Points has Classic, Three Kingdoms, Time-Travel Squad, Water Margin, Red Chamber and Journey to the West. Mahjong gets its own set, none of them repeated. Wei Ru chose these eight (Dec 17, 2026):
+**Worlds: different from 80 Points.** 80 Points has Classic, Three Kingdoms, Time-Travel Squad, Water Margin, Red Chamber and Journey to the West. Mahjong gets its own set, none of them repeated. Wei Ru chose these nine (Dec 17, 2026):
 
 | World | Cast (examples) | Look | Why it fits mahjong |
 | --- | --- | --- | --- |
@@ -245,6 +245,7 @@ As in 80 Points, a table has a **world** and a **theme**, chosen by its creator 
 | 🐉 Four Symbols (四象) | Azure Dragon 青龙, Vermilion Bird 朱雀, White Tiger 白虎, Black Tortoise 玄武, and their attendants | Star map table, constellation tile backs | The four guardians of East, South, West and North, like the four winds and four seats. |
 | 🌃 Old Shanghai (老上海) | Bund gentleman, qipao singer, rickshaw puller, newspaper boy, tram conductor, tea house owner | 1930s Bund at night, neon, gramophone; Art Deco tile backs | Shanghai mahjong in the city it comes from. |
 | 🏮 Shikumen Lane (石库门弄堂) | Lane aunties and uncles (阿姨, 爷叔), the tofu seller, the barber, the schoolkid | A lane house courtyard, laundry poles, a thermos of tea | Where Shanghai people actually play: neighbours round a folding table, with Shanghainese one-liners. |
+| 🍉 Summer Night by the Road (大热天马路边乘凉) | Uncle in a vest with a palm-leaf fan, auntie on a bamboo bed (竹榻), the kid with a watermelon slice, the ice-lolly seller on a bicycle | A hot Shanghai summer night: a folding table on the pavement under a street lamp, plane trees, cicadas, a thermos and a basin of cold water | How Shanghai played before air conditioning: everyone out on the street to cool off, mahjong under the lamp. |
 | 🌊 Eight Immortals (八仙过海) | Lü Dongbin 吕洞宾, Iron-Crutch Li 铁拐李, He Xiangu 何仙姑, Zhang Guolao 张果老, Han Xiangzi 韩湘子, Cao Guojiu 曹国舅, Lan Caihe 蓝采和, Zhongli Quan 汉钟离 | Clouds and sea, each immortal's emblem | Eight immortals for eight flower tiles: each flower tile shows one emblem. |
 | 🌙 Four Beauties (四大美女) | Xi Shi 西施, Wang Zhaojun 王昭君, Diaochan 貂蝉, Yang Guifei 杨贵妃 | Palace garden, moon gate | Exactly four, one per seat. |
 | 📜 Tang Poets (唐诗) | Li Bai 李白, Du Fu 杜甫, Wang Wei 王维, Bai Juyi 白居易, Meng Haoran 孟浩然, Wang Changling 王昌龄 | Ink-wash landscape, wine cups | Each 胡 is greeted with a line of their own poetry (public domain). |

@@ -96,7 +96,7 @@ type World = {
 - **At the table:** the table's look wins over the phone's own picks, so every phone shows the same names, figures and backdrop.
 - **Spoken lines:** each world gives its figures their own calls for 碰, 杠, 吃, 胡, 自摸 and 敲 in English and Chinese, spoken in the figure's voice with 80 Points' voice settings. Tang Poets greet a win with a public-domain line of the poet's own verse.
 - **Themes** add overlays only: hats on figures, a backdrop layer, effects on a win and on the result screen (snow, firecrackers, the full moon). `autoTheme(date)` checks Christmas (Dec 1 to Jan 6), then the lunar table for Chinese New Year (小年 to 元宵) and Mid-Autumn (the week around 八月十五).
-- **Order of work:** Classic ships with the game; the other seven worlds follow one per PR, each with its cast, backdrop, tile back, flower art and lines.
+- **Order of work:** Classic ships with the game; the other eight worlds follow one per PR, each with its cast, backdrop, tile back, flower art and lines.
 
 ## Accessibility
 
