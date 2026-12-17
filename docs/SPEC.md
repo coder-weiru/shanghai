@@ -258,7 +258,7 @@ All art is drawn for this game. Figures are historical, legendary or folk charac
 | --- | --- | --- |
 | 🌿 Everyday | the rest of the year | none |
 | 🎄 Christmas | Dec 1 to Jan 6 | hats, scarves, snow, a red and green edge on speech bubbles |
-| 🧧 Spring Festival (春节) | from Little New Year (小年) to the Lantern Festival (元宵) | red lanterns, 福 on the table, firecrackers on a 胡, red envelopes on the result screen |
+| 🧧 Chinese New Year (春节) | from Little New Year (小年) to the Lantern Festival (元宵) | red lanterns, 福 on the table, firecrackers on a 胡, red envelopes on the result screen |
 | 🥮 Mid-Autumn (中秋) | the week around the 15th of the 8th lunar month | full moon backdrop, mooncakes, lanterns |
 
 The two lunar festivals move each year, so the app carries a table of their dates. If two seasons ever overlap, the later one in the year wins.

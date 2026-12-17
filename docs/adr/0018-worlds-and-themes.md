@@ -22,7 +22,7 @@ Option 1:
 - `look = { world, theme }` lives in the room's `meta`, not in `RulesConfig`. The engine never reads it, and a game's log replays the same in any world.
 - A world is one module in `apps/mobile/src/worlds/<id>`: its cast (id, English and Chinese names, voice gender, drawing parts), bot names, table and backdrop, tile back, dealer and 敲 markers, art for the eight flower tiles, and spoken lines. Adding a world means adding a module and one line to the list.
 - Suit, wind and dragon tile faces are shared by every world and never restyled, so the tiles stay readable.
-- A theme is a set of overlays (hats, decorations, backdrop touches, result-screen effects) that any world can show. Auto picks by date, with a table of lunar festival dates for Spring Festival and Mid-Autumn.
+- A theme is a set of overlays (hats, decorations, backdrop touches, result-screen effects) that any world can show. Auto picks by date, with a table of lunar festival dates for Chinese New Year and Mid-Autumn.
 - Each player picks a figure from the world's cast in the lobby; if the creator changes the world, everyone's figure maps to the same slot in the new cast, as 80 Points does.
 
 ## Consequences
