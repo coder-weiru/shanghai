@@ -157,7 +157,7 @@ Each has a proposed default in bold. Answering these updates the spec; the engin
 5. **Robbing a kong (抢杠胡).** **Proposed: allowed when a player adds a tile to an exposed pung; the kong player pays as if they discarded it.**
 6. **What may win in each rule set.** **Proposed: in 清混碰, only 混一色, 清一色, 碰碰胡 (and their combinations), 乱风向 and 全风向. In 敲麻, any standard hand may win after 敲.**
 7. **乱风向.** **Proposed: any 14 honour tiles, in any arrangement, win.**
-8. **Flower values.** **Proposed:**
+8. **Flower values.** **Confirmed by Wei Ru, Dec 17, 2026:**
 
    | Source | Flowers |
    | --- | --- |
@@ -173,7 +173,7 @@ Each has a proposed default in bold. Answering these updates the spec; the engin
    | Base flowers (底花) on every win | 2 |
    | Win with no flowers (无花果) | counts as 10 |
 
-   Should the seat's own wind count extra? **Proposed: no.**
+   The seat's own wind counts no extra.
 9. **Patterns, 勒子 and the cap.** **Proposed: 1 勒子 = 20 flowers, and one player's payment per hand is capped at 1 勒子 (a table can choose 2).** Pattern values:
 
    | Pattern | Proposed value |
