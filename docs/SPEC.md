@@ -9,7 +9,7 @@ Shanghai Mahjong is a four-player game with 144 tiles. Its character comes from 
 - **Who plays:** 4 seats, filled by friends invited by link through text message, email or a phone contact. Computer players may fill empty seats (see Rules questions).
 - **What it simulates:** the deal, flower replacement from the back of the wall, live claims on every discard (胡, 碰, 杠, 吃) with the table's priority, and flower counting at the end of each hand.
 - **Two rule sets:** 清混碰 and 敲麻, chosen per table before the game. Platforms and tables tune details between the two; each tunable detail is a table setting (ADR 0012).
-- **Scores, not money.** The app keeps a running score in points. It never handles stakes or payments.
+- **Play chips, not money.** Mahjong is often played for stakes; this game is not. Every player starts each table with the same stack of play chips, and hands move chips between players. Chips have no value: they can't be bought, sold, won as prizes or cashed out, and they don't carry over between tables. The app never handles stakes or payments. See Play chips and Rules question 17.
 - **Out of scope for v1:** strangers matchmaking, rankings, the opening tile exchange or "burying" some online versions add, and seven pairs (七小对).
 
 Rules below are recorded as Wei Ru described them. Where a rule was missing or ambiguous, the gap is listed under Rules questions with the answer Wei Ru accepted, and the engine reads each one from the table's config so it can change in one place.
@@ -142,9 +142,18 @@ The exact table is Rules question 8.
 - A false win carries a heavy penalty at a real table. The app checks every win, so a false win cannot be declared.
 - Whether ordinary hands may win once ready, and the bonus for 敲, are Rules question 6.
 
+### Play chips
+
+- Every seat starts the game with the same number of chips. The table's creator sets the number in the lobby; the default is 1,000.
+- A hand's payments (Settling a hand, Three mouths) move chips from the payers to the winner. Nobody pays more chips than the hand is worth, as before.
+- A player may run out. A hand that is being played is always finished and settled in full, so a balance can go below zero, and it shows in red.
+- What happens next is Rules question 17.
+- At the end of the game, the player with the most chips gets a 🏆 on the result screen and in game history. Ties share it.
+- Chips are per table. They are not counted across tables, and there is no shop, wallet or leaderboard of chips.
+
 ### Ending the game
 
-- A game is a run of hands with a running score for each player. When it ends is Rules question 13.
+- A game is a run of hands with a running chip balance for each player. When it ends is Rules questions 13 and 17.
 
 ## Rules questions (answered)
 
@@ -194,6 +203,7 @@ All answered by Wei Ru on Dec 17, 2026: 8 confirmed, 3 and 5 made table settings
 14. **Computer players.** **Accepted: in v1, the table creator can fill an empty seat with a simple computer player, so three friends (or one person learning) can play.** 80 Points left bots for later; mahjong needs four seats more often.
 15. **Opening exchange or burying (换牌/埋牌).** **Accepted: out of scope for v1.**
 16. **Order of the worlds.** All nine under Worlds and themes are wanted (Zodiac was dropped). **Accepted order: Classic with the game, then Old Shanghai, Shikumen Lane, Summer Night by the Road, Four Symbols, Eight Immortals, Four Beauties, Tang Poets, Strange Tales, one per PR.**
+17. **Play chips instead of money.** Wei Ru asked for a way to keep mahjong's play-for-something feel without gambling (Dec 18). **Accepted: equal play chips at the start of every table (default 1,000, set in the lobby), no real value and nothing carried between tables, and a 🏆 for the player with the most chips at the end. A player who runs out is not stopped mid-hand: the hand is finished and their balance can go negative.** **When someone has run out: a lobby setting, "end after that hand" (default) or "play to the normal end" (Wei Ru chose this, Dec 18).**
 
 ## Product design
 
@@ -204,7 +214,7 @@ One player creates a table and shares an invite link; when four seats are filled
 1. The creator opens the app, picks a display name, and taps **New table**.
 2. The app makes a short table code and an invite link, and opens the phone's share sheet so the link can go by text message, email or any chat app.
 3. A friend taps the link. It opens the app if installed (or the web version as a fallback), asks for a name, and seats them.
-4. The lobby shows four seats around a table. Each player picks a figure from the table's world. The creator picks the world and theme, the rule set (清混碰 or 敲麻), the 勒子 cap, 大包 or 小包, playing to the last tile or keeping 16 back, and 抢杠胡 on or off, and can fill empty seats with computer players.
+4. The lobby shows four seats around a table. Each player picks a figure from the table's world. The creator picks the world and theme, the rule set (清混碰 or 敲麻), the 勒子 cap, 大包 or 小包, playing to the last tile or keeping 16 back, 抢杠胡 on or off, the starting chips (default 1,000) and whether the game ends once someone runs out, and can fill empty seats with computer players.
 5. When all four seats are full, the creator taps **Start**.
 
 No accounts in v1: a player is a name plus a device token, so a dropped player can rejoin the same seat from the same phone.
@@ -218,8 +228,8 @@ No accounts in v1: a player is a name plus a device token, so a dropped player c
 | Deal | Dice roll for the first dealer, tiles arriving in blocks, flowers flying out and being replaced. |
 | Play | Your hand along the bottom, sorted by suit; tap a tile to select, tap again (or swipe up) to discard. Each seat's melds and flowers in front of it, discards in rows in the middle. Claim buttons (胡, 杠, 碰, 吃) appear only when you can make them, with a countdown ring. |
 | 敲 | In 敲麻, an **敲** button appears when your hand is ready; your marker stands up and your hand locks. |
-| Hand result | The winning hand laid out, each source of flowers itemised, the pattern, 勒子 and cap applied, liability shown, and who pays whom. |
-| Scoreboard | Running totals, rounds played, current dealer and prevailing wind. Reachable from the top bar. |
+| Hand result | The winning hand laid out, each source of flowers itemised, the pattern, 勒子 and cap applied, liability shown, and who pays whom in chips. At the end of the game, each player's chips and a 🏆 for the most. |
+| Scoreboard | Each player's chips (negative in red), rounds played, current dealer and prevailing wind. Reachable from the top bar. |
 
 ### Table feel
 

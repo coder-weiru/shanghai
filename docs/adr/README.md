@@ -22,5 +22,6 @@ Each file records one decision: the context, what was decided, and what follows 
 | [0016](0016-testing-strategy.md) | Testing strategy for the rules engine | Proposed |
 | [0017](0017-deployment-environments.md) | Deployment and environments | Proposed |
 | [0018](0018-worlds-and-themes.md) | Worlds and themes: a table look, separate from the rules | Proposed |
+| [0019](0019-play-chips-not-money.md) | Play chips, never money | Accepted |
 
 New ADRs copy [template.md](template.md) and take the next number. An accepted ADR is not edited to change its decision; a new ADR supersedes it.
