@@ -49,7 +49,7 @@ const STYLES: Record<WorldId, TileStyle> = {
   classic: { face: '#fbf6e6', body: '#2e8b6a', edge: '#1c6b4f', back: '#2e8b6a', backMark: '', ink: INK, flowers: TRAD_FLOWERS },
   foursymbols: { face: '#ecebe6', body: '#17234a', edge: '#0d1633', back: '#17234a', backMark: '✦', ink: { ...INK, characters: '#141a33' }, flowers: ['🐉', '🐦', '🐅', '🐢', '⭐', '✨', '🌟', '💫'] },
   oldshanghai: { face: '#f7efd9', body: '#1a1a1a', edge: '#c9a24a', back: '#1a1a1a', backMark: '☀', backInk: '#c9a24a', ink: INK, flowers: ['🌷', '🌹', '🍁', '⛄', '🌸', '🌺', '🎋', '🌼'] },
-  shikumen: { face: '#f3e8d2', body: '#7a5234', edge: '#5a3a22', back: '#7a5234', backMark: '⌂', ink: INK, flowers: ['🪴', '🐦', '👕', '🔥', '🌸', '🌿', '🎋', '🌼'] },
+  shikumen: { face: '#f3e8d2', body: '#7a5234', edge: '#5a3a22', back: '#7a5234', backMark: '⌂', backInk: '#e8d3b0', ink: INK, flowers: ['🪴', '🐦', '👕', '🔥', '🌸', '🌿', '🎋', '🌼'] },
   summernight: { face: '#f2ecd0', body: '#9cc59a', edge: '#6f9a6d', back: '#9cc59a', backMark: '#', ink: INK, flowers: ['🍉', '🪭', '🍦', '🦗', '🌙', '💡', '🎋', '🌼'] },
   eightimmortals: { face: '#fbfbf8', body: '#2b6aa8', edge: '#1d4f80', back: '#2b6aa8', backMark: '〰', ink: INK, flowers: ['🗡️', '🦯', '🪷', '🫏', '🪈', '🪇', '🧺', '🪭'] },
   fourbeauties: { face: '#fdfaf6', body: '#e8a0a8', edge: '#c47a84', back: '#e8a0a8', backMark: '◯', ink: INK, flowers: ['🪷', '🌸', '🌕', '🌺', '🌸', '🌿', '🎋', '🌼'] },
@@ -173,8 +173,58 @@ const OLD_SHANGHAI: Content = {
   },
 };
 
+const SHIKUMEN: Content = {
+  table: '#3b3128',
+  figures: [
+    { name: l('Lane Auntie', '阿姨'), emoji: '👩', voice: 'female' },
+    { name: l('Lane Uncle', '爷叔'), emoji: '🧔', voice: 'male' },
+    { name: l('Tofu Seller', '卖豆腐的'), emoji: '🫘', voice: 'male' },
+    { name: l('Barber', '剃头师傅'), emoji: '💈', voice: 'male' },
+    { name: l('Schoolkid', '小囡'), emoji: '🎒', voice: 'female' },
+    { name: l('Granny', '老阿婆'), emoji: '👵', voice: 'female' },
+  ],
+  bot: { name: l('Lane Cat', '弄堂猫'), emoji: '🐈', voice: 'female' },
+  calls: {
+    pung: l('Pung! Mine, thank you.', '碰！谢谢侬！'),
+    kong: l('Kong! Four of them, not bad eh?', '杠！结棍伐？'),
+    chow: l('Chow, I’ll have that.', '吃！阿拉要了。'),
+    win: l('Mahjong! Pay up, neighbours!', '胡了！邻居们，付钞票！'),
+    selfWin: l('Drew it myself! Lovely!', '自摸！老灵额！'),
+    ready: l('Knock! Just one tile to go.', '敲！就差一只了。'),
+  },
+  nudges: [
+    l('{name}, are you asleep? Play a tile!', '{name}，侬睏着啦？快点出牌！'),
+    l('{name}, Auntie has finished cooking dinner!', '{name}，阿姨饭都烧好了！'),
+    l('{name}, the laundry is dry already!', '{name}，衣裳都晒干了！'),
+    l('{name}, the whole lane is waiting for you!', '{name}，一条弄堂都等侬一家头！'),
+    l('{name}, the thermos has gone cold!', '{name}，热水瓶都冷掉了！'),
+    l('{name}, the barber has done three haircuts since your last move!', '{name}，剃头师傅都剃了三只头了！'),
+  ],
+  quickLines: [
+    l('Hurry up, dinner’s getting cold!', '快点，饭要冷掉了！'),
+    l('Lovely play!', '老灵额！'),
+    l('Don’t pung that one!', '这只不许碰！'),
+    l('My hand is a total mess.', '我这副牌搞七廿三。'),
+    l('Neighbour, feed me a tile.', '邻居，喂我一只嘛。'),
+    l('Such luck!', '手气嘎好！'),
+    l('That one was mine!', '这只是我的！'),
+    l('Watch out, I’m nearly there.', '当心，我快听了。'),
+    l('So many flowers!', '花嘎许多！'),
+    l('One more round?', '再来一圈伐？'),
+    l('Good game, everyone.', '大家打得好！'),
+    l('Who wants some tea?', '啥人要吃茶？'),
+  ],
+  reactions: {
+    twoMouths: l('Who’s feeding whom? That’s two mouths already!', '啥人喂啥人啊？已经两口了！'),
+    kongBloom: l('A flower on the kong! The whole lane is cheering!', '杠上开花！一条弄堂都拍手！'),
+    fedWin: l('Aiya, you threw the winning tile!', '哎呀，放炮了！'),
+    lezi: l('A 勒子 hand! Everyone pays!', '勒子！大家付钞票！'),
+    drawn: l('Nobody wins. Time for dinner!', '荒庄了，吃夜饭去！'),
+  },
+};
+
 /** The worlds built so far; the rest fall back to Classic until their PR lands. */
-const CONTENT: Partial<Record<WorldId, Content>> = { classic: CLASSIC, oldshanghai: OLD_SHANGHAI };
+const CONTENT: Partial<Record<WorldId, Content>> = { classic: CLASSIC, oldshanghai: OLD_SHANGHAI, shikumen: SHIKUMEN };
 
 export const WORLDS: World[] = (Object.keys(NAMES) as WorldId[]).map((id) => {
   const [en, zh, emoji] = NAMES[id];
