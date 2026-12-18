@@ -22,7 +22,8 @@ export type TileStyle = {
   flowers: [string, string, string, string, string, string, string, string];
 };
 
-export type Figure = { name: Line; emoji: string; voice: 'male' | 'female' };
+/** `winLine` replaces the world's 胡 call for this figure (Tang Poets greet a win with their own verse). */
+export type Figure = { name: Line; emoji: string; voice: 'male' | 'female'; winLine?: Line };
 
 export type CallName = 'pung' | 'kong' | 'chow' | 'win' | 'selfWin' | 'ready';
 export type ReactionName = 'twoMouths' | 'kongBloom' | 'fedWin' | 'lezi' | 'drawn';
@@ -53,7 +54,7 @@ const STYLES: Record<WorldId, TileStyle> = {
   summernight: { face: '#f2ecd0', body: '#9cc59a', edge: '#6f9a6d', back: '#9cc59a', backMark: '#', backInk: '#e9f3dc', ink: INK, flowers: ['🍉', '🪭', '🍦', '🦗', '🌙', '💡', '🎋', '🌼'] },
   eightimmortals: { face: '#fbfbf8', body: '#2b6aa8', edge: '#1d4f80', back: '#2b6aa8', backMark: '〰', backInk: '#e8f1fa', ink: INK, flowers: ['🗡️', '🦯', '🪷', '🫏', '🪈', '🪇', '🧺', '🪭'] },
   fourbeauties: { face: '#fdfaf6', body: '#e8a0a8', edge: '#c47a84', back: '#e8a0a8', backMark: '◯', backInk: '#fff4f5', ink: INK, flowers: ['🪷', '🌸', '🌕', '🌺', '🌸', '🌿', '🎋', '🌼'] },
-  tangpoets: { face: '#f5f0e4', body: '#8fb8a0', edge: '#6a917a', back: '#8fb8a0', backMark: '⛰', ink: { ...INK, characters: '#2a2a2a' }, flowers: ['🌱', '🌧️', '🍂', '❄️', '🌸', '🌿', '🎋', '🌼'] },
+  tangpoets: { face: '#f5f0e4', body: '#8fb8a0', edge: '#6a917a', back: '#8fb8a0', backMark: '⛰', backInk: '#f5f0e4', ink: { ...INK, characters: '#2a2a2a' }, flowers: ['🌱', '🌧️', '🍂', '❄️', '🌸', '🌿', '🎋', '🌼'] },
   strangetales: { face: '#efe2c4', body: '#6e1a1a', edge: '#4a0f0f', back: '#6e1a1a', backMark: '🏮', ink: INK, flowers: ['🦊', '🏮', '🌿', '🌕', '🌸', '👻', '🎋', '🌼'] },
 };
 
@@ -424,8 +425,59 @@ const FOUR_BEAUTIES: Content = {
   },
 };
 
+/** Each poet greets a win with a line of their own verse (Tang poems, public domain; English by us). */
+const TANG_POETS: Content = {
+  table: '#2c3b36',
+  figures: [
+    { name: l('Li Bai', '李白'), emoji: '🍶', voice: 'male', winLine: l('Heaven made my talent for a reason!', '天生我材必有用！') },
+    { name: l('Du Fu', '杜甫'), emoji: '⛰️', voice: 'male', winLine: l('From the summit, all other mountains look small!', '会当凌绝顶，一览众山小！') },
+    { name: l('Wang Wei', '王维'), emoji: '☁️', voice: 'male', winLine: l('Walk to where the water ends, sit and watch the clouds rise.', '行到水穷处，坐看云起时。') },
+    { name: l('Bai Juyi', '白居易'), emoji: '🌾', voice: 'male', winLine: l('Wildfire can’t burn it out; the spring wind brings it back!', '野火烧不尽，春风吹又生！') },
+    { name: l('Meng Haoran', '孟浩然'), emoji: '🐦', voice: 'male', winLine: l('Spring sleep, unaware of dawn; birds singing everywhere.', '春眠不觉晓，处处闻啼鸟。') },
+    { name: l('Wang Changling', '王昌龄'), emoji: '🏜️', voice: 'male', winLine: l('We won’t go home until Loulan falls!', '不破楼兰终不还！') },
+  ],
+  bot: { name: l('Ink Brush', '毛笔'), emoji: '🖌️', voice: 'female' },
+  calls: {
+    pung: l('Pung! A fine couplet.', '碰！好一副对仗！'),
+    kong: l('Kong! Four lines make a quatrain!', '杠！四句成绝句！'),
+    chow: l('Chow! Rhyme and rhythm.', '吃！平仄相合！'),
+    win: l('Mahjong! A masterpiece!', '胡了！千古绝唱！'),
+    selfWin: l('Self-drawn! Inspiration strikes!', '自摸！灵感来了！'),
+    ready: l('Knock. One line left to write.', '敲！只差最后一句。'),
+  },
+  nudges: [
+    l('{speaker} has finished a whole poem, {name}!', '{name}，{speaker}都写完一首诗了！'),
+    l('{name}, the moonlight before the bed has lasted till dawn!', '{name}，床前明月光都照到天亮了！'),
+    l('{name}, Li Bai has emptied three cups already!', '{name}，李白都喝了三杯了！'),
+    l('{name}, the ink is drying on the stone!', '{name}，砚台里的墨都干了！'),
+    l('{name}, the Yellow River has reached the sea!', '{name}，黄河都流到海里了！'),
+    l('{name}, spring has turned into autumn!', '{name}，春天都等成秋天了！'),
+  ],
+  quickLines: [
+    l('Hurry, the wine is getting warm!', '快些，酒都温了！'),
+    l('A line worthy of the ages!', '好句！可流传千古！'),
+    l('Do not pung that, I beg you.', '此张莫碰。'),
+    l('My muse has left me today.', '今日诗兴全无。'),
+    l('Feed me a tile, dear friend.', '知己，赠我一张。'),
+    l('Fortune flows like the Yellow River!', '好运如黄河之水！'),
+    l('That one was mine!', '那张本属于我！'),
+    l('Beware, my poem is nearly done.', '小心，我诗将成。'),
+    l('Flowers enough for a hundred poems!', '花多得可写百首诗！'),
+    l('Another round, another cup?', '再来一局，再饮一杯？'),
+    l('Well played, fellow poets.', '诸位诗友，好牌！'),
+    l('Raise your cups to the moon!', '举杯邀明月！'),
+  ],
+  reactions: {
+    twoMouths: l('Who’s feeding whom? That’s two mouths already!', '谁在喂谁？已经两口了！'),
+    kongBloom: l('A flower on the kong! Worth a poem!', '杠上开花！值得赋诗一首！'),
+    fedWin: l('Alas, a tile given away like a farewell gift!', '哎呀，放炮了，如送别赠礼！'),
+    lezi: l('A 勒子 hand! Ink enough for a whole scroll!', '勒子！够写一整卷！'),
+    drawn: l('Nobody wins. Let’s drink and write instead.', '荒庄了，不如饮酒作诗。'),
+  },
+};
+
 /** The worlds built so far; the rest fall back to Classic until their PR lands. */
-const CONTENT: Partial<Record<WorldId, Content>> = { classic: CLASSIC, oldshanghai: OLD_SHANGHAI, shikumen: SHIKUMEN, summernight: SUMMER_NIGHT, foursymbols: FOUR_SYMBOLS, eightimmortals: EIGHT_IMMORTALS, fourbeauties: FOUR_BEAUTIES };
+const CONTENT: Partial<Record<WorldId, Content>> = { classic: CLASSIC, oldshanghai: OLD_SHANGHAI, shikumen: SHIKUMEN, summernight: SUMMER_NIGHT, foursymbols: FOUR_SYMBOLS, eightimmortals: EIGHT_IMMORTALS, fourbeauties: FOUR_BEAUTIES, tangpoets: TANG_POETS };
 
 export const WORLDS: World[] = (Object.keys(NAMES) as WorldId[]).map((id) => {
   const [en, zh, emoji] = NAMES[id];

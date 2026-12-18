@@ -71,7 +71,8 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
     else if (last.type === 'Discarded' && last.ready) call = 'ready';
     else if (last.type === 'Won') call = view.lastResult?.wins[0]?.how === 'self' ? 'selfWin' : 'win';
     if (call) {
-      bubble(s, world.calls[call]);
+      const own = call === 'win' || call === 'selfWin' ? figure(s).winLine : undefined;
+      bubble(s, own ?? world.calls[call]);
       if (call === 'win' || call === 'selfWin') void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     }
   }, [last]);
