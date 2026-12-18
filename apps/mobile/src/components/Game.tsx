@@ -14,6 +14,8 @@ import { EMOJI, figureOf, fill, pick, worldOf, type CallName, type Line, type Wo
 import { colors, radius } from '../theme';
 import { Button } from './Button';
 import { Result } from './Result';
+import { Scoreboard } from './Scoreboard';
+import { VoiceMenu } from './VoiceMenu';
 import { Tile } from './Tile';
 
 type Props = {
@@ -33,6 +35,7 @@ type Bubble = { text: string; at: number };
 export function Game({ table, me, last, send, rejected, said, reacted }: Props) {
   const tr = useT();
   const lang = usePrefs((p) => p.lang);
+  const sound = usePrefs((p) => p.sound);
   const { width } = useWindowDimensions();
   const world = worldOf(table.look.world);
   const theme = resolveTheme(table.look.theme);
@@ -43,6 +46,10 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
   const [bubbles, setBubbles] = useState<Record<number, Bubble>>({});
   const [flying, setFlying] = useState<{ seat: Seat; emoji: string; n: number } | null>(null);
   const [chat, setChat] = useState(false);
+  const [panel, setPanel] = useState<'scores' | 'voice' | null>(null);
+  const [dealt, setDealt] = useState<number>(0);
+  const [banner, setBanner] = useState(false);
+  const [flowerOut, setFlowerOut] = useState<{ tile: TileId; n: number } | null>(null);
   const [claimLeft, setClaimLeft] = useState(0);
   const prevView = useRef<SeatView | undefined>(undefined);
   const reacted_ = useRef(new Set<string>());
@@ -63,6 +70,26 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
     if (selected !== null && !view?.me.hand.includes(selected)) setSelected(null);
   }, [view]);
   useEffect(() => setBusy(false), [rejected]);
+
+  // A new hand deals the tiles in, one block at a time (SPEC "Screens": Deal).
+  const handNo = view?.handNo;
+  useEffect(() => {
+    if (!handNo) return;
+    setDealt(Date.now());
+    setBanner(true);
+    const id = setTimeout(() => setBanner(false), 1800);
+    return () => clearTimeout(id);
+  }, [handNo]);
+
+  // A flower drawn by this phone flies out to the flower row before its replacement arrives.
+  useEffect(() => {
+    if (last?.type === 'FlowerOut' && last.seat === me && last.tile !== undefined) setFlowerOut({ tile: last.tile, n: Date.now() });
+  }, [last]);
+  useEffect(() => {
+    if (!flowerOut) return;
+    const id = setTimeout(() => setFlowerOut(null), 900);
+    return () => clearTimeout(id);
+  }, [flowerOut?.n]);
 
   // Spoken calls for the last move.
   useEffect(() => {
@@ -182,9 +209,17 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
         <Text style={styles.topText}>
           {tr('Hand')} {view.handNo} · {WIND_ZH[h.prevailing]}风 · {tr('Wall')} {h.wallLeft}
         </Text>
-        <Pressable onPress={() => setChat((c) => !c)} hitSlop={8}>
-          <Text style={styles.topText}>💬</Text>
-        </Pressable>
+        <View style={styles.topButtons}>
+          <Pressable onPress={() => setPanel((p) => (p === 'scores' ? null : 'scores'))} hitSlop={8} accessibilityLabel="Scores">
+            <Text style={styles.topText}>📊</Text>
+          </Pressable>
+          <Pressable onPress={() => setPanel((p) => (p === 'voice' ? null : 'voice'))} hitSlop={8} accessibilityLabel="Voice">
+            <Text style={styles.topText}>{sound ? '🔊' : '🔇'}</Text>
+          </Pressable>
+          <Pressable onPress={() => setChat((c) => !c)} hitSlop={8} accessibilityLabel="Chat">
+            <Text style={styles.topText}>💬</Text>
+          </Pressable>
+        </View>
       </View>
       {!!theme.decor && <Text style={styles.decor}>{theme.decor}</Text>}
 
@@ -241,6 +276,19 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
             {bubbles[me]?.text ?? ''}
           </Text>
         )}
+        {banner && (
+          <Text style={styles.dealBanner}>
+            🎲 {lang === 'zh' ? `${nameOf(view.dealer)} 坐庄` : `${nameOf(view.dealer)} deals`}
+          </Text>
+        )}
+        {flowerOut && (
+          <View style={styles.flowerOut}>
+            <Rise key={flowerOut.n}>
+              <Tile tile={flowerOut.tile} style={style} size={30} highlight />
+            </Rise>
+            <Text style={styles.flowerText}>{lang === 'zh' ? '补花' : 'Flower!'}</Text>
+          </View>
+        )}
         <View style={styles.myInfo}>
           <Text style={styles.myName}>
             {figure(me).emoji}
@@ -282,8 +330,10 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
         </View>
 
         <View style={styles.hand}>
-          {shown.map((t) => (
-            <Tile key={t} tile={t} style={style} size={tileSize} selected={selected === t} dim={myTurn && !canDiscard(moves, t)} onPress={() => tapTile(t)} />
+          {shown.map((t, i) => (
+            <Dealt key={t} on={dealt} index={i}>
+              <Tile tile={t} style={style} size={tileSize} selected={selected === t} dim={myTurn && !canDiscard(moves, t)} onPress={() => tapTile(t)} />
+            </Dealt>
           ))}
           {drawn !== null && (
             <View style={styles.drawnGap}>
@@ -325,10 +375,32 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
         </View>
       )}
 
+      {panel === 'voice' && <VoiceMenu sample={figure(me).winLine ?? world.calls.win} figure={figure(me)} onClose={() => setPanel(null)} />}
+      {panel === 'scores' && <Scoreboard table={table} view={view} world={world} nameOf={nameOf} onClose={() => setPanel(null)} />}
       {burst > 0 && <WinBurst key={burst} emoji={theme.winBurst} onDone={() => setBurst(0)} />}
       {showResult && view.lastResult && <Result table={table} view={view} me={me} world={world} decor={theme.resultDecor} nameOf={nameOf} onNext={() => act({ t: 'nextHand' })} />}
     </View>
   );
+}
+
+/** Drops a hand tile into place, staggered by its position, when a new hand is dealt. */
+function Dealt({ on, index, children }: { on: number; index: number; children: React.ReactNode }) {
+  const v = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    if (!on || Date.now() - on > 1500) return;
+    v.setValue(0);
+    Animated.timing(v, { toValue: 1, duration: 260, delay: Math.floor(index / 4) * 180 + (index % 4) * 30, useNativeDriver: Platform.OS !== 'web' }).start();
+  }, [on]);
+  return <Animated.View style={{ opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [-60, 0] }) }] }}>{children}</Animated.View>;
+}
+
+/** Lifts a flower tile up and away. */
+function Rise({ children }: { children: React.ReactNode }) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(v, { toValue: 1, duration: 800, useNativeDriver: Platform.OS !== 'web' }).start();
+  }, []);
+  return <Animated.View style={{ opacity: v.interpolate({ inputRange: [0, 0.7, 1], outputRange: [1, 1, 0] }), transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, -50] }) }, { scale: v.interpolate({ inputRange: [0, 0.3, 1], outputRange: [1, 1.3, 1] }) }] }}>{children}</Animated.View>;
 }
 
 /** The theme's emoji falling over the table for a moment after a win. */
@@ -404,6 +476,10 @@ const styles = StyleSheet.create({
   topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 6, backgroundColor: 'rgba(0,0,0,0.2)' },
   decor: { textAlign: 'center', fontSize: 16, letterSpacing: 2, paddingVertical: 2 },
   burst: { position: 'absolute', top: 0, fontSize: 30 },
+  topButtons: { flexDirection: 'row', gap: 14 },
+  dealBanner: { alignSelf: 'center', color: colors.glow, fontWeight: '800', fontSize: 15 },
+  flowerOut: { position: 'absolute', right: 16, top: -40, alignItems: 'center' },
+  flowerText: { color: colors.glow, fontWeight: '800' },
   topText: { color: colors.white, fontWeight: '700', fontSize: 16 },
   opponents: { flexDirection: 'row', gap: 6, padding: 6 },
   opp: { flex: 1, backgroundColor: 'rgba(0,0,0,0.22)', borderRadius: radius, padding: 6, gap: 3, minHeight: 74 },

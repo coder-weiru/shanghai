@@ -30,6 +30,8 @@ export type SeatView = {
     claimWindow: { about: 'discard' | 'robKong'; seat: Seat; tile: TileId } | null;
   } | null;
   lastResult: HandResult | null;
+  /** Every finished hand, oldest first: who dealt, who won, and how each seat's score moved. */
+  history: { handNo: number; dealer: Seat; exhausted: boolean; winners: Seat[]; deltas: number[] }[];
   /** At the end of a hand every hand is shown. */
   revealed: TileId[][] | null;
 };
@@ -67,6 +69,14 @@ export function viewFor(state: GameState, seat: Seat): SeatView {
       claimWindow: h.window && { about: h.window.kind, seat: h.window.seat, tile: h.window.tile },
     },
     lastResult: state.results[state.results.length - 1] ?? null,
+    history: state.results.map((r) => {
+      const deltas = [0, 0, 0, 0];
+      for (const w of r.wins) for (const t of w.transfers) {
+        deltas[t.from]! -= t.amount;
+        deltas[t.to]! += t.amount;
+      }
+      return { handNo: r.handNo, dealer: r.dealer, exhausted: r.exhausted, winners: r.wins.map((w) => w.seat), deltas };
+    }),
     revealed: ended ? h!.hands.map((x) => [...x]) : null,
   };
 }
