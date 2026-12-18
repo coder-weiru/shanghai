@@ -1,13 +1,13 @@
 /** This phone's own choices: language, sound, and the world new tables start with. */
-import type { WorldId } from '@shanghai/protocol';
+import type { ThemeChoice, WorldId } from '@shanghai/protocol';
 import { create } from 'zustand';
 import { getItem, setItem } from './storage';
 import type { Lang } from './worlds';
 
-type Prefs = { lang: Lang; sound: boolean; world: WorldId; loaded: boolean };
+type Prefs = { lang: Lang; sound: boolean; world: WorldId; theme: ThemeChoice; loaded: boolean };
 const KEY = 'prefs';
 
-export const usePrefs = create<Prefs>(() => ({ lang: 'en', sound: true, world: 'classic', loaded: false }));
+export const usePrefs = create<Prefs>(() => ({ lang: 'en', sound: true, world: 'classic', theme: 'auto', loaded: false }));
 
 export async function loadPrefs(): Promise<void> {
   try {
@@ -20,8 +20,8 @@ export async function loadPrefs(): Promise<void> {
 
 export function setPrefs(p: Partial<Omit<Prefs, 'loaded'>>): void {
   usePrefs.setState(p);
-  const { lang, sound, world } = usePrefs.getState();
-  void setItem(KEY, JSON.stringify({ lang, sound, world }));
+  const { lang, sound, world, theme } = usePrefs.getState();
+  void setItem(KEY, JSON.stringify({ lang, sound, world, theme }));
 }
 
 /** Short UI strings in both languages. */
@@ -60,6 +60,9 @@ const ZH: Record<string, string> = {
   'pays': '付',
   'Language': '语言',
   'Sound': '声音',
+  'Auto': '自动',
+  'World': '世界',
+  'Theme': '主题',
 };
 export const t = (s: string, lang: Lang) => (lang === 'zh' ? ZH[s] ?? s : s);
 export const useT = () => {

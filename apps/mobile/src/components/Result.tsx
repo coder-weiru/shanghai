@@ -9,11 +9,11 @@ import { colors, radius } from '../theme';
 import { Button } from './Button';
 import { Tile } from './Tile';
 
-type Props = { table: TableView; view: SeatView; me: Seat; world: World; nameOf: (s: Seat) => string; onNext: () => void };
+type Props = { table: TableView; view: SeatView; me: Seat; world: World; decor: string; nameOf: (s: Seat) => string; onNext: () => void };
 
 const HOW = { self: '自摸 self-drawn', discard: '放炮 off a discard', robbed: '抢杠 robbed a kong' } as const;
 
-export function Result({ table, view, world, nameOf, onNext }: Props) {
+export function Result({ table, view, world, decor, nameOf, onNext }: Props) {
   const tr = useT();
   const lang = usePrefs((p) => p.lang);
   const res = view.lastResult!;
@@ -21,6 +21,7 @@ export function Result({ table, view, world, nameOf, onNext }: Props) {
   return (
     <View style={styles.overlay}>
       <ScrollView style={styles.card} contentContainerStyle={styles.inner}>
+        {!!decor && <Text style={styles.decor}>{decor}</Text>}
         {res.exhausted && <Text style={styles.title}>{tr('Drawn hand')} 荒庄</Text>}
         {res.wins.map((w) => (
           <View key={w.seat} style={styles.win}>
@@ -82,6 +83,7 @@ const styles = StyleSheet.create({
   card: { flexGrow: 0, width: '100%', maxWidth: 480, maxHeight: '92%', backgroundColor: '#1d1d1d', borderRadius: radius },
   inner: { padding: 16, gap: 8 },
   win: { gap: 6, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.15)' },
+  decor: { textAlign: 'center', fontSize: 26, letterSpacing: 6 },
   title: { color: colors.gold, fontSize: 22, fontWeight: '900' },
   heading: { color: colors.white, fontSize: 17, fontWeight: '800', marginTop: 6 },
   line: { color: colors.white, fontSize: 15 },

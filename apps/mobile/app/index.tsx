@@ -7,12 +7,13 @@ import { createTable, normalizeCode } from '../src/lib/api';
 import { tablePath } from '../src/lib/config';
 import { setPrefs, usePrefs, useT } from '../src/lib/prefs';
 import { deviceToken, savedTables, saveTable, type SavedTable } from '../src/lib/storage';
+import { autoTheme, THEME_LIST, THEMES } from '../src/lib/themes';
 import { pick, WORLDS } from '../src/lib/worlds';
 import { colors, radius } from '../src/theme';
 
 export default function Home() {
   const tr = useT();
-  const { lang, sound, world } = usePrefs();
+  const { lang, sound, world, theme } = usePrefs();
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
   const [tables, setTables] = useState<SavedTable[]>([]);
@@ -30,7 +31,7 @@ export default function Home() {
     setError(null);
     try {
       const token = await deviceToken();
-      const t = await createTable(name.trim(), token, { world, theme: 'auto' });
+      const t = await createTable(name.trim(), token, { world, theme });
       await saveTable(t.code, name.trim());
       router.push(tablePath(t.code));
     } catch (e) {
@@ -76,9 +77,17 @@ export default function Home() {
           </View>
         )}
 
+        <Text style={styles.label}>{tr('World')}</Text>
         <View style={styles.row}>
           {WORLDS.filter((w) => w.available).map((w) => (
             <Button key={w.id} small kind={w.id === world ? 'secondary' : 'ghost'} title={`${w.emoji} ${pick(w.name, lang)}`} onPress={() => setPrefs({ world: w.id })} />
+          ))}
+        </View>
+        <Text style={styles.label}>{tr('Theme')}</Text>
+        <View style={styles.row}>
+          <Button small kind={theme === 'auto' ? 'secondary' : 'ghost'} title={`${tr('Auto')} (${THEMES[autoTheme(new Date())].emoji})`} onPress={() => setPrefs({ theme: 'auto' })} />
+          {THEME_LIST.map((t) => (
+            <Button key={t.id} small kind={t.id === theme ? 'secondary' : 'ghost'} title={`${t.emoji} ${pick(t.name, lang)}`} onPress={() => setPrefs({ theme: t.id })} />
           ))}
         </View>
         <View style={styles.row}>
@@ -102,6 +111,7 @@ const styles = StyleSheet.create({
   saved: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 8 },
   savedText: { color: colors.white, fontWeight: '700', fontSize: 16, letterSpacing: 1 },
   savedSub: { color: colors.muted },
-  row: { flexDirection: 'row', gap: 10, justifyContent: 'center' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center' },
+  label: { color: colors.muted, fontWeight: '700', textAlign: 'center', marginBottom: -6 },
   error: { color: '#ffb4ab', textAlign: 'center', fontWeight: '700' },
 });
