@@ -47,7 +47,7 @@ const TRAD_FLOWERS: TileStyle['flowers'] = ['🌱', '☀️', '🍂', '❄️', 
 
 const STYLES: Record<WorldId, TileStyle> = {
   classic: { face: '#fbf6e6', body: '#2e8b6a', edge: '#1c6b4f', back: '#2e8b6a', backMark: '', ink: INK, flowers: TRAD_FLOWERS },
-  foursymbols: { face: '#ecebe6', body: '#17234a', edge: '#0d1633', back: '#17234a', backMark: '✦', ink: { ...INK, characters: '#141a33' }, flowers: ['🐉', '🐦', '🐅', '🐢', '⭐', '✨', '🌟', '💫'] },
+  foursymbols: { face: '#ecebe6', body: '#17234a', edge: '#0d1633', back: '#17234a', backMark: '✦', backInk: '#d9c77a', ink: { ...INK, characters: '#141a33' }, flowers: ['🐉', '🐦', '🐅', '🐢', '⭐', '✨', '🌟', '💫'] },
   oldshanghai: { face: '#f7efd9', body: '#1a1a1a', edge: '#c9a24a', back: '#1a1a1a', backMark: '☀', backInk: '#c9a24a', ink: INK, flowers: ['🌷', '🌹', '🍁', '⛄', '🌸', '🌺', '🎋', '🌼'] },
   shikumen: { face: '#f3e8d2', body: '#7a5234', edge: '#5a3a22', back: '#7a5234', backMark: '⌂', backInk: '#e8d3b0', ink: INK, flowers: ['🪴', '🐦', '👕', '🔥', '🌸', '🌿', '🎋', '🌼'] },
   summernight: { face: '#f2ecd0', body: '#9cc59a', edge: '#6f9a6d', back: '#9cc59a', backMark: '#', backInk: '#e9f3dc', ink: INK, flowers: ['🍉', '🪭', '🍦', '🦗', '🌙', '💡', '🎋', '🌼'] },
@@ -273,8 +273,58 @@ const SUMMER_NIGHT: Content = {
   },
 };
 
+const FOUR_SYMBOLS: Content = {
+  table: '#141c38',
+  figures: [
+    { name: l('Azure Dragon', '青龙'), emoji: '🐉', voice: 'male' },
+    { name: l('Vermilion Bird', '朱雀'), emoji: '🐦', voice: 'female' },
+    { name: l('White Tiger', '白虎'), emoji: '🐅', voice: 'male' },
+    { name: l('Black Tortoise', '玄武'), emoji: '🐢', voice: 'male' },
+    { name: l('Qilin', '麒麟'), emoji: '🦄', voice: 'female' },
+    { name: l('Star Keeper', '司星童子'), emoji: '⭐', voice: 'female' },
+  ],
+  bot: { name: l('Comet', '彗星'), emoji: '☄️', voice: 'male' },
+  calls: {
+    pung: l('Pung! The stars align.', '碰！星宿归位！'),
+    kong: l('Kong! Four guardians, four tiles!', '杠！四象齐聚！'),
+    chow: l('Chow! The constellation is complete.', '吃！连成一线！'),
+    win: l('Mahjong! The heavens have spoken!', '胡了！天命所归！'),
+    selfWin: l('Self-drawn! Written in the stars!', '自摸！星象早定！'),
+    ready: l('Knock! The stars are nearly aligned.', '敲！星辰将齐！'),
+  },
+  nudges: [
+    l('{speaker} breathes fire. Your move, {name}!', '{speaker}喷火了，{name}快出牌！'),
+    l('{name}, even the Black Tortoise moves faster!', '{name}，玄武都比你快！'),
+    l('{name}, the stars have turned a whole season!', '{name}，星斗都转了一季了！'),
+    l('{name}, the White Tiger is losing patience!', '{name}，白虎快没耐心了！'),
+    l('{name}, the Vermilion Bird has flown round the sky twice!', '{name}，朱雀都绕天飞了两圈了！'),
+    l('{name}, the Azure Dragon is yawning!', '{name}，青龙都打哈欠了！'),
+  ],
+  quickLines: [
+    l('Hurry, the night sky won’t wait!', '快点，星空不等人！'),
+    l('A heavenly move!', '神来之笔！'),
+    l('Don’t pung that one!', '这张不许碰！'),
+    l('My stars are badly aligned today.', '今天星象不利。'),
+    l('Feed me a tile, fellow guardian.', '护法同僚，喂我一张。'),
+    l('Blessed by the heavens!', '天助我也！'),
+    l('That one was mine!', '那张是我的！'),
+    l('Beware, I am almost there.', '小心，我快听了。'),
+    l('Flowers as many as the stars!', '花多如繁星！'),
+    l('Another round until dawn?', '再战到天明？'),
+    l('Well played, guardians all.', '诸位护法，好牌！'),
+    l('East, South, West, North: all mine!', '东南西北，尽归我手！'),
+  ],
+  reactions: {
+    twoMouths: l('Who’s feeding whom? That’s two mouths already!', '谁在喂谁？已经两口了！'),
+    kongBloom: l('A flower on the kong! A shooting star!', '杠上开花！流星划过！'),
+    fedWin: l('Alas, the stars turned against you!', '哎呀，放炮了，星象不利！'),
+    lezi: l('A 勒子 hand! Heaven and earth tremble!', '勒子！天地震动！'),
+    drawn: l('Nobody wins. The stars rest tonight.', '荒庄了，星辰今夜休息。'),
+  },
+};
+
 /** The worlds built so far; the rest fall back to Classic until their PR lands. */
-const CONTENT: Partial<Record<WorldId, Content>> = { classic: CLASSIC, oldshanghai: OLD_SHANGHAI, shikumen: SHIKUMEN, summernight: SUMMER_NIGHT };
+const CONTENT: Partial<Record<WorldId, Content>> = { classic: CLASSIC, oldshanghai: OLD_SHANGHAI, shikumen: SHIKUMEN, summernight: SUMMER_NIGHT, foursymbols: FOUR_SYMBOLS };
 
 export const WORLDS: World[] = (Object.keys(NAMES) as WorldId[]).map((id) => {
   const [en, zh, emoji] = NAMES[id];
