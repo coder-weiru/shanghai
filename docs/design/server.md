@@ -13,6 +13,7 @@ One Worker and one `TableRoom` Durable Object per table. The room owns the event
 | Route | Job |
 | --- | --- |
 | `POST /api/tables` | Create a table with the creator's look (world and theme); returns the code and the creator's token. |
+| `GET /api/tables/:code/history` | Header `Authorization: Bearer <token>`. For a person seated at the table: seats, totals and every finished hand (`finishedHands` in the engine: winners, breakdowns, score changes and all four hands as shown at the end). A hand still being played is never included. 404 otherwise. |
 | `GET /api/tables/:code/ws` | WebSocket upgrade into the room. |
 | `GET /t/:code` | Invite page: open in the app, or play in the browser. |
 | other paths | The web build of the app. |
@@ -65,4 +66,4 @@ At most 10 actions a second per socket. A hand is roughly 150 to 250 events; wit
 
 ## Implementation status (first server PR)
 
-Built in `apps/server`: `src/room.ts` holds the table logic with no Cloudflare imports (tested with a fake host in `test/`), `src/table-room.ts` adapts it to a Durable Object with SQLite storage, WebSocket hibernation and alarms, and `src/index.ts` routes `POST /api/tables`, `GET /api/tables/:code`, the WebSocket at `/api/tables/:code/ws` and the invite page at `/t/:code`. Claim windows last at least 1.2 s and at most 8 s whoever can claim, computer players answer after 0.4 s and move after 0.9 s, and a 敲 seat's forced move goes out after 0.7 s. Not built yet: pause and resume beyond the basic messages, game history, deploy settings.
+Built in `apps/server`: `src/room.ts` holds the table logic with no Cloudflare imports (tested with a fake host in `test/`), `src/table-room.ts` adapts it to a Durable Object with SQLite storage, WebSocket hibernation and alarms, and `src/index.ts` routes `POST /api/tables`, `GET /api/tables/:code`, the WebSocket at `/api/tables/:code/ws` `GET /api/tables/:code/history`, and the invite page at `/t/:code`. Claim windows last at least 1.2 s and at most 8 s whoever can claim, computer players answer after 0.4 s and move after 0.9 s, and a 敲 seat's forced move goes out after 0.7 s. Not built yet: pause and resume beyond the basic messages, deploy settings.

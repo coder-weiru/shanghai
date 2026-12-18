@@ -28,6 +28,14 @@ export function setPrefs(p: Partial<Omit<Prefs, 'loaded'>>): void {
 /** Short UI strings in both languages. */
 const ZH: Record<string, string> = {
   'New table': '开新桌',
+  'Back': '返回',
+  'History': '牌局记录',
+  'Loading…': '加载中…',
+  'you': '你',
+  'No hands finished yet.': '还没有打完的一局。',
+  'No history for this table on this phone.': '这台手机上没有这桌的记录。',
+  'Show every hand': '看每家的牌',
+  'Show winners only': '只看胡牌的',
   'Join': '加入',
   'Table code': '桌号',
   'Your name': '你的名字',

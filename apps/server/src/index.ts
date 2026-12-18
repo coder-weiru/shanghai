@@ -59,6 +59,14 @@ export default {
       return preview ? json(preview) : json({ error: 'Not found' }, 404);
     }
 
+    // GET /api/tables/:code/history  with "Authorization: Bearer <token>" (kept out of the URL and logs).
+    if (parts.length === 4 && parts[3] === 'history' && request.method === 'GET') {
+      const token = /^Bearer (.+)$/.exec(request.headers.get('authorization') ?? '')?.[1] ?? '';
+      const history = token ? await stub.history(token) : null;
+      return history ? new Response(JSON.stringify(history), { headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...CORS } })
+        : json({ error: 'Not found' }, 404);
+    }
+
     // GET /api/tables/:code/ws
     if (parts.length === 4 && parts[3] === 'ws') return stub.fetch(request);
 
