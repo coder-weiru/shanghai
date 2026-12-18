@@ -1,5 +1,5 @@
 import type { Seat } from '@shanghai/engine';
-import { FIGURE_SLOTS, type TableView } from '@shanghai/protocol';
+import { CHIP_CHOICES, FIGURE_SLOTS, type TableView } from '@shanghai/protocol';
 import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { inviteLink } from '../lib/config';
 import type { Outgoing } from '../lib/moves';
@@ -8,6 +8,7 @@ import { autoTheme, THEME_LIST, THEMES } from '../lib/themes';
 import { figureOf, pick, worldOf, WORLDS } from '../lib/worlds';
 import { colors, radius } from '../theme';
 import { Button } from './Button';
+import { chipText } from '../lib/chips';
 
 type Props = { table: TableView; me: Seat; isCreator: boolean; send: (m: Outgoing) => unknown };
 
@@ -98,6 +99,11 @@ export function Lobby({ table, me, isCreator, send }: Props) {
         <Choice disabled={!isCreator} options={[['勒子 x1', r.leziCap === 1, () => send({ t: 'config', leziCap: 1 })], ['勒子 x2', r.leziCap === 2, () => send({ t: 'config', leziCap: 2 })]]} />
         <Choice disabled={!isCreator} options={[['大包', r.liability === 'big', () => send({ t: 'config', liability: 'big' })], ['小包', r.liability === 'small', () => send({ t: 'config', liability: 'small' })]]} />
         <Choice disabled={!isCreator} options={[[tr('Play to the last tile'), r.reservedTiles === 0, () => send({ t: 'config', reservedTiles: 0 })], [tr('Keep 16 tiles back'), r.reservedTiles === 16, () => send({ t: 'config', reservedTiles: 16 })]]} />
+        <Choice
+          disabled={!isCreator}
+          options={CHIP_CHOICES.map((n) => [chipText(n), (r.startingChips ?? 1000) === n, () => send({ t: 'config', startingChips: n })] as [string, boolean, () => void])}
+        />
+        <Choice disabled={!isCreator} options={[[tr('End when someone runs out'), (r.whenBroke ?? 'end') === 'end', () => send({ t: 'config', whenBroke: 'end' })], [tr('Play on when someone runs out'), r.whenBroke === 'play-on', () => send({ t: 'config', whenBroke: 'play-on' })]]} />
         <Choice disabled={!isCreator} options={[[`抢杠胡 ${lang === 'zh' ? '开' : 'on'}`, r.robKong, () => send({ t: 'config', robKong: true })], [`抢杠胡 ${lang === 'zh' ? '关' : 'off'}`, !r.robKong, () => send({ t: 'config', robKong: false })]]} />
       </View>
 

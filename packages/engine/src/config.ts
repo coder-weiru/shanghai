@@ -47,6 +47,10 @@ export type RulesConfig = {
   dealerRotation: 'winner-deals' | 'next-unless-dealer-wins';
   drawnHand: 'dealer-stays' | 'deal-passes';
   gameLength: { rounds: number } | { hands: number };
+  /** Lobby setting: play chips every seat starts with (SPEC "Play chips", ADR 0019). They have no real value. */
+  startingChips: number;
+  /** Lobby setting: once a seat has no chips left, end the game after that hand, or play on to the normal end. */
+  whenBroke: 'end' | 'play-on';
   claimWindowMs: { min: number; max: number };
 };
 
@@ -87,6 +91,8 @@ const BASE: Omit<RulesConfig, 'preset' | 'allowedWins' | 'requireReady'> = {
   dealerRotation: 'winner-deals',
   drawnHand: 'dealer-stays',
   gameLength: { rounds: 4 },
+  startingChips: 1000,
+  whenBroke: 'end',
   claimWindowMs: { min: 1200, max: 8000 },
 };
 

@@ -60,6 +60,15 @@ export type HandState = {
   exhausted: boolean;
 };
 
+/** A seat's play chips: what it started with plus its score. May be negative (a hand is always settled in full). */
+export const chipsOf = (score: number, cfg: Pick<RulesConfig, 'startingChips'>): number => (cfg.startingChips ?? 1000) + score;
+
+/** Seats with the most chips: the 🏆 at the end of the game. Ties share it. */
+export const leaders = (scores: readonly number[]): Seat[] => {
+  const top = Math.max(...scores);
+  return scores.flatMap((x, i) => (x === top ? [i as Seat] : []));
+};
+
 export type HandResult = { handNo: number; dealer: Seat; wins: WinRecord[]; exhausted: boolean; nextDealer: Seat };
 
 export type GameState = {
@@ -335,7 +344,8 @@ function finishHand(state: GameState, h: HandState): GameState {
   } else if (cfg.drawnHand === 'deal-passes') next = nextSeat(h.dealer);
   const dealerChanges = state.dealerChanges + (next === h.dealer ? 0 : 1);
   const handNo = state.handNo;
-  const over = 'rounds' in cfg.gameLength ? dealerChanges >= cfg.gameLength.rounds * 4 : handNo >= cfg.gameLength.hands;
+  const broke = cfg.whenBroke === 'end' && scores.some((x) => chipsOf(x, cfg) <= 0);
+  const over = broke || ('rounds' in cfg.gameLength ? dealerChanges >= cfg.gameLength.rounds * 4 : handNo >= cfg.gameLength.hands);
   return {
     ...state,
     hand: h,

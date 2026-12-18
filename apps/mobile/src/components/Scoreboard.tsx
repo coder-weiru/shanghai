@@ -6,6 +6,7 @@ import { WIND_ZH } from '../lib/moves';
 import { usePrefs, useT } from '../lib/prefs';
 import { figureOf, type World } from '../lib/worlds';
 import { colors, radius } from '../theme';
+import { chipBalance, chipText } from '../lib/chips';
 
 type Props = { table: TableView; view: SeatView; world: World; nameOf: (s: Seat) => string; onClose: () => void };
 
@@ -36,10 +37,10 @@ export function Scoreboard({ table, view, world, nameOf, onClose }: Props) {
           ))}
         </View>
         <View style={[styles.row, styles.totals]}>
-          <Text style={[styles.cell, styles.first, styles.bold]}>{lang === 'zh' ? '总分' : 'Total'}</Text>
+          <Text style={[styles.cell, styles.first, styles.bold]}>{lang === 'zh' ? '筹码' : 'Chips'}</Text>
           {seats.map((s) => (
-            <Text key={s} style={[styles.cell, styles.bold, view.scores[s]! < 0 && styles.neg]}>
-              {view.scores[s]}
+            <Text key={s} style={[styles.cell, styles.bold, chipBalance(view.scores[s]!, view.config.startingChips) < 0 && styles.neg]}>
+              {chipText(chipBalance(view.scores[s]!, view.config.startingChips))}
             </Text>
           ))}
         </View>

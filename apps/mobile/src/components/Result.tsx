@@ -1,5 +1,5 @@
 /** The end of a hand: the winning hand, each source of flowers, the pattern, and who pays whom. */
-import type { Seat, SeatView } from '@shanghai/engine';
+import { leaders, type Seat, type SeatView } from '@shanghai/engine';
 import type { TableView } from '@shanghai/protocol';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { PATTERN_ZH, sortForDisplay } from '../lib/moves';
@@ -8,6 +8,7 @@ import { figureOf, type World } from '../lib/worlds';
 import { colors, radius } from '../theme';
 import { Button } from './Button';
 import { Tile } from './Tile';
+import { chipBalance, chipText } from '../lib/chips';
 
 type Props = { table: TableView; view: SeatView; me: Seat; world: World; decor: string; nameOf: (s: Seat) => string; onNext: () => void };
 
@@ -67,11 +68,17 @@ export function Result({ table, view, world, decor, nameOf, onNext }: Props) {
           </View>
         ))}
         <Text style={styles.heading}>{over ? tr('Game over') : tr('Scores')}</Text>
-        {table.seats.map((s) => (
-          <Text key={s.seat} style={styles.line}>
-            {figureOf(world, s.figure, s.bot).emoji} {nameOf(s.seat)}: {view.scores[s.seat]}
-          </Text>
-        ))}
+        {over && <Text style={styles.title}>🏆 {leaders(view.scores).map(nameOf).join(' · ')}</Text>}
+        {table.seats.map((s) => {
+          const n = chipBalance(view.scores[s.seat]!, view.config.startingChips);
+          return (
+            <Text key={s.seat} style={[styles.line, n < 0 && styles.neg]}>
+              {over && leaders(view.scores).includes(s.seat) ? '🏆 ' : ''}
+              {figureOf(world, s.figure, s.bot).emoji} {nameOf(s.seat)}: {chipText(n)}
+            </Text>
+          );
+        })}
+        <Text style={styles.item}>{tr('Play chips only: no real value.')}</Text>
         {!over && <Button title={tr('Next hand')} onPress={onNext} />}
       </ScrollView>
     </View>
@@ -88,6 +95,7 @@ const styles = StyleSheet.create({
   heading: { color: colors.white, fontSize: 17, fontWeight: '800', marginTop: 6 },
   line: { color: colors.white, fontSize: 15 },
   item: { color: colors.muted, fontSize: 14 },
+  neg: { color: '#ff8a80' },
   total: { color: colors.white, fontSize: 16, fontWeight: '800' },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 2 },
   meld: { flexDirection: 'row', gap: 1, marginRight: 6 },

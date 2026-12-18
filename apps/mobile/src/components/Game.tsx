@@ -17,6 +17,7 @@ import { Result } from './Result';
 import { Scoreboard } from './Scoreboard';
 import { VoiceMenu } from './VoiceMenu';
 import { Tile } from './Tile';
+import { chipBalance, chipText } from '../lib/chips';
 
 type Props = {
   table: TableView;
@@ -292,7 +293,7 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
         <View style={styles.myInfo}>
           <Text style={styles.myName}>
             {figure(me).emoji}
-            {theme.hat} {nameOf(me)} · {WIND_ZH[seatWind(me, view.dealer)]} · {view.scores[me]}
+            {theme.hat} {nameOf(me)} · {WIND_ZH[seatWind(me, view.dealer)]} · {chipText(chipBalance(view.scores[me]!, view.config.startingChips))}
             {h.ready[me] ? ' · 敲' : ''}
           </Text>
           <Melds melds={h.melds[me]!} flowers={h.flowers[me]!} world={world} size={22} />
@@ -436,7 +437,7 @@ function Opponent(p: { edge: string | null; seat: Seat; name: string; emoji: str
       </Text>
       <Text style={styles.oppMeta}>
         {WIND_ZH[seatWind(p.seat, p.view.dealer)]}
-        {p.view.dealer === p.seat ? ' 庄' : ''} · {p.view.scores[p.seat]} · 🀫{h.handCounts[p.seat]}
+        {p.view.dealer === p.seat ? ' 庄' : ''} · {chipText(chipBalance(p.view.scores[p.seat]!, p.view.config.startingChips))} · 🀫{h.handCounts[p.seat]}
         {h.ready[p.seat] ? ' · 敲' : ''}
       </Text>
       <Melds melds={h.melds[p.seat]!} flowers={h.flowers[p.seat]!} world={p.world} size={14} />

@@ -29,6 +29,10 @@ export function setPrefs(p: Partial<Omit<Prefs, 'loaded'>>): void {
 const ZH: Record<string, string> = {
   'New table': '开新桌',
   'Back': '返回',
+  'Play chips only: no real value.': '只是游戏筹码，没有真实价值。',
+  'End when someone runs out': '有人输光就结束',
+  'Play on when someone runs out': '输光了也继续打',
+  'Chips': '筹码',
   'History': '牌局记录',
   'Loading…': '加载中…',
   'you': '你',

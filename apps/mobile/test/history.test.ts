@@ -23,3 +23,13 @@ describe('history lines', () => {
     expect([signed(12), signed(-4), signed(0)]).toEqual(['+12', '-4', '0']);
   });
 });
+
+import { chipBalance, chipText } from '../src/lib/chips';
+
+describe('play chips', () => {
+  it('shows balances with separators and a sign below zero', () => {
+    expect(chipText(chipBalance(250, 1000))).toBe('🀄 1,250');
+    expect(chipText(chipBalance(-1040, 1000))).toBe('🀄 -40');
+    expect(chipBalance(0, undefined)).toBe(1000);
+  });
+});
