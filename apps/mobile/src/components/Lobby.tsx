@@ -4,6 +4,7 @@ import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-nati
 import { inviteLink } from '../lib/config';
 import type { Outgoing } from '../lib/moves';
 import { usePrefs, useT } from '../lib/prefs';
+import { autoTheme, THEME_LIST, THEMES } from '../lib/themes';
 import { figureOf, pick, worldOf, WORLDS } from '../lib/worlds';
 import { colors, radius } from '../theme';
 import { Button } from './Button';
@@ -81,6 +82,17 @@ export function Lobby({ table, me, isCreator, send }: Props) {
               </Text>
             </Pressable>
           ))}
+        </View>
+        <View style={styles.worlds}>
+          {(['auto', ...THEME_LIST.map((t) => t.id)] as const).map((id) => {
+            const on = table.look.theme === id;
+            const label = id === 'auto' ? `${tr('Auto')} (${THEMES[autoTheme(new Date())].emoji})` : `${THEMES[id].emoji} ${pick(THEMES[id].name, lang)}`;
+            return (
+              <Pressable key={id} disabled={!isCreator || on} onPress={() => send({ t: 'config', theme: id })} style={[styles.opt, styles.worldOpt, on && styles.optOn]}>
+                <Text style={[styles.optText, on && styles.optTextOn]}>{label}</Text>
+              </Pressable>
+            );
+          })}
         </View>
         <Choice disabled={!isCreator} options={[['清混碰', r.preset === 'qinghunpeng', () => send({ t: 'config', preset: 'qinghunpeng' })], ['敲麻', r.preset === 'qiaoma', () => send({ t: 'config', preset: 'qiaoma' })]]} />
         <Choice disabled={!isCreator} options={[['勒子 x1', r.leziCap === 1, () => send({ t: 'config', leziCap: 1 })], ['勒子 x2', r.leziCap === 2, () => send({ t: 'config', leziCap: 2 })]]} />

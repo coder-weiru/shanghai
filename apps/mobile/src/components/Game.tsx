@@ -4,11 +4,12 @@ import type { PublicEvent, TableView } from '@shanghai/protocol';
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { kindFace } from '../lib/faces';
 import { canDiscard, hasClaim, movesFrom, reactionFor, relative, seatWind, sortForDisplay, WIND_ZH, type Outgoing } from '../lib/moves';
 import { usePrefs, useT } from '../lib/prefs';
 import { say } from '../lib/speech';
+import { resolveTheme } from '../lib/themes';
 import { EMOJI, figureOf, fill, pick, worldOf, type CallName, type Line, type World } from '../lib/worlds';
 import { colors, radius } from '../theme';
 import { Button } from './Button';
@@ -34,6 +35,8 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
   const lang = usePrefs((p) => p.lang);
   const { width } = useWindowDimensions();
   const world = worldOf(table.look.world);
+  const theme = resolveTheme(table.look.theme);
+  const [burst, setBurst] = useState<number>(0);
   const view = table.game;
   const [selected, setSelected] = useState<TileId | null>(null);
   const [busy, setBusy] = useState(false);
@@ -73,6 +76,7 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
     if (call) {
       const own = call === 'win' || call === 'selfWin' ? figure(s).winLine : undefined;
       bubble(s, own ?? world.calls[call]);
+      if ((call === 'win' || call === 'selfWin') && theme.winBurst.length > 0) setBurst(Date.now());
       if (call === 'win' || call === 'selfWin') void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     }
   }, [last]);
@@ -133,7 +137,7 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
   useEffect(() => {
     if (!myTurn) return;
     // Three different nudges, each from a different seat.
-    const lines = [...world.nudges].sort(() => Math.random() - 0.5).slice(0, 3);
+    const lines = [...world.nudges, ...theme.nudges].sort(() => Math.random() - 0.5).slice(0, 3);
     const ids = lines.map((line, i) =>
       setTimeout(() => {
         const s = ((me + 1 + (i % 3)) % 4) as Seat;
@@ -182,6 +186,7 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
           <Text style={styles.topText}>💬</Text>
         </Pressable>
       </View>
+      {!!theme.decor && <Text style={styles.decor}>{theme.decor}</Text>}
 
       <View style={styles.opponents}>
         {[3, 2, 1].map((rel) => {
@@ -191,11 +196,12 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
               key={s}
               seat={s}
               name={nameOf(s)}
-              emoji={figure(s).emoji}
+              emoji={figure(s).emoji + theme.hat}
               world={world}
               view={view}
               active={h.turn === s && h.phase === 'turn'}
               bubble={bubbles[s]?.text}
+              edge={theme.bubbleEdge}
               flying={flying?.seat === s ? flying.emoji : undefined}
               connected={table.seats[s]?.connected || !!table.seats[s]?.bot}
             />
@@ -230,14 +236,15 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
 
       <View style={styles.mine}>
         {(bubbles[me] || flying?.seat === me) && (
-          <Text style={styles.myBubble}>
+          <Text style={[styles.myBubble, !!theme.bubbleEdge && { borderWidth: 2, borderColor: theme.bubbleEdge }]}>
             {flying?.seat === me ? flying.emoji + ' ' : ''}
             {bubbles[me]?.text ?? ''}
           </Text>
         )}
         <View style={styles.myInfo}>
           <Text style={styles.myName}>
-            {figure(me).emoji} {nameOf(me)} · {WIND_ZH[seatWind(me, view.dealer)]} · {view.scores[me]}
+            {figure(me).emoji}
+            {theme.hat} {nameOf(me)} · {WIND_ZH[seatWind(me, view.dealer)]} · {view.scores[me]}
             {h.ready[me] ? ' · 敲' : ''}
           </Text>
           <Melds melds={h.melds[me]!} flowers={h.flowers[me]!} world={world} size={22} />
@@ -318,12 +325,36 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
         </View>
       )}
 
-      {showResult && view.lastResult && <Result table={table} view={view} me={me} world={world} nameOf={nameOf} onNext={() => act({ t: 'nextHand' })} />}
+      {burst > 0 && <WinBurst key={burst} emoji={theme.winBurst} onDone={() => setBurst(0)} />}
+      {showResult && view.lastResult && <Result table={table} view={view} me={me} world={world} decor={theme.resultDecor} nameOf={nameOf} onNext={() => act({ t: 'nextHand' })} />}
     </View>
   );
 }
 
-function Opponent(p: { seat: Seat; name: string; emoji: string; world: World; view: SeatView; active: boolean; bubble?: string; flying?: string; connected: boolean }) {
+/** The theme's emoji falling over the table for a moment after a win. */
+function WinBurst({ emoji, onDone }: { emoji: string[]; onDone: () => void }) {
+  const fall = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const a = Animated.timing(fall, { toValue: 1, duration: 2200, useNativeDriver: Platform.OS !== 'web' });
+    a.start(() => onDone());
+    return () => a.stop();
+  }, []);
+  const pieces = Array.from({ length: 18 }, (_, i) => ({ e: emoji[i % emoji.length]!, left: `${(i * 37) % 100}%` as const, delay: (i % 6) * 40 }));
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      {pieces.map((p, i) => (
+        <Animated.Text
+          key={i}
+          style={[styles.burst, { left: p.left, opacity: fall.interpolate({ inputRange: [0, 0.8, 1], outputRange: [1, 1, 0] }), transform: [{ translateY: fall.interpolate({ inputRange: [0, 1], outputRange: [-40 - p.delay, 700] }) }] }]}
+        >
+          {p.e}
+        </Animated.Text>
+      ))}
+    </View>
+  );
+}
+
+function Opponent(p: { edge: string | null; seat: Seat; name: string; emoji: string; world: World; view: SeatView; active: boolean; bubble?: string; flying?: string; connected: boolean }) {
   const h = p.view.hand!;
   return (
     <View style={[styles.opp, p.active && styles.oppActive]}>
@@ -338,7 +369,7 @@ function Opponent(p: { seat: Seat; name: string; emoji: string; world: World; vi
       </Text>
       <Melds melds={h.melds[p.seat]!} flowers={h.flowers[p.seat]!} world={p.world} size={14} />
       {(p.bubble || p.flying) && (
-        <Text style={styles.bubble} numberOfLines={3}>
+        <Text style={[styles.bubble, !!p.edge && { borderWidth: 2, borderColor: p.edge }]} numberOfLines={3}>
           {p.flying ? `${p.flying} ` : ''}
           {p.bubble ?? ''}
         </Text>
@@ -371,6 +402,8 @@ function Melds({ melds, flowers, world, size }: { melds: NonNullable<SeatView['h
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 6, backgroundColor: 'rgba(0,0,0,0.2)' },
+  decor: { textAlign: 'center', fontSize: 16, letterSpacing: 2, paddingVertical: 2 },
+  burst: { position: 'absolute', top: 0, fontSize: 30 },
   topText: { color: colors.white, fontWeight: '700', fontSize: 16 },
   opponents: { flexDirection: 'row', gap: 6, padding: 6 },
   opp: { flex: 1, backgroundColor: 'rgba(0,0,0,0.22)', borderRadius: radius, padding: 6, gap: 3, minHeight: 74 },
