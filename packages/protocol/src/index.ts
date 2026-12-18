@@ -31,8 +31,10 @@ export const SAY_INTERVAL_MS = 2000;
 export const REACT_INTERVAL_MS = 700;
 
 /** The rules the lobby can change (ADR 0012); everything else comes from the preset. */
-export type LobbyRules = Pick<RulesConfig, 'preset' | 'leziCap' | 'liability' | 'reservedTiles' | 'robKong'>;
-export const DEFAULT_LOBBY_RULES: LobbyRules = { preset: 'qinghunpeng', leziCap: 1, liability: 'big', reservedTiles: 0, robKong: true };
+export type LobbyRules = Pick<RulesConfig, 'preset' | 'leziCap' | 'liability' | 'reservedTiles' | 'robKong' | 'startingChips' | 'whenBroke'>;
+/** The starting stacks the lobby offers. Play chips only: no real value. */
+export const CHIP_CHOICES = [500, 1000, 2000, 5000] as const;
+export const DEFAULT_LOBBY_RULES: LobbyRules = { preset: 'qinghunpeng', leziCap: 1, liability: 'big', reservedTiles: 0, robKong: true, startingChips: 1000, whenBroke: 'end' };
 
 const claim = z.discriminatedUnion('type', [
   z.object({ type: z.literal('win') }),
@@ -56,6 +58,8 @@ export const ClientMessage = z.discriminatedUnion('t', [
     liability: z.enum(['big', 'small']).optional(),
     reservedTiles: z.union([z.literal(0), z.literal(16)]).optional(),
     robKong: z.boolean().optional(),
+    startingChips: z.union([z.literal(500), z.literal(1000), z.literal(2000), z.literal(5000)]).optional(),
+    whenBroke: z.enum(['end', 'play-on']).optional(),
     world: z.enum(WORLD_IDS).optional(),
     theme: z.enum(THEME_CHOICES).optional(),
     ...rid,

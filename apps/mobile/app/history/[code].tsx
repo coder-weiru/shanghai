@@ -1,5 +1,5 @@
 /** A table's finished hands: totals, then each hand with who won, how, the winning hand and the score changes. */
-import type { FinishedHand, Seat } from '@shanghai/engine';
+import { leaders, type FinishedHand, type Seat } from '@shanghai/engine';
 import type { TableHistory } from '@shanghai/protocol';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -8,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../../src/components/Button';
 import { Tile } from '../../src/components/Tile';
 import { fetchHistory } from '../../src/lib/api';
+import { chipBalance, chipText } from '../../src/lib/chips';
 import { handTitle, newestFirst, outcomeLines, signed } from '../../src/lib/history';
 import { PATTERN_ZH, sortForDisplay } from '../../src/lib/moves';
 import { usePrefs, useT } from '../../src/lib/prefs';
@@ -57,11 +58,16 @@ export default function History() {
         {data && (
           <>
             <View style={styles.panel}>
-              {data.seats.map((s) => (
-                <Text key={s.seat} style={styles.line}>
-                  {figureOf(world, s.figure, s.bot).emoji} {nameOf(s.seat)}{s.seat === data.you ? ` (${tr('you')})` : ''}: {signed(data.scores[s.seat]!)}
-                </Text>
-              ))}
+              {data.seats.map((s) => {
+                const n = chipBalance(data.scores[s.seat]!, data.rules.startingChips);
+                const top = data.status === 'over' && data.hands.length > 0 && leaders(data.scores).includes(s.seat);
+                return (
+                  <Text key={s.seat} style={[styles.line, n < 0 && styles.neg]}>
+                    {top ? '🏆 ' : ''}
+                    {figureOf(world, s.figure, s.bot).emoji} {nameOf(s.seat)}{s.seat === data.you ? ` (${tr('you')})` : ''}: {chipText(n)}
+                  </Text>
+                );
+              })}
             </View>
             {data.hands.length === 0 && <Text style={styles.muted}>{tr('No hands finished yet.')}</Text>}
             {newestFirst(data).map((h) => (
@@ -129,6 +135,7 @@ const styles = StyleSheet.create({
   win: { color: colors.gold, fontSize: 15, fontWeight: '700' },
   line: { color: colors.white, fontSize: 14 },
   muted: { color: colors.muted, fontSize: 14 },
+  neg: { color: '#ff8a80' },
   link: { color: colors.glow, fontSize: 14, textDecorationLine: 'underline' },
   seatHand: { gap: 2 },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 2, alignItems: 'flex-end' },
