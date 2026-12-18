@@ -31,7 +31,7 @@ describe('worlds', () => {
 
   it('gives every built world a full cast and every line in both languages', () => {
     const built = WORLDS.filter((w) => w.available);
-    expect(built.map((w) => w.id)).toEqual(['classic', 'oldshanghai']);
+    expect(built.map((w) => w.id)).toEqual(['classic', 'oldshanghai', 'shikumen']);
     for (const w of built) {
       expect(w.figures, w.id).toHaveLength(FIGURE_SLOTS);
       expect(w.quickLines, w.id).toHaveLength(QUICK_LINE_COUNT);
