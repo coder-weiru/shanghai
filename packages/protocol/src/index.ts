@@ -3,7 +3,7 @@
  * See docs/design/protocol.md and ADR 0009.
  */
 import { z } from 'zod';
-import type { Event, Kind, RulesConfig, Seat, SeatView, TileId } from '@shanghai/engine';
+import type { Event, FinishedHand, Kind, RulesConfig, Seat, SeatView, TileId } from '@shanghai/engine';
 
 export const PROTOCOL_VERSION = 1;
 
@@ -103,6 +103,19 @@ export type TableView = {
   game?: SeatView;
   /** Milliseconds until the open claim window closes at the latest; the same for every seat. */
   claimMsLeft?: number;
+};
+
+/** A table's finished hands, for the history screen. Only a player seated at the table may fetch it. */
+export type TableHistory = {
+  code: string;
+  you: Seat;
+  status: TableStatus;
+  rules: LobbyRules;
+  look: TableLook;
+  seats: { seat: Seat; name: string | null; figure: number | null; bot?: boolean }[];
+  scores: number[];
+  /** Oldest first. A hand still being played is never included. */
+  hands: FinishedHand[];
 };
 
 /** The last change, for animation and spoken calls. Hidden tiles are left out. */

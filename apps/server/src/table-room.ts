@@ -82,6 +82,10 @@ export class TableRoom extends DurableObject<Env> {
     return this.room.preview();
   }
 
+  history(token: string) {
+    return this.room.history(token);
+  }
+
   override async fetch(request: Request): Promise<Response> {
     if (request.headers.get('Upgrade') !== 'websocket') return new Response('Expected a WebSocket', { status: 426 });
     if (!this.room.exists) return new Response('No such table', { status: 404 });

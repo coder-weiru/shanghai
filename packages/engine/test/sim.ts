@@ -1,7 +1,7 @@
 import { botAction } from '../src/bot.js';
-import type { Action } from '../src/game.js';
+import type { Action, Event } from '../src/game.js';
 import type { SeatView } from '../src/view.js';
-import { act, allAnswered, initialGame, legalActions, type GameState } from '../src/game.js';
+import { allAnswered, apply, decide, initialGame, legalActions, type GameState } from '../src/game.js';
 import type { RulesConfig } from '../src/config.js';
 import { rng } from '../src/shuffle.js';
 import { SEATS } from '../src/tiles.js';
@@ -24,7 +24,15 @@ export type Bot = (view: SeatView, rand: () => number) => Action | null;
 /** Four bots play a whole game (`bots` picks a player per seat; the default player otherwise). `check` runs after every step. */
 export function playGame(
   seedBytes: Uint8Array, config: Partial<RulesConfig>, check?: (s: GameState) => void, maxSteps = 200_000, bots?: Bot[],
+  /** Collects every event, when given. */
+  log?: Event[],
 ): GameState {
+  const act = (st: GameState, a: Action): GameState => {
+    const d = decide(st, a);
+    if (!d.ok) throw new Error(`${d.error.code}: ${d.error.message}`);
+    log?.push(...d.events);
+    return d.events.reduce(apply, st);
+  };
   const bot = (seat: number): Bot => bots?.[seat] ?? botAction;
   const r = rng(seedBytes);
   let s = initialGame(config);

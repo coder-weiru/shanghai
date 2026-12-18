@@ -137,6 +137,21 @@ describe('Playing', () => {
     expect(ctx.room.gameState!.phase).toBe('handOver');
   });
 
+  it('gives a seated person the finished hands only', async () => {
+    const ctx = await fullTable();
+    const { room, conns } = ctx;
+    await send(room, conns[0]!, { t: 'start' });
+    expect((await room.history(token(0)))!.hands).toEqual([]);
+    await playHand(ctx, [0, 1, 2, 3]);
+    const h = (await room.history(token(2)))!;
+    expect(h.you).toBe(2);
+    expect(h.hands).toHaveLength(1);
+    expect(h.scores).toEqual(room.gameState!.scores);
+    expect(h.seats.every((s) => s.name)).toBe(true);
+    expect(await room.history(token(9))).toBeNull();
+    expect(await room.history('')).toBeNull();
+  });
+
   it('rebuilds the game from storage after a restart', async () => {
     const ctx = await fullTable();
     await send(ctx.room, ctx.conns[0]!, { t: 'start' });

@@ -4,12 +4,12 @@
  * See docs/design/server.md and ADR 0011 (claim windows).
  */
 import {
-  allAnswered, apply, botAction, decide, forcedAction, initialGame, legalActions, replay, viewFor, SEATS,
+  allAnswered, apply, botAction, decide, finishedHands, forcedAction, initialGame, legalActions, replay, viewFor, SEATS,
   type Action, type Event, type GameState, type Seat,
 } from '@shanghai/engine';
 import {
   CLOSE, DEFAULT_LOBBY_RULES, FIGURE_SLOTS, PROTOCOL_VERSION, REACT_INTERVAL_MS, SAY_INTERVAL_MS, parseClientMessage, publicEvent,
-  type ClientMessage, type ErrorCode, type LobbyRules, type PublicEvent, type ServerMessage, type TableLook, type TableStatus, type TableView,
+  type ClientMessage, type ErrorCode, type LobbyRules, type PublicEvent, type ServerMessage, type TableHistory, type TableLook, type TableStatus, type TableView,
 } from '@shanghai/protocol';
 
 /** A bot "thinks" this long before a move on its turn. */
@@ -114,6 +114,28 @@ export class Room {
   preview(): { code: string; status: TableStatus; names: (string | null)[]; open: boolean } | null {
     if (!this.meta) return null;
     return { code: this.meta.code, status: this.meta.status, names: SEATS.map((s) => this.nameOf(s)), open: this.meta.status === 'lobby' && this.seats.size < 4 };
+  }
+
+  /** The finished hands, for a player seated at the table (people only, found by their token), else null. */
+  async history(token: string): Promise<TableHistory | null> {
+    if (!this.meta || !token) return null;
+    const tokenHash = await this.host.sha256(token);
+    const record = [...this.seats.values()].find((r) => !r.bot && r.tokenHash === tokenHash);
+    if (!record) return null;
+    const hands = this.meta.status === 'lobby' ? [] : finishedHands(this.host.storage.loadEvents(), this.meta.rules);
+    return {
+      code: this.meta.code,
+      you: record.seat,
+      status: this.meta.status,
+      rules: this.meta.rules,
+      look: this.meta.look,
+      seats: SEATS.map((s) => {
+        const r = this.seats.get(s);
+        return { seat: s, name: this.nameOf(s), figure: r?.figure ?? null, ...(r?.bot ? { bot: true } : {}) };
+      }),
+      scores: [0, 1, 2, 3].map((i) => hands.reduce((n, h) => n + h.deltas[i]!, 0)),
+      hands,
+    };
   }
 
   async onMessage(conn: Conn, text: string): Promise<void> {

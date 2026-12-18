@@ -7,3 +7,4 @@ export * from './settle.js';
 export * from './game.js';
 export * from './view.js';
 export * from './bot.js';
+export * from './history.js';

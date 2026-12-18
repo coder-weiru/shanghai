@@ -71,7 +71,17 @@ export default function Home() {
                 <Text style={styles.savedText}>
                   {t.code.slice(0, 3)} {t.code.slice(3)}
                 </Text>
-                <Text style={styles.savedSub}>{new Date(t.lastSeen).toLocaleDateString()}</Text>
+                <View style={styles.savedRight}>
+                  <Text style={styles.savedSub}>{new Date(t.lastSeen).toLocaleDateString()}</Text>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`${tr('History')} ${t.code}`}
+                    hitSlop={8}
+                    onPress={() => router.push(`/history/${t.code}`)}
+                  >
+                    <Text style={styles.savedLink}>📜 {tr('History')}</Text>
+                  </Pressable>
+                </View>
               </Pressable>
             ))}
           </View>
@@ -111,6 +121,8 @@ const styles = StyleSheet.create({
   saved: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 8 },
   savedText: { color: colors.white, fontWeight: '700', fontSize: 16, letterSpacing: 1 },
   savedSub: { color: colors.muted },
+  savedRight: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  savedLink: { color: colors.glow, fontWeight: '700' },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center' },
   label: { color: colors.muted, fontWeight: '700', textAlign: 'center', marginBottom: -6 },
   error: { color: '#ffb4ab', textAlign: 'center', fontWeight: '700' },
