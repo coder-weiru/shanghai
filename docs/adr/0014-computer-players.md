@@ -22,3 +22,7 @@ Option 1. The first bot keeps the tiles closest to a winning hand under the tabl
 - A table can start with one to three humans.
 - The bot is a client of `viewFor` and `legalActions`, which also tests that views contain enough to play.
 - Bot seats are marked on the table and in the result, so nobody mistakes them for people.
+
+## Update (Dec 2026)
+
+The default player now also defends and counts tiles (see `docs/design/engine.md`, `bot.ts`). The first player is kept as `basicBotAction`, both as an easy level for later and as the yardstick the default player is measured against.

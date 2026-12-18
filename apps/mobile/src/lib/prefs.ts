@@ -4,10 +4,11 @@ import { create } from 'zustand';
 import { getItem, setItem } from './storage';
 import type { Lang } from './worlds';
 
-type Prefs = { lang: Lang; sound: boolean; world: WorldId; theme: ThemeChoice; loaded: boolean };
+/** `rate` is the speaking speed for spoken calls and lines. */
+type Prefs = { lang: Lang; sound: boolean; rate: number; world: WorldId; theme: ThemeChoice; loaded: boolean };
 const KEY = 'prefs';
 
-export const usePrefs = create<Prefs>(() => ({ lang: 'en', sound: true, world: 'classic', theme: 'auto', loaded: false }));
+export const usePrefs = create<Prefs>(() => ({ lang: 'en', sound: true, rate: 1, world: 'classic', theme: 'auto', loaded: false }));
 
 export async function loadPrefs(): Promise<void> {
   try {
@@ -20,8 +21,8 @@ export async function loadPrefs(): Promise<void> {
 
 export function setPrefs(p: Partial<Omit<Prefs, 'loaded'>>): void {
   usePrefs.setState(p);
-  const { lang, sound, world, theme } = usePrefs.getState();
-  void setItem(KEY, JSON.stringify({ lang, sound, world, theme }));
+  const { lang, sound, rate, world, theme } = usePrefs.getState();
+  void setItem(KEY, JSON.stringify({ lang, sound, rate, world, theme }));
 }
 
 /** Short UI strings in both languages. */
@@ -63,6 +64,11 @@ const ZH: Record<string, string> = {
   'Auto': '自动',
   'World': '世界',
   'Theme': '主题',
+  'Voice': '语音',
+  'Slow': '慢',
+  'Normal': '正常',
+  'Fast': '快',
+  'Hear a sample': '试听',
 };
 export const t = (s: string, lang: Lang) => (lang === 'zh' ? ZH[s] ?? s : s);
 export const useT = () => {
