@@ -51,7 +51,7 @@ const STYLES: Record<WorldId, TileStyle> = {
   oldshanghai: { face: '#f7efd9', body: '#1a1a1a', edge: '#c9a24a', back: '#1a1a1a', backMark: '☀', backInk: '#c9a24a', ink: INK, flowers: ['🌷', '🌹', '🍁', '⛄', '🌸', '🌺', '🎋', '🌼'] },
   shikumen: { face: '#f3e8d2', body: '#7a5234', edge: '#5a3a22', back: '#7a5234', backMark: '⌂', backInk: '#e8d3b0', ink: INK, flowers: ['🪴', '🐦', '👕', '🔥', '🌸', '🌿', '🎋', '🌼'] },
   summernight: { face: '#f2ecd0', body: '#9cc59a', edge: '#6f9a6d', back: '#9cc59a', backMark: '#', backInk: '#e9f3dc', ink: INK, flowers: ['🍉', '🪭', '🍦', '🦗', '🌙', '💡', '🎋', '🌼'] },
-  eightimmortals: { face: '#fbfbf8', body: '#2b6aa8', edge: '#1d4f80', back: '#2b6aa8', backMark: '〰', ink: INK, flowers: ['🗡️', '🦯', '🪷', '🫏', '🪈', '🪇', '🧺', '🪭'] },
+  eightimmortals: { face: '#fbfbf8', body: '#2b6aa8', edge: '#1d4f80', back: '#2b6aa8', backMark: '〰', backInk: '#e8f1fa', ink: INK, flowers: ['🗡️', '🦯', '🪷', '🫏', '🪈', '🪇', '🧺', '🪭'] },
   fourbeauties: { face: '#fdfaf6', body: '#e8a0a8', edge: '#c47a84', back: '#e8a0a8', backMark: '◯', ink: INK, flowers: ['🪷', '🌸', '🌕', '🌺', '🌸', '🌿', '🎋', '🌼'] },
   tangpoets: { face: '#f5f0e4', body: '#8fb8a0', edge: '#6a917a', back: '#8fb8a0', backMark: '⛰', ink: { ...INK, characters: '#2a2a2a' }, flowers: ['🌱', '🌧️', '🍂', '❄️', '🌸', '🌿', '🎋', '🌼'] },
   strangetales: { face: '#efe2c4', body: '#6e1a1a', edge: '#4a0f0f', back: '#6e1a1a', backMark: '🏮', ink: INK, flowers: ['🦊', '🏮', '🌿', '🌕', '🌸', '👻', '🎋', '🌼'] },
@@ -323,8 +323,59 @@ const FOUR_SYMBOLS: Content = {
   },
 };
 
+/** Six of the eight immortals sit at the table (FIGURE_SLOTS); all eight emblems are on the flower tiles. */
+const EIGHT_IMMORTALS: Content = {
+  table: '#123a5a',
+  figures: [
+    { name: l('Lü Dongbin', '吕洞宾'), emoji: '🗡️', voice: 'male' },
+    { name: l('Iron-Crutch Li', '铁拐李'), emoji: '🦯', voice: 'male' },
+    { name: l('He Xiangu', '何仙姑'), emoji: '🪷', voice: 'female' },
+    { name: l('Zhang Guolao', '张果老'), emoji: '🫏', voice: 'male' },
+    { name: l('Han Xiangzi', '韩湘子'), emoji: '🪈', voice: 'male' },
+    { name: l('Lan Caihe', '蓝采和'), emoji: '🧺', voice: 'female' },
+  ],
+  bot: { name: l('Immortal Crane', '仙鹤'), emoji: '🕊️', voice: 'female' },
+  calls: {
+    pung: l('Pung! Across the sea we go!', '碰！过海喽！'),
+    kong: l('Kong! Each shows their magic!', '杠！各显神通！'),
+    chow: l('Chow! A small magic trick.', '吃！小小法术。'),
+    win: l('Mahjong! Immortal luck!', '胡了！仙运亨通！'),
+    selfWin: l('Self-drawn! Straight from the clouds!', '自摸！从云里摸来的！'),
+    ready: l('Knock! My magic is ready.', '敲！法宝已备！'),
+  },
+  nudges: [
+    l('{name}, even Zhang Guolao riding backwards on his donkey is faster!', '{name}，张果老倒骑毛驴都比你快！'),
+    l('{name}, the peaches of immortality have ripened again!', '{name}，蟠桃都又熟了一回！'),
+    l('{name}, the sea is getting rough out here!', '{name}，海上起风浪了！'),
+    l('{name}, Han Xiangzi has played his flute three times!', '{name}，韩湘子笛子都吹了三曲了！'),
+    l('{name}, a hundred years in heaven pass quicker than this!', '{name}，天上一百年都比这快！'),
+    l('{name}, Iron-Crutch Li has emptied his gourd!', '{name}，铁拐李葫芦都喝空了！'),
+  ],
+  quickLines: [
+    l('Hurry, the sea won’t cross itself!', '快点，海不会自己过！'),
+    l('A truly immortal move!', '神仙手笔！'),
+    l('Don’t you pung that!', '这张不许碰！'),
+    l('My magic fails me today.', '今天法术不灵。'),
+    l('Feed me a tile, fellow immortal.', '仙友，喂我一张。'),
+    l('Heaven smiles on me!', '天降好运！'),
+    l('That one was mine!', '那张是我的！'),
+    l('Careful, I’m nearly there.', '小心，我快听了。'),
+    l('Flowers enough for Lan Caihe’s basket!', '花多得能装满蓝采和的篮子！'),
+    l('One more round? We have eternity.', '再来一圈？反正长生不老。'),
+    l('Well played, immortals all.', '诸位仙友，好牌！'),
+    l('Pass the peaches!', '递个蟠桃来！'),
+  ],
+  reactions: {
+    twoMouths: l('Who’s feeding whom? That’s two mouths already!', '谁在喂谁？已经两口了！'),
+    kongBloom: l('A flower on the kong! Even He Xiangu’s lotus is jealous!', '杠上开花！何仙姑的荷花都羡慕！'),
+    fedWin: l('Oh dear, that tile sank in the sea!', '哎呀，放炮了，掉海里了！'),
+    lezi: l('A 勒子 hand! The Jade Emperor is watching!', '勒子！玉帝都在看！'),
+    drawn: l('Nobody wins. Back to the clouds!', '荒庄了，回云上歇歇！'),
+  },
+};
+
 /** The worlds built so far; the rest fall back to Classic until their PR lands. */
-const CONTENT: Partial<Record<WorldId, Content>> = { classic: CLASSIC, oldshanghai: OLD_SHANGHAI, shikumen: SHIKUMEN, summernight: SUMMER_NIGHT, foursymbols: FOUR_SYMBOLS };
+const CONTENT: Partial<Record<WorldId, Content>> = { classic: CLASSIC, oldshanghai: OLD_SHANGHAI, shikumen: SHIKUMEN, summernight: SUMMER_NIGHT, foursymbols: FOUR_SYMBOLS, eightimmortals: EIGHT_IMMORTALS };
 
 export const WORLDS: World[] = (Object.keys(NAMES) as WorldId[]).map((id) => {
   const [en, zh, emoji] = NAMES[id];
