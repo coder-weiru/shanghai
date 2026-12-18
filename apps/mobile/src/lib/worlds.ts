@@ -476,8 +476,58 @@ const TANG_POETS: Content = {
   },
 };
 
-/** The worlds built so far; the rest fall back to Classic until their PR lands. */
-const CONTENT: Partial<Record<WorldId, Content>> = { classic: CLASSIC, oldshanghai: OLD_SHANGHAI, shikumen: SHIKUMEN, summernight: SUMMER_NIGHT, foursymbols: FOUR_SYMBOLS, eightimmortals: EIGHT_IMMORTALS, fourbeauties: FOUR_BEAUTIES, tangpoets: TANG_POETS };
+const STRANGE_TALES: Content = {
+  table: '#2a1418',
+  figures: [
+    { name: l('Fox Spirit', '狐仙'), emoji: '🦊', voice: 'female' },
+    { name: l('Scholar', '书生'), emoji: '📖', voice: 'male' },
+    { name: l('Taoist Priest', '道士'), emoji: '☯️', voice: 'male' },
+    { name: l('Painted-Skin Ghost', '画皮鬼'), emoji: '👻', voice: 'female' },
+    { name: l('Lantern Spirit', '灯笼精'), emoji: '🏮', voice: 'female' },
+    { name: l('Old Tree Spirit', '老树精'), emoji: '🌳', voice: 'male' },
+  ],
+  bot: { name: l('Candle Ghost', '烛灵'), emoji: '🕯️', voice: 'female' },
+  calls: {
+    pung: l('Pung! Hee hee hee!', '碰！嘻嘻嘻！'),
+    kong: l('Kong! Four ghosts in a row!', '杠！四鬼排排坐！'),
+    chow: l('Chow! Snatched by a spirit!', '吃！被我摄走了！'),
+    win: l('Mahjong! The spirits cheer!', '胡了！群鬼欢呼！'),
+    selfWin: l('Self-drawn! A little fox magic!', '自摸！小小狐术！'),
+    ready: l('Knock. The lantern is lit.', '敲！灯笼已点亮。'),
+  },
+  nudges: [
+    l('{name}, the fox spirit is getting bored. Careful!', '{name}，狐仙等得不耐烦了，小心！'),
+    l('{name}, even the ghosts are tired of waiting!', '{name}，鬼都等得不耐烦了！'),
+    l('{name}, the lantern is burning down!', '{name}，灯笼都快烧完了！'),
+    l('{name}, the rooster will crow soon and we must vanish!', '{name}，鸡快叫了，我们要散了！'),
+    l('{name}, the scholar has read three books already!', '{name}，书生都读完三本书了！'),
+    l('{name}, the Taoist is reaching for his talismans!', '{name}，道士要掏符咒了！'),
+  ],
+  quickLines: [
+    l('Hurry, before the rooster crows!', '快点，鸡叫前打完！'),
+    l('Spooky good!', '妙得吓人！'),
+    l('Don’t pung that, or I’ll haunt you!', '敢碰这张，我就缠着你！'),
+    l('My luck is as pale as a ghost.', '手气白得像鬼。'),
+    l('Feed me a tile and I’ll leave you alone.', '喂我一张，我就放过你。'),
+    l('The fox spirit is on my side!', '狐仙保佑！'),
+    l('That one was mine!', '那张是我的！'),
+    l('Beware, I’m nearly there…', '小心，我快听了……'),
+    l('Flowers blooming in the graveyard!', '坟头开满了花！'),
+    l('One more round before dawn?', '天亮前再来一局？'),
+    l('Well played, fellow spirits.', '诸位鬼友，好牌！'),
+    l('Who blew out the candle?', '谁吹灭了蜡烛？'),
+  ],
+  reactions: {
+    twoMouths: l('Who’s feeding whom? That’s two mouths already!', '谁在喂谁？已经两口了！'),
+    kongBloom: l('A flower on the kong! The ghosts are cheering!', '杠上开花！群鬼喝彩！'),
+    fedWin: l('Oh no, you fed the ghost!', '哎呀，放炮了，喂了鬼了！'),
+    lezi: l('A 勒子 hand! Even the Taoist is scared!', '勒子！道士都吓到了！'),
+    drawn: l('Nobody wins. The rooster crows, everyone vanish!', '荒庄了，鸡叫了，散了散了！'),
+  },
+};
+
+/** Every world's content. A world missing here would fall back to Classic. */
+const CONTENT: Partial<Record<WorldId, Content>> = { classic: CLASSIC, oldshanghai: OLD_SHANGHAI, shikumen: SHIKUMEN, summernight: SUMMER_NIGHT, foursymbols: FOUR_SYMBOLS, eightimmortals: EIGHT_IMMORTALS, fourbeauties: FOUR_BEAUTIES, tangpoets: TANG_POETS, strangetales: STRANGE_TALES };
 
 export const WORLDS: World[] = (Object.keys(NAMES) as WorldId[]).map((id) => {
   const [en, zh, emoji] = NAMES[id];

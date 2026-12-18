@@ -31,7 +31,7 @@ describe('worlds', () => {
 
   it('gives every built world a full cast and every line in both languages', () => {
     const built = WORLDS.filter((w) => w.available);
-    expect(built.map((w) => w.id)).toEqual(['classic', 'foursymbols', 'oldshanghai', 'shikumen', 'summernight', 'eightimmortals', 'fourbeauties', 'tangpoets']);
+    expect(built.map((w) => w.id)).toEqual([...WORLD_IDS]);
     for (const w of built) {
       expect(w.figures, w.id).toHaveLength(FIGURE_SLOTS);
       expect(w.quickLines, w.id).toHaveLength(QUICK_LINE_COUNT);
@@ -55,9 +55,6 @@ describe('worlds', () => {
     for (const f of worldOf('tangpoets').figures) expect(f.winLine?.zh, f.name.en).toBeTruthy();
   });
 
-  it('falls back to Classic for a world that is not built yet', () => {
-    expect(worldOf('strangetales').id).toBe('classic');
-  });
 
   it('keeps every ink readable on every tile face (contrast at least 3:1)', () => {
     const lum = (hex: string) => {
