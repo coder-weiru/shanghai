@@ -52,7 +52,7 @@ const STYLES: Record<WorldId, TileStyle> = {
   shikumen: { face: '#f3e8d2', body: '#7a5234', edge: '#5a3a22', back: '#7a5234', backMark: '⌂', backInk: '#e8d3b0', ink: INK, flowers: ['🪴', '🐦', '👕', '🔥', '🌸', '🌿', '🎋', '🌼'] },
   summernight: { face: '#f2ecd0', body: '#9cc59a', edge: '#6f9a6d', back: '#9cc59a', backMark: '#', backInk: '#e9f3dc', ink: INK, flowers: ['🍉', '🪭', '🍦', '🦗', '🌙', '💡', '🎋', '🌼'] },
   eightimmortals: { face: '#fbfbf8', body: '#2b6aa8', edge: '#1d4f80', back: '#2b6aa8', backMark: '〰', backInk: '#e8f1fa', ink: INK, flowers: ['🗡️', '🦯', '🪷', '🫏', '🪈', '🪇', '🧺', '🪭'] },
-  fourbeauties: { face: '#fdfaf6', body: '#e8a0a8', edge: '#c47a84', back: '#e8a0a8', backMark: '◯', ink: INK, flowers: ['🪷', '🌸', '🌕', '🌺', '🌸', '🌿', '🎋', '🌼'] },
+  fourbeauties: { face: '#fdfaf6', body: '#e8a0a8', edge: '#c47a84', back: '#e8a0a8', backMark: '◯', backInk: '#fff4f5', ink: INK, flowers: ['🪷', '🌸', '🌕', '🌺', '🌸', '🌿', '🎋', '🌼'] },
   tangpoets: { face: '#f5f0e4', body: '#8fb8a0', edge: '#6a917a', back: '#8fb8a0', backMark: '⛰', ink: { ...INK, characters: '#2a2a2a' }, flowers: ['🌱', '🌧️', '🍂', '❄️', '🌸', '🌿', '🎋', '🌼'] },
   strangetales: { face: '#efe2c4', body: '#6e1a1a', edge: '#4a0f0f', back: '#6e1a1a', backMark: '🏮', ink: INK, flowers: ['🦊', '🏮', '🌿', '🌕', '🌸', '👻', '🎋', '🌼'] },
 };
@@ -374,8 +374,58 @@ const EIGHT_IMMORTALS: Content = {
   },
 };
 
+const FOUR_BEAUTIES: Content = {
+  table: '#4f2735',
+  figures: [
+    { name: l('Xi Shi', '西施'), emoji: '🐟', voice: 'female' },
+    { name: l('Wang Zhaojun', '王昭君'), emoji: '🪿', voice: 'female' },
+    { name: l('Diaochan', '貂蝉'), emoji: '🌙', voice: 'female' },
+    { name: l('Yang Guifei', '杨贵妃'), emoji: '🌺', voice: 'female' },
+    { name: l('Fan Li', '范蠡'), emoji: '🛶', voice: 'male' },
+    { name: l('Court Musician', '宫廷乐师'), emoji: '🎶', voice: 'male' },
+  ],
+  bot: { name: l('Palace Cat', '御猫'), emoji: '🐈‍⬛', voice: 'female' },
+  calls: {
+    pung: l('Pung! How elegant.', '碰！雅致！'),
+    kong: l('Kong! A full set of jade!', '杠！一整套美玉！'),
+    chow: l('Chow, if I may.', '吃，失礼了。'),
+    win: l('Mahjong! The moon hides its face!', '胡了！闭月羞花！'),
+    selfWin: l('Self-drawn, graceful as a landing goose!', '自摸！如雁落平沙！'),
+    ready: l('Knock. I wait, gracefully.', '敲！静候佳音。'),
+  },
+  nudges: [
+    l('{name}, Xi Shi has washed all the silk in the river already!', '{name}，西施纱都浣完了！'),
+    l('{name}, the moon has risen and set again!', '{name}，月亮都升起又落下了！'),
+    l('{name}, the wild geese have flown south and back!', '{name}，大雁都南飞又回来了！'),
+    l('{name}, Yang Guifei’s lychees have arrived from the south!', '{name}，贵妃的荔枝都从岭南送到了！'),
+    l('{name}, the palace flowers are wilting!', '{name}，御花园的花都谢了！'),
+    l('{name}, the pipa song has ended three times!', '{name}，琵琶曲都弹完三遍了！'),
+  ],
+  quickLines: [
+    l('Hurry, the night is fading!', '快些，夜色将尽！'),
+    l('How graceful!', '好身手！'),
+    l('Please don’t pung that.', '此张莫碰。'),
+    l('My luck is pale as moonlight.', '手气淡如月色。'),
+    l('Feed me a tile, dear sister.', '好姐姐，喂我一张。'),
+    l('Fortune smiles on me!', '福星高照！'),
+    l('That one was mine!', '那张本是我的！'),
+    l('Careful, I am nearly there.', '小心，我快听了。'),
+    l('A garden full of flowers!', '满园春色！'),
+    l('One more round by moonlight?', '月下再来一局？'),
+    l('Well played, sisters.', '姐妹们，好牌！'),
+    l('More tea, please.', '再添一盏茶。'),
+  ],
+  reactions: {
+    twoMouths: l('Who’s feeding whom? That’s two mouths already!', '谁在喂谁？已经两口了！'),
+    kongBloom: l('A flower on the kong! Even the flowers blush!', '杠上开花！花都害羞了！'),
+    fedWin: l('Alas, a tile let slip!', '哎呀，放炮了！'),
+    lezi: l('A 勒子 hand! Beauty beyond compare!', '勒子！倾国倾城！'),
+    drawn: l('Nobody wins. The moon hides behind the clouds.', '荒庄了，月亮躲进云里了。'),
+  },
+};
+
 /** The worlds built so far; the rest fall back to Classic until their PR lands. */
-const CONTENT: Partial<Record<WorldId, Content>> = { classic: CLASSIC, oldshanghai: OLD_SHANGHAI, shikumen: SHIKUMEN, summernight: SUMMER_NIGHT, foursymbols: FOUR_SYMBOLS, eightimmortals: EIGHT_IMMORTALS };
+const CONTENT: Partial<Record<WorldId, Content>> = { classic: CLASSIC, oldshanghai: OLD_SHANGHAI, shikumen: SHIKUMEN, summernight: SUMMER_NIGHT, foursymbols: FOUR_SYMBOLS, eightimmortals: EIGHT_IMMORTALS, fourbeauties: FOUR_BEAUTIES };
 
 export const WORLDS: World[] = (Object.keys(NAMES) as WorldId[]).map((id) => {
   const [en, zh, emoji] = NAMES[id];
