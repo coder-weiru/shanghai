@@ -1,4 +1,6 @@
 import { botAction } from '../src/bot.js';
+import type { Action } from '../src/game.js';
+import type { SeatView } from '../src/view.js';
 import { act, allAnswered, initialGame, legalActions, type GameState } from '../src/game.js';
 import type { RulesConfig } from '../src/config.js';
 import { rng } from '../src/shuffle.js';
@@ -17,8 +19,13 @@ export function tilesConserved(s: GameState): boolean {
   return seen.length === 144 && new Set(seen).size === 144;
 }
 
-/** Four bots play a whole game. `check` runs after every step. */
-export function playGame(seedBytes: Uint8Array, config: Partial<RulesConfig>, check?: (s: GameState) => void, maxSteps = 200_000): GameState {
+export type Bot = (view: SeatView, rand: () => number) => Action | null;
+
+/** Four bots play a whole game (`bots` picks a player per seat; the default player otherwise). `check` runs after every step. */
+export function playGame(
+  seedBytes: Uint8Array, config: Partial<RulesConfig>, check?: (s: GameState) => void, maxSteps = 200_000, bots?: Bot[],
+): GameState {
+  const bot = (seat: number): Bot => bots?.[seat] ?? botAction;
   const r = rng(seedBytes);
   let s = initialGame(config);
   let steps = 0;
@@ -29,9 +36,9 @@ export function playGame(seedBytes: Uint8Array, config: Partial<RulesConfig>, ch
     if (h.phase === 'claims') {
       const seat = SEATS.find((x) => legalActions(s, x).length > 0);
       if (seat === undefined || allAnswered(s)) s = act(s, { type: 'closeClaims' });
-      else s = act(s, botAction(viewFor(s, seat), r)!);
+      else s = act(s, bot(seat)(viewFor(s, seat), r)!);
     } else {
-      const a = botAction(viewFor(s, h.turn), r);
+      const a = bot(h.turn)(viewFor(s, h.turn), r);
       if (!a) throw new Error(`Seat ${h.turn} has nothing to do`);
       s = act(s, a);
     }

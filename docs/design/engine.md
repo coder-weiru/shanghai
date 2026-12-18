@@ -225,7 +225,7 @@ Built in `packages/engine`, pure TypeScript with no dependencies:
 | `settle.ts` | Payers for 自摸, 点炮 and robbed kongs, and 三口包 under 大包 or 小包. |
 | `game.ts` | State, actions, events, `decide`, `apply`, `replay`, `legalActions`, `forcedAction` (敲), `winningKinds`, `allAnswered`, `act`. |
 | `view.ts` | `viewFor`: own hand, others' counts, concealed kongs hidden from others until the hand ends. |
-| `bot.ts` | `shanten` and `botAction`: wins, kongs, claims that lower its cost, flush chasing in 清混碰, 敲 when ready. |
+| `bot.ts` | `shanten`, `basicBotAction` (the easy player: wins, kongs, claims that lower its cost, flush chasing in 清混碰, 敲 when ready) and `botAction`, the default player the room seats. On top of the easy player it counts the tiles it can see, keeps the discard that leaves the most live tiles to draw, plays safe against a seat that has 敲 or shows a big open hand (more so the further its own hand is from winning), avoids feeding a third mouth (三口包), kongs only when the hand stays as good, and only 敲 on a wait with two or more live tiles. Over 30 simulated games per rule set against two easy players, it finished well ahead in both (`BENCH=1` runs that check in `test/bot.test.ts`). |
 
 Differences from the sketch above:
 
