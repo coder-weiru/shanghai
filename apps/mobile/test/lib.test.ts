@@ -4,7 +4,7 @@ import { CLOSE, EMOJI_COUNT, QUICK_LINE_COUNT, FIGURE_SLOTS, WORLD_IDS, type Ser
 import { BACKOFF_MS, TableConnection, type SocketLike } from '../src/lib/connection';
 import { kindFace, tileFace } from '../src/lib/faces';
 import { canDiscard, hasClaim, movesFrom, relative, seatWind, sortForDisplay } from '../src/lib/moves';
-import { EMOJI, WORLDS, worldOf } from '../src/lib/worlds';
+import { EMOJI, fill, WORLDS, worldOf } from '../src/lib/worlds';
 
 describe('tile faces', () => {
   it('reads suits, winds, dragons and flowers', () => {
@@ -25,9 +25,30 @@ describe('worlds', () => {
     const c = worldOf('classic');
     expect(c.figures).toHaveLength(FIGURE_SLOTS);
     expect(c.quickLines).toHaveLength(QUICK_LINE_COUNT);
-    expect(c.nudges).toHaveLength(3);
     expect(EMOJI).toHaveLength(EMOJI_COUNT);
     for (const w of WORLDS) expect(w.tiles.flowers).toHaveLength(8);
+  });
+
+  it('gives every built world a full cast and every line in both languages', () => {
+    const built = WORLDS.filter((w) => w.available);
+    expect(built.map((w) => w.id)).toEqual(['classic', 'oldshanghai']);
+    for (const w of built) {
+      expect(w.figures, w.id).toHaveLength(FIGURE_SLOTS);
+      expect(w.quickLines, w.id).toHaveLength(QUICK_LINE_COUNT);
+      expect(w.nudges.length, w.id).toBeGreaterThanOrEqual(6);
+      const lines = [...w.figures.map((f) => f.name), w.bot.name, ...Object.values(w.calls), ...w.nudges, ...w.quickLines, ...Object.values(w.reactions)];
+      for (const line of lines) {
+        expect(line.en.trim(), w.id).not.toBe('');
+        expect(line.zh.trim(), w.id).not.toBe('');
+      }
+      for (const n of w.nudges) expect(n.en.includes('{name}') && n.zh.includes('{name}'), n.en).toBe(true);
+    }
+    // Old Shanghai is its own cast, not a copy of Classic.
+    expect(worldOf('oldshanghai').figures[0]!.name.en).not.toBe(worldOf('classic').figures[0]!.name.en);
+  });
+
+  it('fills names into a nudge', () => {
+    expect(fill({ en: 'Hey {name}, {speaker} waits', zh: '{name}快点' }, { name: 'Wei', speaker: 'Bao' })).toEqual({ en: 'Hey Wei, Bao waits', zh: 'Wei快点' });
   });
 
   it('falls back to Classic for a world that is not built yet', () => {

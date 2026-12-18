@@ -15,6 +15,8 @@ export type TileStyle = {
   edge: string;
   back: string;
   backMark: string;
+  /** Colour of the mark on the back; a soft white when not set. */
+  backInk?: string;
   ink: { characters: string; bamboo: string; dots: string; honor: string; red: string; green: string; white: string; flower: string };
   /** The art on the eight flower tiles, in engine order: spring summer autumn winter plum orchid bamboo chrysanthemum. */
   flowers: [string, string, string, string, string, string, string, string];
@@ -46,7 +48,7 @@ const TRAD_FLOWERS: TileStyle['flowers'] = ['🌱', '☀️', '🍂', '❄️', 
 const STYLES: Record<WorldId, TileStyle> = {
   classic: { face: '#fbf6e6', body: '#2e8b6a', edge: '#1c6b4f', back: '#2e8b6a', backMark: '', ink: INK, flowers: TRAD_FLOWERS },
   foursymbols: { face: '#ecebe6', body: '#17234a', edge: '#0d1633', back: '#17234a', backMark: '✦', ink: { ...INK, characters: '#141a33' }, flowers: ['🐉', '🐦', '🐅', '🐢', '⭐', '✨', '🌟', '💫'] },
-  oldshanghai: { face: '#f7efd9', body: '#1a1a1a', edge: '#c9a24a', back: '#1a1a1a', backMark: '☀', ink: INK, flowers: ['🌷', '🌹', '🍁', '⛄', '🌸', '🌺', '🎋', '🌼'] },
+  oldshanghai: { face: '#f7efd9', body: '#1a1a1a', edge: '#c9a24a', back: '#1a1a1a', backMark: '☀', backInk: '#c9a24a', ink: INK, flowers: ['🌷', '🌹', '🍁', '⛄', '🌸', '🌺', '🎋', '🌼'] },
   shikumen: { face: '#f3e8d2', body: '#7a5234', edge: '#5a3a22', back: '#7a5234', backMark: '⌂', ink: INK, flowers: ['🪴', '🐦', '👕', '🔥', '🌸', '🌿', '🎋', '🌼'] },
   summernight: { face: '#f2ecd0', body: '#9cc59a', edge: '#6f9a6d', back: '#9cc59a', backMark: '#', ink: INK, flowers: ['🍉', '🪭', '🍦', '🦗', '🌙', '💡', '🎋', '🌼'] },
   eightimmortals: { face: '#fbfbf8', body: '#2b6aa8', edge: '#1d4f80', back: '#2b6aa8', backMark: '〰', ink: INK, flowers: ['🗡️', '🦯', '🪷', '🫏', '🪈', '🪇', '🧺', '🪭'] },
@@ -69,8 +71,9 @@ const NAMES: Record<WorldId, [string, string, string]> = {
 
 const l = (en: string, zh: string): Line => ({ en, zh });
 
-const CLASSIC: Omit<World, 'id' | 'name' | 'emoji' | 'tiles'> = {
-  available: true,
+type Content = Omit<World, 'id' | 'name' | 'emoji' | 'tiles' | 'available'>;
+
+const CLASSIC: Content = {
   table: '#1f5f45',
   figures: [
     { name: l('Panda', '熊猫'), emoji: '🐼', voice: 'male' },
@@ -90,9 +93,12 @@ const CLASSIC: Omit<World, 'id' | 'name' | 'emoji' | 'tiles'> = {
     ready: l('Knock! I’m ready.', '敲!'),
   },
   nudges: [
-    l('Tick tock, the tiles are getting cold!', '快点呀，牌都凉了！'),
-    l('Still thinking? Even the panda has woken up.', '还在想？熊猫都睡醒了。'),
-    l('Any tile will do. Really, any tile!', '随便打一张嘛，真的随便！'),
+    l('Wake up, {name}! The tiles won’t play themselves!', '{name}，醒醒！牌不会自己打的！'),
+    l('Tick tock, {name}, the tiles are getting cold!', '{name}，快点呀，牌都凉了！'),
+    l('Still thinking, {name}? Even the panda has woken up.', '{name}，还在想？熊猫都睡醒了。'),
+    l('{name}, any tile will do. Really, any tile!', '{name}，随便打一张嘛，真的随便！'),
+    l('{name}, the carp has swum three laps of the pond!', '{name}，锦鲤都绕池塘游三圈了！'),
+    l('{name}, your tea is getting cold!', '{name}，茶都凉了！'),
   ],
   quickLines: [
     l('Hurry up!', '快点快点！'),
@@ -117,14 +123,73 @@ const CLASSIC: Omit<World, 'id' | 'name' | 'emoji' | 'tiles'> = {
   },
 };
 
+const OLD_SHANGHAI: Content = {
+  table: '#26213d',
+  figures: [
+    { name: l('Bund Gentleman', '外滩绅士'), emoji: '🎩', voice: 'male' },
+    { name: l('Qipao Singer', '旗袍歌女'), emoji: '💃', voice: 'female' },
+    { name: l('Rickshaw Puller', '黄包车夫'), emoji: '🛺', voice: 'male' },
+    { name: l('Newspaper Boy', '报童'), emoji: '📰', voice: 'male' },
+    { name: l('Tram Conductor', '电车售票员'), emoji: '🚋', voice: 'female' },
+    { name: l('Tea House Owner', '茶馆老板娘'), emoji: '🫖', voice: 'female' },
+  ],
+  bot: { name: l('Gramophone', '留声机'), emoji: '📻', voice: 'male' },
+  calls: {
+    pung: l('Pung, if you please!', '碰！承让承让。'),
+    kong: l('Kong! Four strikes, like the Customs House clock!', '杠！海关大钟敲四下！'),
+    chow: l('I’ll take that, thank you kindly.', '吃！谢谢侬。'),
+    win: l('Mahjong! Champagne for the table!', '胡了！香槟开起来！'),
+    selfWin: l('Drew it myself, darling!', '自摸！手气交关好！'),
+    ready: l('Knock knock. Saving the last dance for me.', '敲！就等最后一支舞。'),
+  },
+  nudges: [
+    l('{name}, the band has played three songs already!', '{name}，乐队都唱了三首歌了！'),
+    l('{name}, the tram has come by three times!', '{name}，电车都开过三班了！'),
+    l('{name}, the evening paper is out and you still haven’t played!', '{name}，夜报都出来了，侬还没出牌！'),
+    l('{name}, my rickshaw charges by the hour, you know!', '{name}，我的黄包车可是按钟点算的！'),
+    l('{name}, the tea has gone cold. Again.', '{name}，茶又凉了。'),
+    l('{name}, the Customs House clock is about to strike!', '{name}，海关大钟要敲了！'),
+  ],
+  quickLines: [
+    l('Hurry up, the night is young!', '快点，夜还长着呢！'),
+    l('Splendid play!', '打得漂亮！'),
+    l('Don’t you dare pung that.', '这张不许碰！'),
+    l('My luck is colder than the Huangpu in winter.', '手气比冬天的黄浦江还冷。'),
+    l('Feed me a tile, old friend.', '老朋友，喂我一张。'),
+    l('What a lucky draw, darling!', '手气真好！'),
+    l('That one was mine!', '那张是我的！'),
+    l('Careful, I’m almost there.', '当心，我快听了。'),
+    l('Too many flowers for one table!', '花太多了！'),
+    l('One more hand before dawn?', '天亮前再来一把？'),
+    l('A fine game, ladies and gentlemen.', '各位，打得好。'),
+    l('Waiter, more tea!', '伙计，再来壶茶！'),
+  ],
+  reactions: {
+    twoMouths: l('Who’s feeding whom? That’s two mouths already!', '谁在喂谁呀？已经两口了！'),
+    kongBloom: l('A flower on the kong! Fireworks over the Bund!', '杠上开花！外滩放烟花了！'),
+    fedWin: l('Oh dear, you’ve just paid for everyone’s dinner!', '哎呀，放炮了，请大家吃饭吧！'),
+    lezi: l('A 勒子 hand! Front-page news tomorrow!', '勒子！明天上头版！'),
+    drawn: l('Nobody wins. The band takes a break.', '荒庄了，乐队歇一歇。'),
+  },
+};
+
+/** The worlds built so far; the rest fall back to Classic until their PR lands. */
+const CONTENT: Partial<Record<WorldId, Content>> = { classic: CLASSIC, oldshanghai: OLD_SHANGHAI };
+
 export const WORLDS: World[] = (Object.keys(NAMES) as WorldId[]).map((id) => {
   const [en, zh, emoji] = NAMES[id];
-  return { ...CLASSIC, id, name: { en, zh }, emoji, tiles: STYLES[id], available: id === 'classic' };
+  return { ...(CONTENT[id] ?? CLASSIC), id, name: { en, zh }, emoji, tiles: STYLES[id], available: !!CONTENT[id] };
 });
 
 export const worldOf = (id: WorldId | undefined): World => WORLDS.find((w) => w.id === id && w.available) ?? WORLDS[0]!;
 
 export const pick = (line: Line, lang: Lang) => line[lang];
+
+/** Fills {name} and {speaker} in a line. */
+export const fill = (line: Line, vars: { name?: string; speaker?: string }): Line => {
+  const f = (t: string) => t.replace(/\{name\}/g, vars.name ?? '').replace(/\{speaker\}/g, vars.speaker ?? '');
+  return { en: f(line.en), zh: f(line.zh) };
+};
 
 export const EMOJI = ['😂', '👍', '😡', '🔥', '😭', '🎉', '🤔', '😎', '🐢', '💤', '🤡', '🙈', '🐒', '💩', '❤️', '👏'];
 

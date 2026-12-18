@@ -7,6 +7,7 @@ import { createTable, normalizeCode } from '../src/lib/api';
 import { tablePath } from '../src/lib/config';
 import { setPrefs, usePrefs, useT } from '../src/lib/prefs';
 import { deviceToken, savedTables, saveTable, type SavedTable } from '../src/lib/storage';
+import { pick, WORLDS } from '../src/lib/worlds';
 import { colors, radius } from '../src/theme';
 
 export default function Home() {
@@ -75,6 +76,11 @@ export default function Home() {
           </View>
         )}
 
+        <View style={styles.row}>
+          {WORLDS.filter((w) => w.available).map((w) => (
+            <Button key={w.id} small kind={w.id === world ? 'secondary' : 'ghost'} title={`${w.emoji} ${pick(w.name, lang)}`} onPress={() => setPrefs({ world: w.id })} />
+          ))}
+        </View>
         <View style={styles.row}>
           <Button small kind="ghost" title={lang === 'zh' ? 'EN' : '中文'} onPress={() => setPrefs({ lang: lang === 'zh' ? 'en' : 'zh' })} />
           <Button small kind="ghost" title={`${tr('Sound')} ${sound ? '🔊' : '🔇'}`} onPress={() => setPrefs({ sound: !sound })} />

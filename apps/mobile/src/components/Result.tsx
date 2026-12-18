@@ -79,7 +79,7 @@ export function Result({ table, view, world, nameOf, onNext }: Props) {
 
 const styles = StyleSheet.create({
   overlay: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center', padding: 16 },
-  card: { flexGrow: 0, width: '100%', maxWidth: 480, maxHeight: '92%', backgroundColor: colors.feltDark, borderRadius: radius },
+  card: { flexGrow: 0, width: '100%', maxWidth: 480, maxHeight: '92%', backgroundColor: '#1d1d1d', borderRadius: radius },
   inner: { padding: 16, gap: 8 },
   win: { gap: 6, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.15)' },
   title: { color: colors.gold, fontSize: 22, fontWeight: '900' },

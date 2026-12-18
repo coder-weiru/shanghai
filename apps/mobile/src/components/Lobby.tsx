@@ -4,7 +4,7 @@ import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-nati
 import { inviteLink } from '../lib/config';
 import type { Outgoing } from '../lib/moves';
 import { usePrefs, useT } from '../lib/prefs';
-import { figureOf, pick, worldOf } from '../lib/worlds';
+import { figureOf, pick, worldOf, WORLDS } from '../lib/worlds';
 import { colors, radius } from '../theme';
 import { Button } from './Button';
 
@@ -73,6 +73,15 @@ export function Lobby({ table, me, isCreator, send }: Props) {
           {tr('Rules')} · {world.emoji} {pick(world.name, lang)}
         </Text>
         {!isCreator && <Text style={styles.note}>{tr('Only the creator can change these.')}</Text>}
+        <View style={styles.worlds}>
+          {WORLDS.filter((w) => w.available).map((w) => (
+            <Pressable key={w.id} disabled={!isCreator || w.id === world.id} onPress={() => send({ t: 'config', world: w.id })} style={[styles.opt, styles.worldOpt, w.id === world.id && styles.optOn]}>
+              <Text style={[styles.optText, w.id === world.id && styles.optTextOn]}>
+                {w.emoji} {pick(w.name, lang)}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
         <Choice disabled={!isCreator} options={[['清混碰', r.preset === 'qinghunpeng', () => send({ t: 'config', preset: 'qinghunpeng' })], ['敲麻', r.preset === 'qiaoma', () => send({ t: 'config', preset: 'qiaoma' })]]} />
         <Choice disabled={!isCreator} options={[['勒子 x1', r.leziCap === 1, () => send({ t: 'config', leziCap: 1 })], ['勒子 x2', r.leziCap === 2, () => send({ t: 'config', leziCap: 2 })]]} />
         <Choice disabled={!isCreator} options={[['大包', r.liability === 'big', () => send({ t: 'config', liability: 'big' })], ['小包', r.liability === 'small', () => send({ t: 'config', liability: 'small' })]]} />
@@ -107,12 +116,12 @@ const styles = StyleSheet.create({
   wrap: { padding: 16, gap: 14, alignItems: 'stretch', maxWidth: 560, width: '100%', alignSelf: 'center' },
   code: { color: colors.white, fontSize: 22, fontWeight: '800', textAlign: 'center', letterSpacing: 1 },
   seats: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center' },
-  seat: { width: '46%', backgroundColor: colors.feltDark, borderRadius: radius, padding: 12, alignItems: 'center', gap: 4 },
+  seat: { width: '46%', backgroundColor: 'rgba(0,0,0,0.25)', borderRadius: radius, padding: 12, alignItems: 'center', gap: 4 },
   mySeat: { borderWidth: 2, borderColor: colors.gold },
   wind: { color: colors.muted, fontWeight: '700' },
   figure: { fontSize: 36 },
   name: { color: colors.white, fontWeight: '700', fontSize: 16 },
-  panel: { backgroundColor: colors.feltDark, borderRadius: radius, padding: 12, gap: 10 },
+  panel: { backgroundColor: 'rgba(0,0,0,0.25)', borderRadius: radius, padding: 12, gap: 10 },
   heading: { color: colors.white, fontWeight: '800', fontSize: 16 },
   note: { color: colors.muted, fontSize: 13 },
   figures: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
@@ -122,6 +131,8 @@ const styles = StyleSheet.create({
   figEmoji: { fontSize: 28 },
   figName: { color: colors.white, fontSize: 12, fontWeight: '700' },
   choice: { flexDirection: 'row', gap: 8 },
+  worlds: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  worldOpt: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto', paddingHorizontal: 14 },
   opt: { flex: 1, paddingVertical: 8, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center' },
   optOn: { backgroundColor: colors.paper },
   optText: { color: colors.white, fontWeight: '700' },
