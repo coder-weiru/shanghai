@@ -32,7 +32,7 @@ export function Tile({ tile, style, size = 36, selected, dim, highlight, onPress
     >
       {tile === null ? (
         <View style={[styles.face, { backgroundColor: style.back, borderRadius: size / 8, borderColor: style.edge }]}>
-          {!!style.backMark && <Text style={[styles.backMark, { fontSize: size * 0.4 }]}>{style.backMark}</Text>}
+          {!!style.backMark && <Text style={[styles.backMark, { fontSize: size * 0.4 }, !!style.backInk && { color: style.backInk }]}>{style.backMark}</Text>}
         </View>
       ) : (
         <Face tile={tile} style={style} size={size} highlight={highlight} />

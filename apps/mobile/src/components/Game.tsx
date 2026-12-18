@@ -9,7 +9,7 @@ import { kindFace } from '../lib/faces';
 import { canDiscard, hasClaim, movesFrom, reactionFor, relative, seatWind, sortForDisplay, WIND_ZH, type Outgoing } from '../lib/moves';
 import { usePrefs, useT } from '../lib/prefs';
 import { say } from '../lib/speech';
-import { EMOJI, figureOf, pick, worldOf, type CallName, type Line, type World } from '../lib/worlds';
+import { EMOJI, figureOf, fill, pick, worldOf, type CallName, type Line, type World } from '../lib/worlds';
 import { colors, radius } from '../theme';
 import { Button } from './Button';
 import { Result } from './Result';
@@ -131,10 +131,12 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
   // Nudges: 30, 60 and 90 seconds into your turn, another figure teases you (SPEC "Table feel").
   useEffect(() => {
     if (!myTurn) return;
-    const ids = world.nudges.map((line, i) =>
+    // Three different nudges, each from a different seat.
+    const lines = [...world.nudges].sort(() => Math.random() - 0.5).slice(0, 3);
+    const ids = lines.map((line, i) =>
       setTimeout(() => {
         const s = ((me + 1 + (i % 3)) % 4) as Seat;
-        bubble(s, line);
+        bubble(s, fill(line, { name: nameOf(me), speaker: nameOf(s) }));
         void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
       }, NUDGE_MS * (i + 1)),
     );
@@ -258,7 +260,7 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
               key={`${a}-${b}`}
               small
               kind="secondary"
-              title={`吃 ${[kindOf(a), kindOf(b)].map((k) => kindFace(k).main).join('')}`}
+              title={`吃 ${[kindOf(a), kindOf(b), ...(h.claimWindow ? [kindOf(h.claimWindow.tile)] : [])].sort((x, y) => x - y).map((k) => kindFace(k).main).join('')}${kindFace(kindOf(a)).sub}`}
               onPress={() => act({ t: 'claim', claim: { type: 'chow', tiles: [a, b] } })}
             />
           ))}
@@ -393,7 +395,7 @@ const styles = StyleSheet.create({
   hint: { color: colors.muted, fontSize: 13 },
   hand: { flexDirection: 'row', flexWrap: 'nowrap', justifyContent: 'center', alignItems: 'flex-end', gap: 1, paddingTop: 12 },
   drawnGap: { marginLeft: 6 },
-  chat: { position: 'absolute', right: 8, top: 44, width: 280, maxHeight: '70%', backgroundColor: colors.feltDark, borderRadius: radius, padding: 8, gap: 8 },
+  chat: { position: 'absolute', right: 8, top: 44, width: 280, maxHeight: '70%', backgroundColor: '#1d1d1d', borderRadius: radius, padding: 8, gap: 8 },
   chatLines: { gap: 4 },
   chatLine: { backgroundColor: 'rgba(255,255,255,0.1)', borderRadius: 8, padding: 8 },
   chatText: { color: colors.white, fontWeight: '600' },
