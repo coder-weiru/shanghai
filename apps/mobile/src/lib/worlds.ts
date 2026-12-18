@@ -50,7 +50,7 @@ const STYLES: Record<WorldId, TileStyle> = {
   foursymbols: { face: '#ecebe6', body: '#17234a', edge: '#0d1633', back: '#17234a', backMark: '✦', ink: { ...INK, characters: '#141a33' }, flowers: ['🐉', '🐦', '🐅', '🐢', '⭐', '✨', '🌟', '💫'] },
   oldshanghai: { face: '#f7efd9', body: '#1a1a1a', edge: '#c9a24a', back: '#1a1a1a', backMark: '☀', backInk: '#c9a24a', ink: INK, flowers: ['🌷', '🌹', '🍁', '⛄', '🌸', '🌺', '🎋', '🌼'] },
   shikumen: { face: '#f3e8d2', body: '#7a5234', edge: '#5a3a22', back: '#7a5234', backMark: '⌂', backInk: '#e8d3b0', ink: INK, flowers: ['🪴', '🐦', '👕', '🔥', '🌸', '🌿', '🎋', '🌼'] },
-  summernight: { face: '#f2ecd0', body: '#9cc59a', edge: '#6f9a6d', back: '#9cc59a', backMark: '#', ink: INK, flowers: ['🍉', '🪭', '🍦', '🦗', '🌙', '💡', '🎋', '🌼'] },
+  summernight: { face: '#f2ecd0', body: '#9cc59a', edge: '#6f9a6d', back: '#9cc59a', backMark: '#', backInk: '#e9f3dc', ink: INK, flowers: ['🍉', '🪭', '🍦', '🦗', '🌙', '💡', '🎋', '🌼'] },
   eightimmortals: { face: '#fbfbf8', body: '#2b6aa8', edge: '#1d4f80', back: '#2b6aa8', backMark: '〰', ink: INK, flowers: ['🗡️', '🦯', '🪷', '🫏', '🪈', '🪇', '🧺', '🪭'] },
   fourbeauties: { face: '#fdfaf6', body: '#e8a0a8', edge: '#c47a84', back: '#e8a0a8', backMark: '◯', ink: INK, flowers: ['🪷', '🌸', '🌕', '🌺', '🌸', '🌿', '🎋', '🌼'] },
   tangpoets: { face: '#f5f0e4', body: '#8fb8a0', edge: '#6a917a', back: '#8fb8a0', backMark: '⛰', ink: { ...INK, characters: '#2a2a2a' }, flowers: ['🌱', '🌧️', '🍂', '❄️', '🌸', '🌿', '🎋', '🌼'] },
@@ -223,8 +223,58 @@ const SHIKUMEN: Content = {
   },
 };
 
+const SUMMER_NIGHT: Content = {
+  table: '#22343a',
+  figures: [
+    { name: l('Fan Uncle', '摇扇爷叔'), emoji: '🪭', voice: 'male' },
+    { name: l('Bamboo-Bed Auntie', '竹榻阿姨'), emoji: '🛏️', voice: 'female' },
+    { name: l('Watermelon Kid', '吃西瓜小囡'), emoji: '🍉', voice: 'female' },
+    { name: l('Ice-Lolly Seller', '卖棒冰的'), emoji: '🍦', voice: 'male' },
+    { name: l('Cricket Boy', '斗蟋蟀小伙'), emoji: '🦗', voice: 'male' },
+    { name: l('Storyteller Grandpa', '讲故事老伯伯'), emoji: '👴', voice: 'male' },
+  ],
+  bot: { name: l('Electric Fan', '电风扇'), emoji: '🌀', voice: 'female' },
+  calls: {
+    pung: l('Pung! Cool as ice.', '碰！爽气！'),
+    kong: l('Kong! Hotter than the pavement!', '杠！比柏油马路还烫！'),
+    chow: l('Chow! Pass it here.', '吃！拿过来。'),
+    win: l('Mahjong! Watermelon is on me!', '胡了！西瓜我请客！'),
+    selfWin: l('Drew it myself! Better than an ice lolly!', '自摸！比吃棒冰还爽！'),
+    ready: l('Knock! Just waiting for a breeze.', '敲！就等一阵风。'),
+  },
+  nudges: [
+    l('{name}, the watermelon is going to bake in the heat!', '{name}，西瓜都要晒熟了！'),
+    l('{name}, the ice lolly is melting!', '{name}，棒冰都烊掉了！'),
+    l('{name}, the cicadas have sung a whole opera!', '{name}，知了都唱了一出戏了！'),
+    l('{name}, I’ve fanned myself a hundred times!', '{name}，我扇子都摇了一百记了！'),
+    l('{name}, the mosquitoes are eating me alive!', '{name}，蚊子都要把我吃光了！'),
+    l('{name}, even the street lamp is getting sleepy!', '{name}，路灯都要打瞌睡了！'),
+  ],
+  quickLines: [
+    l('Hurry, it’s too hot to wait!', '快点，热煞了！'),
+    l('Nice one!', '漂亮！'),
+    l('Don’t pung that!', '这只不许碰！'),
+    l('My hand is as limp as wilted greens.', '我这副牌像晒蔫的青菜。'),
+    l('Neighbour, feed me a tile.', '邻居，喂我一只。'),
+    l('Lucky as a cool breeze!', '手气像一阵凉风！'),
+    l('That one was mine!', '这只是我的！'),
+    l('Careful, I’m nearly there.', '当心，我快听了。'),
+    l('Who wants a slice of watermelon?', '啥人要吃西瓜？'),
+    l('One more round before bed?', '睏觉前再来一圈？'),
+    l('Pass me the fan, please!', '扇子递给我！'),
+    l('Good game, everyone.', '大家打得好！'),
+  ],
+  reactions: {
+    twoMouths: l('Who’s feeding whom? That’s two mouths already!', '啥人喂啥人啊？已经两口了！'),
+    kongBloom: l('A flower on the kong! Better than a cold bath!', '杠上开花！比汏冷水浴还爽！'),
+    fedWin: l('Aiya, that tile was too hot to hold!', '哎呀，放炮了，烫手的牌！'),
+    lezi: l('A 勒子 hand! Hotter than the dog days!', '勒子！比三伏天还热！'),
+    drawn: l('Nobody wins. Back to the bamboo bed!', '荒庄了，回竹榻上乘风凉！'),
+  },
+};
+
 /** The worlds built so far; the rest fall back to Classic until their PR lands. */
-const CONTENT: Partial<Record<WorldId, Content>> = { classic: CLASSIC, oldshanghai: OLD_SHANGHAI, shikumen: SHIKUMEN };
+const CONTENT: Partial<Record<WorldId, Content>> = { classic: CLASSIC, oldshanghai: OLD_SHANGHAI, shikumen: SHIKUMEN, summernight: SUMMER_NIGHT };
 
 export const WORLDS: World[] = (Object.keys(NAMES) as WorldId[]).map((id) => {
   const [en, zh, emoji] = NAMES[id];
