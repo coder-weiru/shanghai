@@ -19,6 +19,7 @@ export default function Home() {
   const [tables, setTables] = useState<SavedTable[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -50,6 +51,33 @@ export default function Home() {
   return (
     <SafeAreaView style={styles.screen}>
       <ScrollView contentContainerStyle={styles.wrap}>
+        <View style={styles.topBar}>
+          <Pressable accessibilityRole="button" accessibilityLabel={tr('Settings')} hitSlop={10} onPress={() => setSettingsOpen(!settingsOpen)} style={styles.gear}>
+            <Text style={styles.gearText}>⚙️</Text>
+          </Pressable>
+        </View>
+        {settingsOpen && (
+          <View style={styles.panel}>
+            <Text style={styles.heading}>⚙️ {tr('Settings')}</Text>
+            <Text style={styles.label}>{tr('World')}</Text>
+            <View style={styles.row}>
+              {WORLDS.filter((w) => w.available).map((w) => (
+                <Button key={w.id} small kind={w.id === world ? 'secondary' : 'ghost'} title={`${w.emoji} ${pick(w.name, lang)}`} onPress={() => setPrefs({ world: w.id })} />
+              ))}
+            </View>
+            <Text style={styles.label}>{tr('Theme')}</Text>
+            <View style={styles.row}>
+              <Button small kind={theme === 'auto' ? 'secondary' : 'ghost'} title={`${tr('Auto')} (${THEMES[autoTheme(new Date())].emoji})`} onPress={() => setPrefs({ theme: 'auto' })} />
+              {THEME_LIST.map((t) => (
+                <Button key={t.id} small kind={t.id === theme ? 'secondary' : 'ghost'} title={`${t.emoji} ${pick(t.name, lang)}`} onPress={() => setPrefs({ theme: t.id })} />
+              ))}
+            </View>
+            <View style={styles.row}>
+              <Button small kind="ghost" title={lang === 'zh' ? 'EN' : '中文'} onPress={() => setPrefs({ lang: lang === 'zh' ? 'en' : 'zh' })} />
+              <Button small kind="ghost" title={`${tr('Sound')} ${sound ? '🔊' : '🔇'}`} onPress={() => setPrefs({ sound: !sound })} />
+            </View>
+          </View>
+        )}
         <Text style={styles.title}>🀄 上海麻将</Text>
         <Text style={styles.subtitle}>Shanghai Mahjong</Text>
 
@@ -87,23 +115,6 @@ export default function Home() {
           </View>
         )}
 
-        <Text style={styles.label}>{tr('World')}</Text>
-        <View style={styles.row}>
-          {WORLDS.filter((w) => w.available).map((w) => (
-            <Button key={w.id} small kind={w.id === world ? 'secondary' : 'ghost'} title={`${w.emoji} ${pick(w.name, lang)}`} onPress={() => setPrefs({ world: w.id })} />
-          ))}
-        </View>
-        <Text style={styles.label}>{tr('Theme')}</Text>
-        <View style={styles.row}>
-          <Button small kind={theme === 'auto' ? 'secondary' : 'ghost'} title={`${tr('Auto')} (${THEMES[autoTheme(new Date())].emoji})`} onPress={() => setPrefs({ theme: 'auto' })} />
-          {THEME_LIST.map((t) => (
-            <Button key={t.id} small kind={t.id === theme ? 'secondary' : 'ghost'} title={`${t.emoji} ${pick(t.name, lang)}`} onPress={() => setPrefs({ theme: t.id })} />
-          ))}
-        </View>
-        <View style={styles.row}>
-          <Button small kind="ghost" title={lang === 'zh' ? 'EN' : '中文'} onPress={() => setPrefs({ lang: lang === 'zh' ? 'en' : 'zh' })} />
-          <Button small kind="ghost" title={`${tr('Sound')} ${sound ? '🔊' : '🔇'}`} onPress={() => setPrefs({ sound: !sound })} />
-        </View>
         {error && <Text style={styles.error}>{error}</Text>}
       </ScrollView>
     </SafeAreaView>
@@ -126,4 +137,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center' },
   label: { color: colors.muted, fontWeight: '700', textAlign: 'center', marginBottom: -6 },
   error: { color: '#ffb4ab', textAlign: 'center', fontWeight: '700' },
+  topBar: { flexDirection: 'row', justifyContent: 'flex-end', marginBottom: -20 },
+  gear: { padding: 6, borderRadius: 20, backgroundColor: colors.feltDark },
+  gearText: { fontSize: 22 },
 });

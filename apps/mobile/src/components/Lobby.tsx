@@ -1,5 +1,6 @@
 import type { Seat } from '@shanghai/engine';
 import { CHIP_CHOICES, FIGURE_SLOTS, type TableView } from '@shanghai/protocol';
+import { useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { inviteLink } from '../lib/config';
 import type { Outgoing } from '../lib/moves';
@@ -23,6 +24,8 @@ export function Lobby({ table, me, isCreator, send }: Props) {
   const hasBots = table.seats.some((s) => s.bot);
   const mine = table.seats[me];
   const r = table.rules;
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const themeLabel = table.look.theme === 'auto' ? `${tr('Auto')} (${THEMES[autoTheme(new Date())].emoji})` : `${THEMES[table.look.theme].emoji} ${pick(THEMES[table.look.theme].name, lang)}`;
 
   const share = () => {
     const url = inviteLink(table.code);
@@ -30,7 +33,8 @@ export function Lobby({ table, me, isCreator, send }: Props) {
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.wrap}>
+    <View style={styles.screen}>
+    <ScrollView style={styles.scroll} contentContainerStyle={styles.wrap}>
       <Text style={styles.code}>
         {tr('Table code')}: {table.code.slice(0, 3)} {table.code.slice(3)}
       </Text>
@@ -71,10 +75,21 @@ export function Lobby({ table, me, isCreator, send }: Props) {
       )}
 
       <View style={styles.panel}>
-        <Text style={styles.heading}>
-          {tr('Rules')} · {world.emoji} {pick(world.name, lang)}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={tr('Table settings')}
+          onPress={() => setSettingsOpen(!settingsOpen)}
+          style={styles.settingsHead}
+        >
+          <Text style={styles.heading}>⚙️ {tr('Table settings')}</Text>
+          <Text style={styles.chevron}>{settingsOpen ? '▲' : '▼'}</Text>
+        </Pressable>
+        <Text style={styles.note}>
+          {world.emoji} {pick(world.name, lang)} · {themeLabel} · {r.preset === 'qiaoma' ? '敲麻' : '清混碰'} · {chipText(r.startingChips ?? 1000)}
         </Text>
-        {!isCreator && <Text style={styles.note}>{tr('Only the creator can change these.')}</Text>}
+        {settingsOpen && !isCreator && <Text style={styles.note}>{tr('Only the creator can change these.')}</Text>}
+        {settingsOpen && (
+        <>
         <View style={styles.worlds}>
           {WORLDS.filter((w) => w.available).map((w) => (
             <Pressable key={w.id} disabled={!isCreator || w.id === world.id} onPress={() => send({ t: 'config', world: w.id })} style={[styles.opt, styles.worldOpt, w.id === world.id && styles.optOn]}>
@@ -105,7 +120,10 @@ export function Lobby({ table, me, isCreator, send }: Props) {
         />
         <Choice disabled={!isCreator} options={[[tr('End when someone runs out'), (r.whenBroke ?? 'end') === 'end', () => send({ t: 'config', whenBroke: 'end' })], [tr('Play on when someone runs out'), r.whenBroke === 'play-on', () => send({ t: 'config', whenBroke: 'play-on' })]]} />
         <Choice disabled={!isCreator} options={[[`抢杠胡 ${lang === 'zh' ? '开' : 'on'}`, r.robKong, () => send({ t: 'config', robKong: true })], [`抢杠胡 ${lang === 'zh' ? '关' : 'off'}`, !r.robKong, () => send({ t: 'config', robKong: false })]]} />
+        </>
+        )}
       </View>
+    </ScrollView>
 
       {isCreator && (
         <View style={styles.actions}>
@@ -114,7 +132,8 @@ export function Lobby({ table, me, isCreator, send }: Props) {
           <Button title={full ? tr('Start') : tr('Waiting for four players.')} disabled={!full} onPress={() => send({ t: 'start' })} />
         </View>
       )}
-    </ScrollView>
+      {!isCreator && <Text style={[styles.note, styles.waiting]}>{tr('The creator starts the game when all four seats are filled.')}</Text>}
+    </View>
   );
 }
 
@@ -155,5 +174,10 @@ const styles = StyleSheet.create({
   optOn: { backgroundColor: colors.paper },
   optText: { color: colors.white, fontWeight: '700' },
   optTextOn: { color: colors.ink },
-  actions: { gap: 10 },
+  actions: { gap: 8, padding: 12, paddingBottom: 16, maxWidth: 560, width: '100%', alignSelf: 'center' },
+  screen: { flex: 1 },
+  scroll: { flex: 1 },
+  settingsHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  chevron: { color: colors.muted, fontSize: 14 },
+  waiting: { textAlign: 'center', padding: 12 },
 });
