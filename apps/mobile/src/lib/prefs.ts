@@ -29,6 +29,9 @@ export function setPrefs(p: Partial<Omit<Prefs, 'loaded'>>): void {
 const ZH: Record<string, string> = {
   'New table': '开新桌',
   'Back': '返回',
+  'Table settings': '牌桌设置',
+  'Settings': '设置',
+  'The creator starts the game when all four seats are filled.': '四个座位坐满后，由开桌的人开始。',
   'Play chips only: no real value.': '只是游戏筹码，没有真实价值。',
   'End when someone runs out': '有人输光就结束',
   'Play on when someone runs out': '输光了也继续打',
