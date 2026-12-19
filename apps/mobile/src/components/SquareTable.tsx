@@ -20,7 +20,7 @@ export function shade(hex: string, t: number): string {
 /** The wall to draw: tiles taken from the front and back, and where it breaks (`breakRel` is the wall's seat relative to you). */
 export type WallLook = { total: number; front: number; back: number; breakRel: number; breakAt: number; seed: number };
 
-export function SquareTable({ size, world, wind, theme, wall }: { size: number; world: World; wind: string; theme?: ThemeId; wall?: WallLook }) {
+export function SquareTable({ size, world, wind, theme, wall, hands }: { size: number; world: World; wind: string; theme?: ThemeId; wall?: WallLook; hands?: number[] }) {
   const cloth = shade(world.table, 0.18);
   const frame = world.tiles.back;
   return (
@@ -60,12 +60,49 @@ export function SquareTable({ size, world, wind, theme, wall }: { size: number; 
           {wind}
         </SvgText>
       </G>
+      {hands && <StandingHands hands={hands} back={world.tiles.back} edge={world.tiles.edge} seed={wall?.seed ?? 0} />}
       {wall && <Wall wall={wall} back={world.tiles.back} edge={world.tiles.edge} ink={world.tiles.backInk ?? '#ffffff'} />}
     </Svg>
   );
 }
 
 const ROT = [0, -90, 180, 90];
+/** How far the wall's centre line sits from the table's centre, in the 200-unit box. Pulled well in (Wei Ru, Dec 19), so each player's tiles stand between them and the wall. */
+const WALL_R = 63;
+const HAND_R = 77;
+
+/**
+ * Each player's concealed tiles, standing up in a row in front of them, faces toward their owner (Wei Ru, Dec 19).
+ * Seen from above you get the top edges: the tile back toward the middle of the table, the ivory face toward the
+ * player, and a little shadow behind. `hands` is the count for each seat, counted from you (0) clockwise.
+ */
+function StandingHands({ hands, back, edge, seed }: { hands: number[]; back: string; edge: string; seed: number }) {
+  const w = 6.6;
+  const t = 5.2;
+  return (
+    <G>
+      {hands.map((count, rel) => {
+        const L = count * w;
+        return (
+          <G key={rel} transform={`rotate(${ROT[rel]} 100 100) rotate(${wobble(seed, 80 + rel) * 2} 100 ${100 + HAND_R})`}>
+            <Rect x={100 - L / 2 - 0.4} y={100 + HAND_R - t / 2 + 1.2} width={L + 0.8} height={t} rx={1} fill="#000000" opacity={0.22} />
+            {range(count).map((i) => {
+              const x = 100 - L / 2 + i * w;
+              const y = 100 + HAND_R - t / 2 + wobble(seed, 500 + rel * 20 + i) * 0.35;
+              return (
+                <G key={i}>
+                  <Rect x={x + 0.15} y={y} width={w - 0.3} height={t} rx={0.8} fill="#f3ead2" stroke={shade(edge, -0.3)} strokeWidth={0.3} />
+                  <Rect x={x + 0.15} y={y} width={w - 0.3} height={t * 0.55} rx={0.8} fill={back} />
+                  <Line x1={x + 0.8} y1={y + 0.5} x2={x + w - 0.8} y2={y + 0.5} stroke="#ffffff" strokeOpacity={0.35} strokeWidth={0.4} />
+                </G>
+              );
+            })}
+          </G>
+        );
+      })}
+    </G>
+  );
+}
 
 /** A repeatable number in [-1, 1) for a hand and an index, so the wall's mess stays put between renders. */
 const wobble = (seed: number, i: number) => {
@@ -83,9 +120,9 @@ const wobble = (seed: number, i: number) => {
 export function Wall({ wall, back, edge, ink }: { wall: WallLook; back: string; edge: string; ink: string }) {
   const n = Math.round(wall.total / 8);
   const stacks = n * 4;
-  const step = 8.2;
-  const depth = 6.4;
-  const R = 77;
+  const step = 7.2;
+  const depth = 5.6;
+  const R = WALL_R;
   const L = n * step;
   // Tiles left in each stack, in drawing order from the break.
   const left = Array.from({ length: stacks }, () => 2);
@@ -112,7 +149,7 @@ export function Wall({ wall, back, edge, ink }: { wall: WallLook; back: string; 
       {[0, 1, 2, 3].map((rel) => (
         <G
           key={rel}
-          transform={`rotate(${ROT[rel]} 100 100) translate(${wobble(seed, 40 + rel) * 8} ${-3 - Math.abs(wobble(seed, 50 + rel)) * 5}) rotate(${wobble(seed, 60 + rel) * 6} 100 ${100 + R})`}
+          transform={`rotate(${ROT[rel]} 100 100) translate(${wobble(seed, 40 + rel) * 6} ${-2 - Math.abs(wobble(seed, 50 + rel)) * 4}) rotate(${wobble(seed, 60 + rel) * 6} 100 ${100 + R})`}
         >
           {items
             .filter((it) => it.rel === rel && it.c > 0)
