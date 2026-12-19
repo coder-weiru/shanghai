@@ -438,10 +438,10 @@ export class Room {
 
   // ---- seats ----
 
+  /** null only for an empty seat. A player who gave no name is '' (the app shows their figure's name instead). */
   private nameOf(seat: Seat): string | null {
     const r = this.seats.get(seat);
-    if (!r) return null;
-    return r.name || null;
+    return r ? r.name : null;
   }
 
   private putSeat(r: SeatRecord): void {
