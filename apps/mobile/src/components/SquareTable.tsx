@@ -17,7 +17,10 @@ export function shade(hex: string, t: number): string {
   return `#${ch.map((c) => c.toString(16).padStart(2, '0')).join('')}`;
 }
 
-export function SquareTable({ size, world, wind, theme }: { size: number; world: World; wind: string; theme?: ThemeId }) {
+/** The wall to draw: tiles taken from the front and back, and where it breaks (`breakRel` is the wall's seat relative to you). */
+export type WallLook = { total: number; front: number; back: number; breakRel: number; breakAt: number };
+
+export function SquareTable({ size, world, wind, theme, wall }: { size: number; world: World; wind: string; theme?: ThemeId; wall?: WallLook }) {
   const cloth = shade(world.table, 0.18);
   const frame = world.tiles.back;
   return (
@@ -57,7 +60,73 @@ export function SquareTable({ size, world, wind, theme }: { size: number; world:
           {wind}
         </SvgText>
       </G>
+      {wall && <Wall wall={wall} back={world.tiles.back} edge={world.tiles.edge} ink={world.tiles.backInk ?? '#ffffff'} />}
     </Svg>
+  );
+}
+
+const ROT = [0, -90, 180, 90];
+
+/**
+ * The tile wall, like a real table (Wei Ru, Dec 19): `total` tiles in face-down stacks of two, four walls in front
+ * of the four players, their ends crossing at the corners. Draws take stacks from the break onwards, clockwise;
+ * replacements take them from behind the break. A stack with one tile left shows one tile.
+ */
+export function Wall({ wall, back, edge, ink }: { wall: WallLook; back: string; edge: string; ink: string }) {
+  const n = Math.round(wall.total / 8);
+  const stacks = n * 4;
+  const step = 8.2;
+  const depth = 6.4;
+  const R = 77;
+  const L = n * step;
+  // Tiles left in each stack, in drawing order from the break.
+  const left = Array.from({ length: stacks }, () => 2);
+  const take = (count: number, fromEnd: boolean) => {
+    for (let t = 0; t < count; t++) {
+      const k = Math.floor(t / 2);
+      const idx = fromEnd ? stacks - 1 - k : k;
+      if (idx >= 0 && idx < stacks) left[idx] = Math.max(0, left[idx]! - 1);
+    }
+  };
+  take(wall.front, false);
+  take(wall.back, true);
+  const next = left.findIndex((c) => c > 0);
+  // Map drawing order to (wall, stack from that player's right).
+  const spot = (k: number) => {
+    const offset = wall.breakAt + k;
+    const w = Math.floor(offset / n);
+    return { rel: (((wall.breakRel - w) % 4) + 4) % 4, i: offset % n };
+  };
+  const items = left.map((c, k) => ({ c, k, ...spot(k) }));
+  return (
+    <G>
+      {[0, 1, 2, 3].map((rel) => (
+        <G key={rel} transform={`rotate(${ROT[rel]} 100 100)`}>
+          {items
+            .filter((it) => it.rel === rel && it.c > 0)
+            .map((it) => {
+              const x = 100 + L / 2 - (it.i + 0.5) * step + depth / 2;
+              const y = 100 + R;
+              const w = step - 0.7;
+              return (
+                <G key={it.k}>
+                  {/* The lower tile shows below the upper one, so a full stack looks two tiles high. */}
+                  <Rect x={x - w / 2} y={y - depth / 2 + 2} width={w} height={depth} rx={1.2} fill={shade(back, -0.4)} stroke={shade(edge, -0.3)} strokeWidth={0.4} />
+                  <Rect x={x - w / 2} y={y - depth / 2 + 2 + depth - 1.4} width={w} height={1.4} rx={0.6} fill="#f3ead2" opacity={0.85} />
+                  {it.c === 2 && (
+                    <G>
+                      <Rect x={x - w / 2} y={y - depth / 2 - 0.6} width={w} height={depth} rx={1.2} fill={back} stroke={ink} strokeOpacity={0.55} strokeWidth={0.5} />
+                      <Rect x={x - w / 2} y={y - depth / 2 - 0.6 + depth - 1.3} width={w} height={1.3} rx={0.6} fill="#f3ead2" opacity={0.9} />
+                      <Line x1={x - w / 2 + 1} y1={y - depth / 2 + 0.4} x2={x + w / 2 - 1} y2={y - depth / 2 + 0.4} stroke="#ffffff" strokeOpacity={0.35} strokeWidth={0.6} />
+                    </G>
+                  )}
+                  {it.k === next && <Rect x={x - w / 2 - 0.6} y={y - depth / 2 - 1} width={w + 1.2} height={depth + 3} rx={1.6} fill="none" stroke="#ffd54a" strokeWidth={0.9} />}
+                </G>
+              );
+            })}
+        </G>
+      ))}
+    </G>
   );
 }
 

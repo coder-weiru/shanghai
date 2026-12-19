@@ -18,7 +18,7 @@ function dangerView(): SeatView {
     dealer: 0,
     me: { seat: 0, hand, drawn: hand[13]!, legal: hand.map((t) => ({ type: 'discard', seat: 0, tile: t })), waitingOn: [] },
     hand: {
-      prevailing: 0, wallLeft: 60, turn: 0, phase: 'turn', handCounts: [14, 13, 13, 13],
+      prevailing: 0, wallLeft: 60, wall: { total: 144, front: 60, back: 8, dice: [3, 4] }, turn: 0, phase: 'turn', handCounts: [14, 13, 13, 13],
       melds: [[], [], [], []], flowers: [[], [], [], []],
       discards: [[], [tile(22, 1), tile(0, 1)], [], []],
       ready: [false, true, false, false],

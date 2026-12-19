@@ -3,6 +3,7 @@ import type { RulesConfig } from './config.js';
 import { legalActions, tilesLeft, winningKinds, type Action, type GameState, type HandResult } from './game.js';
 import type { Meld } from './scoring.js';
 import type { Kind, Seat, TileId } from './tiles.js';
+import { rng, seedFromHex } from './shuffle.js';
 
 /** A meld as others see it: a concealed kong shows its kind only to its owner. */
 export type PublicMeld = Omit<Meld, 'kind' | 'tiles'> & { kind: Kind | null; tiles: (TileId | null)[] };
@@ -17,6 +18,12 @@ export type SeatView = {
   hand: {
     prevailing: number;
     wallLeft: number;
+    /**
+     * The wall as it stands on the table (SPEC "Table feel"): `total` tiles in stacks of two, `front` taken from the
+     * break onwards, `back` taken from behind it (flower and kong replacements). `dice` picks where the wall breaks;
+     * they come from their own stream, so they say nothing about the shuffle.
+     */
+    wall: { total: number; front: number; back: number; dice: [number, number] };
     turn: Seat;
     phase: 'turn' | 'claims' | 'ended';
     handCounts: number[];
@@ -55,6 +62,7 @@ export function viewFor(state: GameState, seat: Seat): SeatView {
     hand: h && {
       prevailing: h.prevailing,
       wallLeft: tilesLeft(h, state.config),
+      wall: { total: h.wall.length, front: h.front, back: h.wall.length - h.back, dice: diceFor(h.seed) },
       turn: h.turn,
       phase: h.phase,
       handCounts: h.hands.map((x) => x.length),
@@ -79,4 +87,11 @@ export function viewFor(state: GameState, seat: Seat): SeatView {
     }),
     revealed: ended ? h!.hands.map((x) => [...x]) : null,
   };
+}
+
+/** Two dice for a hand, from the hand's seed with every byte flipped, so they are independent of the shuffle. */
+export function diceFor(seed: string): [number, number] {
+  const bytes = seedFromHex(seed).map((b) => b ^ 0xa5);
+  const r = rng(bytes);
+  return [1 + Math.floor(r() * 6), 1 + Math.floor(r() * 6)];
 }
