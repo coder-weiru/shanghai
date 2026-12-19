@@ -229,7 +229,7 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
 
       <View style={styles.tableArea} onLayout={(e) => setArea({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
         {area.w > 0 && (() => {
-          const S = Math.floor(Math.min(area.w - 8, area.h - 4));
+          const S = Math.floor(Math.min(area.w - 8, area.h - 4) * 0.96);
           const d = Math.max(10, Math.min(18, Math.floor(S / 25)));
           const fig = Math.max(24, Math.floor(S * 0.085));
           const ring = { l: S * 0.28, t: S * 0.3, r: S * 0.72, b: S * 0.94 };
@@ -243,7 +243,9 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
           );
           return (
             <View style={{ width: S, height: S }}>
-              <SquareTable size={S} world={world} wind={WIND_ZH[h.prevailing]!} />
+              <View style={{ position: 'absolute', left: S * 0.08, top: S * 0.08 }} pointerEvents="none">
+                <SquareTable size={S * 0.84} world={world} wind={WIND_ZH[h.prevailing]!} />
+              </View>
               {zone(seatAt(2), { left: ring.l, top: ring.t, width: ring.r - ring.l, height: band, justifyContent: 'center' })}
               {zone(seatAt(0), { left: ring.l, top: ring.b - band, width: ring.r - ring.l, height: band, justifyContent: 'center', flexDirection: 'row', flexWrap: 'wrap-reverse' })}
               {zone(seatAt(3), { left: S * 0.045, top: S * 0.6, width: S * 0.21, height: S * 0.33 })}

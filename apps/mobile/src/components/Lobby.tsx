@@ -50,7 +50,7 @@ export function Lobby({ table, me, isCreator, send }: Props) {
               <Text style={styles.figure}>{empty ? '🪑' : fig.emoji}</Text>
               <Text style={styles.name} numberOfLines={1}>
                 {empty ? (lang === 'zh' ? '空位' : 'Empty') : s.name || pick(fig.name, lang)}
-                {!empty && !s.bot && !s.connected ? ' 💤' : ''}
+                {s.bot ? ' 🤖' : !empty && !s.connected ? ' 💤' : ''}
               </Text>
             </Pressable>
           );

@@ -1,9 +1,11 @@
 /**
  * The square mahjong table seen from above (SPEC "Table feel"): a wooden frame and cloth in the world's colours,
- * the prevailing wind in the middle. Drawn in a 200×200 box and scaled to `size`; the play screen lays seats,
+ * a pattern on the cloth that matches the world (Wei Ru, Dec 19), and the prevailing wind in the middle. Drawn in a 200×200 box and scaled to `size`; the play screen lays seats,
  * discards and the claim window over it.
  */
-import { Circle, Defs, G, LinearGradient, Rect, Stop, Svg, Text as SvgText } from 'react-native-svg';
+import type { ReactNode } from 'react';
+import { Circle, ClipPath, Defs, Ellipse, G, Line, LinearGradient, Path, Polyline, Rect, Stop, Svg, Text as SvgText } from 'react-native-svg';
+import type { WorldId } from '@shanghai/protocol';
 import type { World } from '../lib/worlds';
 
 /** A colour lightened (t > 0) or darkened (t < 0) toward white or black. */
@@ -27,14 +29,20 @@ export function SquareTable({ size, world, wind }: { size: number; world: World;
           <Stop offset="0" stopColor={shade(cloth, 0.12)} />
           <Stop offset="1" stopColor={shade(cloth, -0.18)} />
         </LinearGradient>
+        <ClipPath id="clothClip">
+          <Rect x={12} y={12} width={174} height={174} rx={8} />
+        </ClipPath>
       </Defs>
       {/* Shadow, frame with corner caps, then the cloth with a stitched border. */}
       <Rect x={4} y={6} width={194} height={194} rx={14} fill="rgba(0,0,0,0.35)" />
       <Rect x={1} y={1} width={196} height={196} rx={14} fill="url(#frame)" />
-      {[[1, 1], [175, 1], [1, 175], [175, 175]].map(([x, y], i) => (
+      {[[1, 1], [175, 1], [1, 175], [175, 175]].map(([x = 0, y = 0], i) => (
         <Rect key={i} x={x} y={y} width={22} height={22} rx={8} fill={shade(frame, -0.2)} />
       ))}
       <Rect x={12} y={12} width={174} height={174} rx={8} fill="url(#cloth)" />
+      <G clipPath="url(#clothClip)" opacity={0.2}>
+        {clothPattern(world.id, shade(cloth, 0.55))}
+      </G>
       <Rect x={17} y={17} width={164} height={164} rx={6} fill="none" stroke={shade(cloth, 0.3)} strokeWidth={0.8} strokeDasharray="3 2" />
       <G opacity={0.22}>
         <Circle cx={100} cy={100} r={22} fill="none" stroke="#ffffff" strokeWidth={1.2} />
@@ -44,4 +52,115 @@ export function SquareTable({ size, world, wind }: { size: number; world: World;
       </G>
     </Svg>
   );
+}
+
+const range = (n: number) => Array.from({ length: n }, (_, i) => i);
+
+/** A five-petal blossom. */
+const blossom = (x: number, y: number, r: number, c: string, k: string) => (
+  <G key={k}>
+    {range(5).map((i) => {
+      const a = (i * 72 - 90) * (Math.PI / 180);
+      return <Circle key={i} cx={x + Math.cos(a) * r} cy={y + Math.sin(a) * r} r={r * 0.75} fill={c} />;
+    })}
+    <Circle cx={x} cy={y} r={r * 0.45} fill="#000000" opacity={0.25} />
+  </G>
+);
+
+/** The cloth decoration for each world, drawn in one light colour over the 200×200 box. */
+export function clothPattern(id: WorldId, c: string): ReactNode {
+  switch (id) {
+    case 'classic': // A lattice of coin-like rings, as on an old mahjong cloth.
+      return range(7).flatMap((i) =>
+        range(7).map((j) => (
+          <G key={`${i}-${j}`}>
+            <Circle cx={22 + i * 26} cy={22 + j * 26} r={7} fill="none" stroke={c} strokeWidth={1.4} />
+            <Rect x={19 + i * 26} y={19 + j * 26} width={6} height={6} fill="none" stroke={c} strokeWidth={1} />
+          </G>
+        )),
+      );
+    case 'foursymbols': { // Constellations: stars joined by thin lines.
+      const stars = [[30, 40], [55, 28], [80, 45], [140, 30], [165, 55], [150, 80], [35, 150], [60, 170], [45, 125], [150, 140], [170, 165], [130, 170]];
+      return (
+        <G>
+          <Polyline points="30,40 55,28 80,45" fill="none" stroke={c} strokeWidth={0.8} />
+          <Polyline points="140,30 165,55 150,80" fill="none" stroke={c} strokeWidth={0.8} />
+          <Polyline points="45,125 35,150 60,170" fill="none" stroke={c} strokeWidth={0.8} />
+          <Polyline points="150,140 170,165 130,170 150,140" fill="none" stroke={c} strokeWidth={0.8} />
+          {stars.map(([x = 0, y = 0], i) => <Circle key={i} cx={x} cy={y} r={2.6} fill={c} />)}
+          {range(30).map((i) => <Circle key={`d${i}`} cx={(i * 53) % 180 + 12} cy={(i * 37) % 180 + 12} r={0.9} fill={c} />)}
+        </G>
+      );
+    }
+    case 'oldshanghai': // Art Deco sunbursts from each corner.
+      return [[12, 12], [188, 12], [12, 188], [188, 188]].flatMap(([x = 0, y = 0], k) =>
+        range(9).map((i) => {
+          const base = [0, 90, 270, 180][k]!;
+          const a = (base + i * 11.25) * (Math.PI / 180);
+          return <Line key={`${k}-${i}`} x1={x} y1={y} x2={x + Math.cos(a) * 70} y2={y + Math.sin(a) * 70} stroke={c} strokeWidth={i % 2 ? 0.8 : 2} />;
+        }),
+      ).concat([<Rect key="b" x={24} y={24} width={152} height={152} fill="none" stroke={c} strokeWidth={1.5} />]);
+    case 'shikumen': // Stone blocks laid in courses, like a lane wall.
+      return range(14).flatMap((j) =>
+        range(8).map((i) => (
+          <Rect key={`${i}-${j}`} x={12 + i * 26 + (j % 2) * 13 - 13} y={12 + j * 13} width={24} height={11} rx={1.5} fill="none" stroke={c} strokeWidth={1} />
+        )),
+      );
+    case 'summernight': // A woven bamboo mat, and a moon.
+      return (
+        <G>
+          {range(30).map((i) => <Line key={`h${i}`} x1={12} y1={12 + i * 6} x2={188} y2={12 + i * 6} stroke={c} strokeWidth={i % 2 ? 0.6 : 1.6} />)}
+          {range(15).map((i) => <Line key={`v${i}`} x1={12 + i * 12} y1={12} x2={12 + i * 12} y2={188} stroke={c} strokeWidth={0.5} />)}
+          <Circle cx={160} cy={40} r={14} fill={c} />
+        </G>
+      );
+    case 'eightimmortals': // Auspicious clouds (祥云) drifting across.
+      return [[40, 40], [130, 35], [75, 95], [160, 110], [35, 150], [120, 165]].map(([x = 0, y = 0], i) => (
+        <Path
+          key={i}
+          d={`M${x - 22} ${y} q0 -10 10 -10 q2 -10 12 -8 q8 -8 16 0 q10 -2 10 8 q8 4 0 10 z M${x - 6} ${y - 4} a4 4 0 1 1 6 0`}
+          fill="none"
+          stroke={c}
+          strokeWidth={1.4}
+        />
+      ));
+    case 'fourbeauties': // Plum blossoms on a branch.
+      return (
+        <G>
+          <Path d="M10 175 Q60 140 90 120 T150 60 T195 20" fill="none" stroke={c} strokeWidth={2.5} />
+          <Path d="M90 120 Q80 90 60 80" fill="none" stroke={c} strokeWidth={1.5} />
+          <Path d="M150 60 Q170 80 175 100" fill="none" stroke={c} strokeWidth={1.5} />
+          {[[40, 152, 6], [90, 120, 7], [60, 80, 5], [120, 95, 6], [150, 60, 7], [175, 100, 5], [185, 25, 5], [25, 60, 4], [140, 160, 5]].map(([x, y, r], i) =>
+            blossom(x!, y!, r!, c, `b${i}`),
+          )}
+        </G>
+      );
+    case 'tangpoets': // Ink mountains and a line of verse.
+      return (
+        <G>
+          <Polyline points="12,170 40,130 60,150 90,105 120,150 140,128 188,172" fill="none" stroke={c} strokeWidth={2} />
+          <Polyline points="12,182 50,158 80,176 120,150 160,178 188,165" fill="none" stroke={c} strokeWidth={1} />
+          <Circle cx={45} cy={45} r={11} fill="none" stroke={c} strokeWidth={1.5} />
+          {'床前明月光'.split('').map((ch, i) => (
+            <SvgText key={i} x={168} y={34 + i * 15} fontSize={12} fill={c} textAnchor="middle">{ch}</SvgText>
+          ))}
+        </G>
+      );
+    case 'strangetales': // Paper lanterns, a crescent moon and drifting wisps.
+      return (
+        <G>
+          {[[35, 30], [100, 22], [165, 30]].map(([x = 0, y = 0], i) => (
+            <G key={i}>
+              <Line x1={x} y1={12} x2={x} y2={y - 8} stroke={c} strokeWidth={0.8} />
+              <Ellipse cx={x} cy={y} rx={8} ry={10} fill={c} />
+              <Line x1={x} y1={y + 10} x2={x} y2={y + 17} stroke={c} strokeWidth={1} />
+            </G>
+          ))}
+          <Path d="M150 150 a22 22 0 1 0 22 30 a17 17 0 1 1 -22 -30 z" fill={c} />
+          {[[40, 120], [70, 165], [120, 140]].map(([x = 0, y = 0], i) => (
+            <Path key={`w${i}`} d={`M${x} ${y} q10 -12 20 0 t20 0`} fill="none" stroke={c} strokeWidth={1.4} />
+          ))}
+        </G>
+      );
+  }
 }

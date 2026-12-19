@@ -546,7 +546,8 @@ export const fill = (line: Line, vars: { name?: string; speaker?: string }): Lin
 
 export const EMOJI = ['😂', '👍', '😡', '🔥', '😭', '🎉', '🤔', '😎', '🐢', '💤', '🤡', '🙈', '🐒', '💩', '❤️', '👏'];
 
-export function figureOf(world: World, figure: number | null, bot?: boolean): Figure {
-  if (bot || figure === null) return world.bot;
+export function figureOf(world: World, figure: number | null, _bot?: boolean): Figure {
+  // Older tables seated computer players with no figure; they keep the world's bot look.
+  if (figure === null) return world.bot;
   return world.figures[figure] ?? world.bot;
 }
