@@ -19,6 +19,7 @@ import { VoiceMenu } from './VoiceMenu';
 import { Tile } from './Tile';
 import { Bouncy } from './Bouncy';
 import { SquareTable } from './SquareTable';
+import type { HeroId } from './heroCast';
 import { chipBalance, chipText } from '../lib/chips';
 
 type Props = {
@@ -260,6 +261,7 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
                     seat={s}
                     name={nameOf(s)}
                     emoji={figure(s).emoji}
+                    hero={figure(s).hero}
                     hat={theme.hat}
                     fig={fig}
                     world={world}
@@ -312,7 +314,7 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
         )}
         <View style={styles.myInfo}>
           <View style={styles.meRow}>
-          <Bouncy emoji={figure(me).emoji} hat={theme.hat} size={26} active={myTurn} />
+          <Bouncy emoji={figure(me).emoji} hero={figure(me).hero} hat={theme.hat} size={26} active={myTurn} />
           <Text style={styles.myName}>
             {nameOf(me)} · {WIND_ZH[seatWind(me, view.dealer)]} · {chipText(chipBalance(view.scores[me]!, view.config.startingChips))}
             {h.ready[me] ? ' · 敲' : ''}
@@ -450,13 +452,13 @@ function WinBurst({ emoji, onDone }: { emoji: string[]; onDone: () => void }) {
 }
 
 function Opponent(p: {
-  pos: object; side: 'top' | 'left' | 'right'; edge: string | null; seat: Seat; name: string; emoji: string; hat: string; fig: number;
+  pos: object; side: 'top' | 'left' | 'right'; edge: string | null; seat: Seat; name: string; emoji: string; hero?: HeroId | undefined; hat: string; fig: number;
   world: World; view: SeatView; active: boolean; bubble?: string; flying?: string; connected: boolean;
 }) {
   const h = p.view.hand!;
   return (
     <View style={[styles.opp, p.side === 'top' && styles.oppTop, p.pos]} pointerEvents="box-none">
-      <Bouncy emoji={p.emoji} hat={p.hat} size={p.fig} active={p.active} still={!p.connected} />
+      <Bouncy emoji={p.emoji} hero={p.hero} hat={p.hat} size={p.fig} active={p.active} still={!p.connected} />
       <View style={[styles.oppInfo, p.side === 'right' && styles.oppInfoRight]}>
       <Text style={[styles.oppName, p.active && styles.oppNameActive]} numberOfLines={1}>
         {p.name}

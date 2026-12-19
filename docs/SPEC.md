@@ -234,6 +234,7 @@ No accounts in v1: a player is a name plus a device token, so a dropped player c
 ### Table feel
 
 - **A square mahjong table seen from above** (Wei Ru, Dec 19), like 80 Points' table: a wooden frame and cloth in the world's colours, the prevailing wind in the middle, each player's discards laid out in front of their side, and the claim tile in the centre.
+- **Human avatars** (Wei Ru, Dec 19): every figure in every world is a bouncing cartoon person drawn in SVG (head and body, blinking, the head bobbing, the body hopping), in the style of 80 Points' heroes, which this game reuses. Each world's people wear their own hats and hold their own things (a fedora and cane on the Bund, a 中 tile in the parlour, a palm-leaf fan on a summer night).
 - **Table details** (Wei Ru, Dec 19): the table sits a little inside the seats, its cloth carries a pattern that matches the world (coin rings, constellations, Art Deco sunbursts, lane-wall stones, a bamboo mat, auspicious clouds, plum blossoms, ink mountains with verse, lanterns), computer players sit as the world's own figures (never two alike, marked 🤖 in the lobby), and tiles look like real 3D blocks: an ivory face on a coloured body, a bevel, a gloss and a shadow.
 - **Bouncing figures at the table.** The other three players sit at their sides of the table as their world's characters (the world's figures, or its computer-player figure), and hop, squash and sway like game characters; the one whose turn it is hops higher and glows. Your own figure bounces beside your name. Away players stand still and faded. Each figure shows its name, wind, 庄 or 敲, tiles in hand, chips and melds.
 - The seat to act glows; a claim window shows a shrinking ring.
@@ -259,7 +260,7 @@ As in 80 Points, a table has a **world** and a **theme**, chosen by its creator 
 
 | World | Cast (examples) | Look | Why it fits mahjong |
 | --- | --- | --- | --- |
-| 🀄 Classic (经典) | Friendly animal figures, different from 80 Points' (Panda, Crane, Carp, Cat...) | Green felt, ivory tiles | The plain default. |
+| 🀄 Classic (经典) | Mahjong-parlour regulars (Mahjong Master 雀神, Auntie Wang, Old Li, Xiaomei, Da Zhuang, Grandma); animals until Dec 19 | Green felt, ivory tiles | The plain default. |
 | 🐉 Four Symbols (四象) | Azure Dragon 青龙, Vermilion Bird 朱雀, White Tiger 白虎, Black Tortoise 玄武, and their attendants | Star map table, constellation tile backs | The four guardians of East, South, West and North, like the four winds and four seats. |
 | 🌃 Old Shanghai (老上海) | Bund gentleman, qipao singer, rickshaw puller, newspaper boy, tram conductor, tea house owner | 1930s Bund at night, neon, gramophone; Art Deco tile backs | Shanghai mahjong in the city it comes from. |
 | 🏮 Shikumen Lane (石库门弄堂) | Lane aunties and uncles (阿姨, 爷叔), the tofu seller, the barber, the schoolkid | A lane house courtyard, laundry poles, a thermos of tea | Where Shanghai people actually play: neighbours round a folding table, with Shanghainese one-liners. |

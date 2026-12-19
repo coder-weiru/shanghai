@@ -5,6 +5,7 @@ import { BACKOFF_MS, TableConnection, type SocketLike } from '../src/lib/connect
 import { kindFace, tileFace } from '../src/lib/faces';
 import { canDiscard, hasClaim, movesFrom, relative, seatWind, sortForDisplay } from '../src/lib/moves';
 import { EMOJI, fill, WORLDS, worldOf } from '../src/lib/worlds';
+import { FEMALE_HEROES, HEROES } from '../src/components/heroCast';
 
 describe('tile faces', () => {
   it('reads suits, winds, dragons and flowers', () => {
@@ -20,6 +21,17 @@ describe('tile faces', () => {
 });
 
 describe('worlds', () => {
+  it('gives every figure in every world a human avatar, never shared within a world, matching its voice', () => {
+    for (const id of WORLD_IDS) {
+      const w = worldOf(id);
+      const heroes = w.figures.map((f) => f.hero);
+      expect(heroes.every((h) => h !== undefined && HEROES[h] !== undefined)).toBe(true);
+      expect(new Set(heroes).size).toBe(w.figures.length);
+      for (const f of w.figures) expect(FEMALE_HEROES.has(f.hero!)).toBe(f.voice === 'female');
+    }
+  });
+
+
   it('has all nine worlds with a tile style, and Classic is complete', () => {
     expect(WORLDS.map((w) => w.id)).toEqual([...WORLD_IDS]);
     const c = worldOf('classic');

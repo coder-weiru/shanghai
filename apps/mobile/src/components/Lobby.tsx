@@ -8,6 +8,8 @@ import { usePrefs, useT } from '../lib/prefs';
 import { autoTheme, THEME_LIST, THEMES } from '../lib/themes';
 import { figureOf, pick, worldOf, WORLDS } from '../lib/worlds';
 import { colors, radius } from '../theme';
+import { Avatar } from './Avatar';
+import { Bouncy } from './Bouncy';
 import { Button } from './Button';
 import { chipText } from '../lib/chips';
 
@@ -47,7 +49,7 @@ export function Lobby({ table, me, isCreator, send }: Props) {
           return (
             <Pressable key={s.seat} style={[styles.seat, s.seat === me && styles.mySeat]} disabled={!empty} onPress={() => send({ t: 'sit', seat: s.seat })}>
               <Text style={styles.wind}>{WIND[s.seat]}</Text>
-              <Text style={styles.figure}>{empty ? '🪑' : fig.emoji}</Text>
+              {empty ? <Text style={styles.figure}>🪑</Text> : <Bouncy emoji={fig.emoji} hero={fig.hero} size={40} still={!s.bot && !s.connected} />}
               <Text style={styles.name} numberOfLines={1}>
                 {empty ? (lang === 'zh' ? '空位' : 'Empty') : s.name || pick(fig.name, lang)}
                 {s.bot ? ' 🤖' : !empty && !s.connected ? ' 💤' : ''}
@@ -65,7 +67,7 @@ export function Lobby({ table, me, isCreator, send }: Props) {
               const f = world.figures[i]!;
               return (
                 <Pressable key={i} disabled={taken.has(i)} onPress={() => send({ t: 'figure', slot: i })} style={[styles.fig, mine.figure === i && styles.figOn, taken.has(i) && styles.figTaken]}>
-                  <Text style={styles.figEmoji}>{f.emoji}</Text>
+                  {f.hero ? <Avatar hero={f.hero} size={44} /> : <Text style={styles.figEmoji}>{f.emoji}</Text>}
                   <Text style={styles.figName}>{pick(f.name, lang)}</Text>
                 </Pressable>
               );

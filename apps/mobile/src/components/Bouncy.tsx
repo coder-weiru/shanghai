@@ -1,19 +1,40 @@
 /**
  * A figure at the table, alive (SPEC "Table feel"): it hops now and then, often and higher on its turn,
  * squashes a little when it lands, and sways side to side. Away players stand still and faded.
+ * With a `hero` it is a cartoon person (Wei Ru, Dec 19): the body hops, the head bobs on its own and the eyes blink.
  */
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, StyleSheet, Text, View } from 'react-native';
+import { Svg } from 'react-native-svg';
 import { colors } from '../theme';
+import type { HeroId } from './heroCast';
+import { HeroBody, HeroHead } from './heroes';
 
 const native = Platform.OS !== 'web';
 
-type Props = { emoji: string; hat?: string; size: number; active?: boolean; still?: boolean; stand?: string };
+type Props = { emoji: string; hero?: HeroId; hat?: string; size: number; active?: boolean; still?: boolean; stand?: string };
 
-export function Bouncy({ emoji, hat, size, active = false, still = false, stand = 'rgba(0,0,0,0.35)' }: Props) {
+export function Bouncy({ emoji, hero, hat, size, active = false, still = false, stand = 'rgba(0,0,0,0.35)' }: Props) {
   const hop = useRef(new Animated.Value(0)).current;
   const squash = useRef(new Animated.Value(0)).current;
   const sway = useRef(new Animated.Value(0.5)).current;
+  const [blink, setBlink] = useState(false);
+
+  useEffect(() => {
+    if (still || !hero) return;
+    let t: ReturnType<typeof setTimeout>;
+    const next = () => {
+      t = setTimeout(() => {
+        setBlink(true);
+        t = setTimeout(() => {
+          setBlink(false);
+          next();
+        }, 130);
+      }, 2200 + Math.random() * 3200);
+    };
+    next();
+    return () => clearTimeout(t);
+  }, [still, hero]);
 
   useEffect(() => {
     if (still) return;
@@ -66,12 +87,45 @@ export function Bouncy({ emoji, hat, size, active = false, still = false, stand 
             { translateY: hop.interpolate({ inputRange: [0, 1], outputRange: [0, -amp] }) },
             { scaleY: squash.interpolate({ inputRange: [0, 1], outputRange: [1, 0.86] }) },
             { scaleX: squash.interpolate({ inputRange: [0, 1], outputRange: [1, 1.1] }) },
-            { rotate: sway.interpolate({ inputRange: [0, 1], outputRange: [active ? '-10deg' : '-5deg', active ? '10deg' : '5deg'] }) },
+            { rotate: hero ? '0deg' : sway.interpolate({ inputRange: [0, 1], outputRange: [active ? '-10deg' : '-5deg', active ? '10deg' : '5deg'] }) },
           ],
         }}
       >
-        <Text style={{ fontSize: size, lineHeight: size * 1.15 }}>{emoji}</Text>
+        {hero ? (
+          <Person hero={hero} size={size} blink={blink} sway={sway} active={active} />
+        ) : (
+          <Text style={{ fontSize: size, lineHeight: size * 1.15 }}>{emoji}</Text>
+        )}
         {!!hat && <Text style={[styles.hat, { fontSize: size * 0.5, top: -size * 0.28 }]}>{hat}</Text>}
+      </Animated.View>
+    </View>
+  );
+}
+
+/** A cartoon person in a size×1.3·size box: the body below, the head on top, bobbing side to side. */
+function Person({ hero, size, blink, sway, active }: { hero: HeroId; size: number; blink: boolean; sway: Animated.Value; active: boolean }) {
+  const headH = (size * 56) / 64;
+  const bodyH = (size * 36) / 64;
+  const neck = size * 0.14;
+  return (
+    <View style={{ width: size, height: headH + bodyH - neck + size * 0.05 }}>
+      <View style={{ position: 'absolute', top: headH - neck, left: 0 }}>
+        <Svg width={size} height={bodyH} viewBox="0 0 64 36">
+          <HeroBody hero={hero} />
+        </Svg>
+      </View>
+      <Animated.View
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          transformOrigin: 'bottom',
+          transform: [{ rotate: sway.interpolate({ inputRange: [0, 1], outputRange: [active ? '-12deg' : '-7deg', active ? '12deg' : '7deg'] }) }],
+        }}
+      >
+        <Svg width={size} height={headH} viewBox="0 0 64 56">
+          <HeroHead hero={hero} blink={blink} />
+        </Svg>
       </Animated.View>
     </View>
   );
