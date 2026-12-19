@@ -41,7 +41,7 @@ export default function History() {
   const world = worldOf(data?.look.world);
   const nameOf = (s: Seat) => {
     const seat = data?.seats[s];
-    return seat?.name ?? pick(figureOf(world, seat?.figure ?? null, seat?.bot).name, lang);
+    return seat?.name || pick(figureOf(world, seat?.figure ?? null, seat?.bot).name, lang);
   };
 
   return (

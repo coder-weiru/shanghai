@@ -75,6 +75,20 @@ describe('The lobby', () => {
     expect(t.look).toEqual({ world: 'oldshanghai', theme: 'chinesenewyear' });
   });
 
+  it('counts a creator who gave no name as seated, so the table can start', async () => {
+    const host = new FakeHost();
+    const room = new Room(host);
+    await room.init('K7QXRM', '', token(0));
+    const c = host.open();
+    await send(room, c, { t: 'hello', v: 1, token: token(0) });
+    await send(room, c, { t: 'addBots' });
+    const seats = c.last('view')!.table.seats;
+    expect(seats[0]!.name).toBe('');
+    expect(seats.every((s: { name: string | null }) => s.name !== null)).toBe(true);
+    await send(room, c, { t: 'start' });
+    expect(room.gameState!.phase).toBe('playing');
+  });
+
   it('fills empty seats with computer players', async () => {
     const host = new FakeHost();
     const room = new Room(host);
