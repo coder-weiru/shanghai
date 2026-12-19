@@ -18,7 +18,7 @@ export function shade(hex: string, t: number): string {
 }
 
 /** The wall to draw: tiles taken from the front and back, and where it breaks (`breakRel` is the wall's seat relative to you). */
-export type WallLook = { total: number; front: number; back: number; breakRel: number; breakAt: number };
+export type WallLook = { total: number; front: number; back: number; breakRel: number; breakAt: number; seed: number };
 
 export function SquareTable({ size, world, wind, theme, wall }: { size: number; world: World; wind: string; theme?: ThemeId; wall?: WallLook }) {
   const cloth = shade(world.table, 0.18);
@@ -67,9 +67,17 @@ export function SquareTable({ size, world, wind, theme, wall }: { size: number; 
 
 const ROT = [0, -90, 180, 90];
 
+/** A repeatable number in [-1, 1) for a hand and an index, so the wall's mess stays put between renders. */
+const wobble = (seed: number, i: number) => {
+  let x = (seed * 374761393 + i * 668265263) | 0;
+  x = Math.imul(x ^ (x >>> 13), 1274126177);
+  return ((x ^ (x >>> 16)) >>> 0) / 2 ** 31 - 1;
+};
+
 /**
  * The tile wall, like a real table (Wei Ru, Dec 19): `total` tiles in face-down stacks of two, four walls in front
- * of the four players, their ends crossing at the corners. Draws take stacks from the break onwards, clockwise;
+ * of the four players. Like walls pushed out by hand, each one sits a little askew and pushed in toward the
+ * middle, so their ends cross over each other, and every stack is slightly out of line. Draws take stacks from the break onwards, clockwise;
  * replacements take them from behind the break. A stack with one tile left shows one tile.
  */
 export function Wall({ wall, back, edge, ink }: { wall: WallLook; back: string; edge: string; ink: string }) {
@@ -98,18 +106,22 @@ export function Wall({ wall, back, edge, ink }: { wall: WallLook; back: string; 
     return { rel: (((wall.breakRel - w) % 4) + 4) % 4, i: offset % n };
   };
   const items = left.map((c, k) => ({ c, k, ...spot(k) }));
+  const seed = wall.seed;
   return (
     <G>
       {[0, 1, 2, 3].map((rel) => (
-        <G key={rel} transform={`rotate(${ROT[rel]} 100 100)`}>
+        <G
+          key={rel}
+          transform={`rotate(${ROT[rel]} 100 100) translate(${wobble(seed, 40 + rel) * 8} ${-3 - Math.abs(wobble(seed, 50 + rel)) * 5}) rotate(${wobble(seed, 60 + rel) * 6} 100 ${100 + R})`}
+        >
           {items
             .filter((it) => it.rel === rel && it.c > 0)
             .map((it) => {
-              const x = 100 + L / 2 - (it.i + 0.5) * step + depth / 2;
-              const y = 100 + R;
+              const x = 100 + L / 2 - (it.i + 0.5) * step + depth / 2 + wobble(seed, 100 + it.k) * 0.5;
+              const y = 100 + R + wobble(seed, 200 + it.k) * 0.9;
               const w = step - 0.7;
               return (
-                <G key={it.k}>
+                <G key={it.k} transform={`rotate(${wobble(seed, 300 + it.k) * 4} ${x} ${y})`}>
                   {/* The lower tile shows below the upper one, so a full stack looks two tiles high. */}
                   <Rect x={x - w / 2} y={y - depth / 2 + 2} width={w} height={depth} rx={1.2} fill={shade(back, -0.4)} stroke={shade(edge, -0.3)} strokeWidth={0.4} />
                   <Rect x={x - w / 2} y={y - depth / 2 + 2 + depth - 1.4} width={w} height={1.4} rx={0.6} fill="#f3ead2" opacity={0.85} />

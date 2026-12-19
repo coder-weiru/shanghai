@@ -234,7 +234,7 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
           const d = Math.max(10, Math.min(18, Math.floor(S / 25)));
           const fig = Math.max(24, Math.floor(S * 0.085));
           // Discards sit inside the wall, which runs round the cloth at about 0.17S to 0.83S.
-          const ring = { l: S * 0.24, t: S * 0.205, r: S * 0.76, b: S * 0.795 };
+          const ring = { l: S * 0.25, t: S * 0.23, r: S * 0.75, b: S * 0.77 };
           const band = d * 1.5 * 2 + 6;
           const zone = (s: Seat, z: object, column = false) => (
             <View key={`z${s}`} style={[styles.zone, column && styles.zoneColumn, z]} pointerEvents="none">
@@ -258,13 +258,14 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
                     // The dealer counts the dice round the table (themselves first) to pick the wall, then breaks it that many stacks from its right end.
                     breakRel: relative((view.dealer + h.wall.dice[0] + h.wall.dice[1] - 1) % 4, me),
                     breakAt: h.wall.dice[0] + h.wall.dice[1],
+                    seed: view.handNo * 36 + h.wall.dice[0] * 6 + h.wall.dice[1],
                   }}
                 />
               </View>
               {zone(seatAt(2), { left: ring.l, top: ring.t, width: ring.r - ring.l, height: band, justifyContent: 'center' })}
               {zone(seatAt(0), { left: ring.l, top: ring.b - band, width: ring.r - ring.l, height: band, justifyContent: 'center', flexDirection: 'row', flexWrap: 'wrap-reverse' })}
-              {zone(seatAt(3), { left: S * 0.205, top: ring.t + band + 2, width: S * 0.13, height: ring.b - ring.t - 2 * band - 4 })}
-              {zone(seatAt(1), { left: S * 0.665, top: ring.t + band + 2, width: S * 0.13, height: ring.b - ring.t - 2 * band - 4, flexDirection: 'row-reverse' })}
+              {zone(seatAt(3), { left: S * 0.225, top: ring.t + band + 2, width: S * 0.115, height: ring.b - ring.t - 2 * band - 4 })}
+              {zone(seatAt(1), { left: S * 0.66, top: ring.t + band + 2, width: S * 0.115, height: ring.b - ring.t - 2 * band - 4, flexDirection: 'row-reverse' })}
               {([[2, { top: S * 0.0, left: S * 0.2, width: S * 0.6 }], [3, { top: S * 0.2, left: 0, width: S * 0.16 }], [1, { top: S * 0.2, right: 0, width: S * 0.16, alignItems: 'flex-end' }]] as const).map(([rel, pos]) => {
                 const s = seatAt(rel);
                 return (
