@@ -21,7 +21,6 @@ export const FORCED_DELAY_MS = 700;
 export const RATE_LIMIT_PER_SECOND = 20;
 /** A finished, abandoned or never-started table is deleted this long after it ended (or was created). */
 export const RETENTION_MS = 365 * 24 * 60 * 60 * 1000;
-export const BOT_NAMES = ['Dumpling', 'Noodle', 'Bao', 'Tofu'] as const;
 export const DEFAULT_LOOK: TableLook = { world: 'classic', theme: 'auto' };
 
 export type RoomMeta = {
@@ -220,6 +219,9 @@ export class Room {
           return this.error(conn, 'NOT_NOW', 'Someone else picked that figure.', msg.rid);
         }
         this.putSeat({ ...this.seats.get(seat)!, figure: msg.slot });
+        // A computer player holding that figure moves to a free one, so no two seats look alike.
+        const bot = [...this.seats.values()].find((r) => r.bot && r.figure === msg.slot);
+        if (bot) this.putSeat({ ...bot, figure: this.freeFigure() });
         return this.broadcast();
       }
       case 'autoPass':
@@ -453,7 +455,8 @@ export class Room {
     const added: SeatRecord[] = [];
     for (const s of SEATS) {
       if (this.seats.has(s)) continue;
-      const record: SeatRecord = { seat: s, name: BOT_NAMES[s], tokenHash: `bot:${s}`, joinedAt: this.host.now(), figure: null, bot: true };
+      // Computer players are the world's own figures (Wei Ru, Dec 19); the app shows the figure's name.
+      const record: SeatRecord = { seat: s, name: '', tokenHash: `bot:${s}`, joinedAt: this.host.now(), figure: this.freeFigure(), bot: true };
       this.seats.set(s, record);
       added.push(record);
     }

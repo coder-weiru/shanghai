@@ -234,6 +234,7 @@ No accounts in v1: a player is a name plus a device token, so a dropped player c
 ### Table feel
 
 - **A square mahjong table seen from above** (Wei Ru, Dec 19), like 80 Points' table: a wooden frame and cloth in the world's colours, the prevailing wind in the middle, each player's discards laid out in front of their side, and the claim tile in the centre.
+- **Table details** (Wei Ru, Dec 19): the table sits a little inside the seats, its cloth carries a pattern that matches the world (coin rings, constellations, Art Deco sunbursts, lane-wall stones, a bamboo mat, auspicious clouds, plum blossoms, ink mountains with verse, lanterns), computer players sit as the world's own figures (never two alike, marked 🤖 in the lobby), and tiles look like real 3D blocks: an ivory face on a coloured body, a bevel, a gloss and a shadow.
 - **Bouncing figures at the table.** The other three players sit at their sides of the table as their world's characters (the world's figures, or its computer-player figure), and hop, squash and sway like game characters; the one whose turn it is hops higher and glows. Your own figure bounces beside your name. Away players stand still and faded. Each figure shows its name, wind, 庄 or 敲, tiles in hand, chips and melds.
 - The seat to act glows; a claim window shows a shrinking ring.
 - A "three mouths" counter appears between two seats from the second mouth, so the table sees liability coming.

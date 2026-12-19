@@ -89,6 +89,22 @@ describe('The lobby', () => {
     expect(room.gameState!.phase).toBe('playing');
   });
 
+  it("seats computer players as the world's own figures, never two alike", async () => {
+    const host = new FakeHost();
+    const room = new Room(host);
+    await room.init('K7QXRM', 'Ann', token(0));
+    const c = host.open();
+    await send(room, c, { t: 'hello', v: 1, token: token(0) });
+    await send(room, c, { t: 'addBots' });
+    let seats = c.last('view')!.table.seats;
+    expect(seats.map((s: { figure: number | null }) => s.figure)).toEqual([0, 1, 2, 3]);
+    await send(room, c, { t: 'figure', slot: 2 });
+    seats = c.last('view')!.table.seats;
+    const figures = seats.map((s: { figure: number | null }) => s.figure);
+    expect(figures[0]).toBe(2);
+    expect(new Set(figures).size).toBe(4);
+  });
+
   it('fills empty seats with computer players', async () => {
     const host = new FakeHost();
     const room = new Room(host);
