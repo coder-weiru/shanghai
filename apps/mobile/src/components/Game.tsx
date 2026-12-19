@@ -1,4 +1,4 @@
-/** The play screen: opponents, discards, your melds and hand, and the claim buttons. */
+/** The play screen: the square table with the other players bouncing at its sides and everyone's discards on it, then your melds, hand and claim buttons. */
 import { kindOf, type Seat, type SeatView, type TileId } from '@shanghai/engine';
 import type { PublicEvent, TableView } from '@shanghai/protocol';
 import * as Haptics from 'expo-haptics';
@@ -17,6 +17,8 @@ import { Result } from './Result';
 import { Scoreboard } from './Scoreboard';
 import { VoiceMenu } from './VoiceMenu';
 import { Tile } from './Tile';
+import { Bouncy } from './Bouncy';
+import { SquareTable } from './SquareTable';
 import { chipBalance, chipText } from '../lib/chips';
 
 type Props = {
@@ -52,6 +54,7 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
   const [banner, setBanner] = useState(false);
   const [flowerOut, setFlowerOut] = useState<{ tile: TileId; n: number } | null>(null);
   const [claimLeft, setClaimLeft] = useState(0);
+  const [area, setArea] = useState({ w: 0, h: 0 });
   const prevView = useRef<SeatView | undefined>(undefined);
   const reacted_ = useRef(new Set<string>());
 
@@ -224,51 +227,66 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
       </View>
       {!!theme.decor && <Text style={styles.decor}>{theme.decor}</Text>}
 
-      <View style={styles.opponents}>
-        {[3, 2, 1].map((rel) => {
-          const s = seatAt(rel);
-          return (
-            <Opponent
-              key={s}
-              seat={s}
-              name={nameOf(s)}
-              emoji={figure(s).emoji + theme.hat}
-              world={world}
-              view={view}
-              active={h.turn === s && h.phase === 'turn'}
-              bubble={bubbles[s]?.text}
-              edge={theme.bubbleEdge}
-              flying={flying?.seat === s ? flying.emoji : undefined}
-              connected={table.seats[s]?.connected || !!table.seats[s]?.bot}
-            />
+      <View style={styles.tableArea} onLayout={(e) => setArea({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
+        {area.w > 0 && (() => {
+          const S = Math.floor(Math.min(area.w - 8, area.h - 4));
+          const d = Math.max(10, Math.min(18, Math.floor(S / 25)));
+          const fig = Math.max(24, Math.floor(S * 0.085));
+          const ring = { l: S * 0.28, t: S * 0.3, r: S * 0.72, b: S * 0.94 };
+          const band = d * 1.5 * 2 + 6;
+          const zone = (s: Seat, z: object, column = false) => (
+            <View key={`z${s}`} style={[styles.zone, column && styles.zoneColumn, z]} pointerEvents="none">
+              {h.discards[s]!.map((t) => (
+                <Tile key={t} tile={t} style={style} size={d} highlight={h.lastDiscard?.tile === t && h.lastDiscard.seat === s} />
+              ))}
+            </View>
           );
-        })}
-      </View>
-
-      <ScrollView style={styles.center} contentContainerStyle={styles.centerInner}>
-        {[2, 3, 1, 0].map((rel) => {
-          const s = seatAt(rel);
           return (
-            <View key={s} style={styles.discardRow}>
-              <Text style={styles.discardLabel}>{rel === 0 ? (lang === 'zh' ? '我' : 'Me') : figure(s).emoji}</Text>
-              <View style={styles.discards}>
-                {h.discards[s]!.map((t) => (
-                  <Tile key={t} tile={t} style={style} size={20} highlight={h.lastDiscard?.tile === t && h.lastDiscard.seat === s} />
-                ))}
+            <View style={{ width: S, height: S }}>
+              <SquareTable size={S} world={world} wind={WIND_ZH[h.prevailing]!} />
+              {zone(seatAt(2), { left: ring.l, top: ring.t, width: ring.r - ring.l, height: band, justifyContent: 'center' })}
+              {zone(seatAt(0), { left: ring.l, top: ring.b - band, width: ring.r - ring.l, height: band, justifyContent: 'center', flexDirection: 'row', flexWrap: 'wrap-reverse' })}
+              {zone(seatAt(3), { left: S * 0.045, top: S * 0.6, width: S * 0.21, height: S * 0.33 })}
+              {zone(seatAt(1), { left: S * 0.745, top: S * 0.6, width: S * 0.21, height: S * 0.33, flexDirection: 'row-reverse' })}
+              {([[2, { top: S * 0.06, left: S * 0.22, width: S * 0.56 }], [3, { top: S * 0.27, left: S * 0.045, width: S * 0.22 }], [1, { top: S * 0.27, right: S * 0.045, width: S * 0.22, alignItems: 'flex-end' }]] as const).map(([rel, pos]) => {
+                const s = seatAt(rel);
+                return (
+                  <Opponent
+                    key={s}
+                    pos={pos}
+                    side={rel === 2 ? 'top' : rel === 3 ? 'left' : 'right'}
+                    seat={s}
+                    name={nameOf(s)}
+                    emoji={figure(s).emoji}
+                    hat={theme.hat}
+                    fig={fig}
+                    world={world}
+                    view={view}
+                    active={h.turn === s && h.phase === 'turn'}
+                    bubble={bubbles[s]?.text}
+                    edge={theme.bubbleEdge}
+                    flying={flying?.seat === s ? flying.emoji : undefined}
+                    connected={table.seats[s]?.connected || !!table.seats[s]?.bot}
+                  />
+                );
+              })}
+              <View style={[styles.middle, { left: ring.l + band, top: ring.t + band, width: ring.r - ring.l - 2 * band, height: ring.b - ring.t - 2 * band }]} pointerEvents="none">
+                {h.claimWindow ? (
+                  <View style={styles.window}>
+                    <Tile tile={h.claimWindow.tile} style={style} size={Math.round(d * 2)} highlight />
+                    <Text style={styles.windowText} numberOfLines={1}>
+                      {nameOf(h.claimWindow.seat)}
+                      {hasClaim(moves) ? ` · ${(claimLeft / 1000).toFixed(1)}s` : ''}
+                    </Text>
+                  </View>
+                ) : (
+                  <Text style={styles.wall}>🀫 {h.wallLeft}</Text>
+                )}
               </View>
             </View>
           );
-        })}
-        {h.claimWindow && (
-          <View style={styles.window}>
-            <Tile tile={h.claimWindow.tile} style={style} size={38} highlight />
-            <Text style={styles.windowText}>
-              {nameOf(h.claimWindow.seat)}
-              {hasClaim(moves) ? ` · ${(claimLeft / 1000).toFixed(1)}s` : ''}
-            </Text>
-          </View>
-        )}
-      </ScrollView>
+        })()}
+      </View>
 
       <View style={styles.mine}>
         {(bubbles[me] || flying?.seat === me) && (
@@ -291,11 +309,13 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
           </View>
         )}
         <View style={styles.myInfo}>
+          <View style={styles.meRow}>
+          <Bouncy emoji={figure(me).emoji} hat={theme.hat} size={26} active={myTurn} />
           <Text style={styles.myName}>
-            {figure(me).emoji}
-            {theme.hat} {nameOf(me)} · {WIND_ZH[seatWind(me, view.dealer)]} · {chipText(chipBalance(view.scores[me]!, view.config.startingChips))}
+            {nameOf(me)} · {WIND_ZH[seatWind(me, view.dealer)]} · {chipText(chipBalance(view.scores[me]!, view.config.startingChips))}
             {h.ready[me] ? ' · 敲' : ''}
           </Text>
+          </View>
           <Melds melds={h.melds[me]!} flowers={h.flowers[me]!} world={world} size={22} />
         </View>
         {waiting.size > 0 && (
@@ -427,22 +447,31 @@ function WinBurst({ emoji, onDone }: { emoji: string[]; onDone: () => void }) {
   );
 }
 
-function Opponent(p: { edge: string | null; seat: Seat; name: string; emoji: string; world: World; view: SeatView; active: boolean; bubble?: string; flying?: string; connected: boolean }) {
+function Opponent(p: {
+  pos: object; side: 'top' | 'left' | 'right'; edge: string | null; seat: Seat; name: string; emoji: string; hat: string; fig: number;
+  world: World; view: SeatView; active: boolean; bubble?: string; flying?: string; connected: boolean;
+}) {
   const h = p.view.hand!;
   return (
-    <View style={[styles.opp, p.active && styles.oppActive]}>
-      <Text style={styles.oppName} numberOfLines={1}>
-        {p.emoji} {p.name}
+    <View style={[styles.opp, p.side === 'top' && styles.oppTop, p.pos]} pointerEvents="box-none">
+      <Bouncy emoji={p.emoji} hat={p.hat} size={p.fig} active={p.active} still={!p.connected} />
+      <View style={[styles.oppInfo, p.side === 'right' && styles.oppInfoRight]}>
+      <Text style={[styles.oppName, p.active && styles.oppNameActive]} numberOfLines={1}>
+        {p.name}
         {p.connected ? '' : ' 💤'}
       </Text>
-      <Text style={styles.oppMeta}>
+      <Text style={styles.oppMeta} numberOfLines={1}>
         {WIND_ZH[seatWind(p.seat, p.view.dealer)]}
-        {p.view.dealer === p.seat ? ' 庄' : ''} · {chipText(chipBalance(p.view.scores[p.seat]!, p.view.config.startingChips))} · 🀫{h.handCounts[p.seat]}
-        {h.ready[p.seat] ? ' · 敲' : ''}
+        {p.view.dealer === p.seat ? '庄' : ''}
+        {h.ready[p.seat] ? ' 敲' : ''} · 🀫{h.handCounts[p.seat]}
       </Text>
-      <Melds melds={h.melds[p.seat]!} flowers={h.flowers[p.seat]!} world={p.world} size={14} />
+      <Text style={styles.oppMeta} numberOfLines={1}>
+        {chipText(chipBalance(p.view.scores[p.seat]!, p.view.config.startingChips))}
+      </Text>
+      <Melds melds={h.melds[p.seat]!} flowers={h.flowers[p.seat]!} world={p.world} size={9} />
+      </View>
       {(p.bubble || p.flying) && (
-        <Text style={[styles.bubble, !!p.edge && { borderWidth: 2, borderColor: p.edge }]} numberOfLines={3}>
+        <Text style={[styles.bubble, p.side === 'right' && styles.bubbleRight, !!p.edge && { borderWidth: 2, borderColor: p.edge }]} numberOfLines={3}>
           {p.flying ? `${p.flying} ` : ''}
           {p.bubble ?? ''}
         </Text>
@@ -482,19 +511,23 @@ const styles = StyleSheet.create({
   flowerOut: { position: 'absolute', right: 16, top: -40, alignItems: 'center' },
   flowerText: { color: colors.glow, fontWeight: '800' },
   topText: { color: colors.white, fontWeight: '700', fontSize: 16 },
-  opponents: { flexDirection: 'row', gap: 6, padding: 6 },
-  opp: { flex: 1, backgroundColor: 'rgba(0,0,0,0.22)', borderRadius: radius, padding: 6, gap: 3, minHeight: 74 },
-  oppActive: { borderWidth: 2, borderColor: colors.glow },
-  oppName: { color: colors.white, fontWeight: '800', fontSize: 13 },
-  oppMeta: { color: colors.muted, fontSize: 12 },
-  bubble: { backgroundColor: colors.paper, color: colors.ink, borderRadius: 8, padding: 4, fontSize: 12, fontWeight: '600' },
-  center: { flex: 1 },
-  centerInner: { padding: 6, gap: 4 },
-  discardRow: { flexDirection: 'row', gap: 6, alignItems: 'flex-start' },
-  discardLabel: { width: 26, color: colors.white, fontSize: 16, textAlign: 'center' },
-  discards: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 2 },
-  window: { flexDirection: 'row', alignItems: 'center', gap: 10, alignSelf: 'center', backgroundColor: 'rgba(0,0,0,0.3)', borderRadius: radius, padding: 8, marginTop: 6 },
-  windowText: { color: colors.glow, fontWeight: '800', fontSize: 15 },
+  tableArea: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 4 },
+  zone: { position: 'absolute', flexDirection: 'row', flexWrap: 'wrap', gap: 1, alignContent: 'flex-start', overflow: 'hidden' },
+  zoneColumn: { flexDirection: 'column', flexWrap: 'wrap', alignContent: 'center', justifyContent: 'flex-start' },
+  middle: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
+  wall: { color: 'rgba(255,255,255,0.75)', fontWeight: '800', fontSize: 13 },
+  opp: { position: 'absolute', gap: 1, zIndex: 5 },
+  oppTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, justifyContent: 'center' },
+  oppInfo: { gap: 1, flexShrink: 1 },
+  oppInfoRight: { alignItems: 'flex-end' },
+  oppName: { color: colors.white, fontWeight: '800', fontSize: 12, textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 3 },
+  oppNameActive: { color: colors.glow },
+  bubbleRight: { alignSelf: 'flex-end' },
+  meRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 6 },
+  oppMeta: { color: colors.muted, fontSize: 10 },
+  bubble: { backgroundColor: colors.paper, color: colors.ink, borderRadius: 8, padding: 4, fontSize: 12, fontWeight: '600', maxWidth: 150, zIndex: 20 },
+  window: { alignItems: 'center', gap: 4, backgroundColor: 'rgba(0,0,0,0.3)', borderRadius: radius, padding: 6 },
+  windowText: { color: colors.glow, fontWeight: '800', fontSize: 12 },
   mine: { padding: 6, gap: 6, backgroundColor: 'rgba(0,0,0,0.18)' },
   myBubble: { alignSelf: 'center', backgroundColor: colors.paper, color: colors.ink, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, fontWeight: '700' },
   myInfo: { gap: 4 },

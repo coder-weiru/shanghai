@@ -1,0 +1,84 @@
+/**
+ * A figure at the table, alive (SPEC "Table feel"): it hops now and then, often and higher on its turn,
+ * squashes a little when it lands, and sways side to side. Away players stand still and faded.
+ */
+import { useEffect, useRef } from 'react';
+import { Animated, Easing, Platform, StyleSheet, Text, View } from 'react-native';
+import { colors } from '../theme';
+
+const native = Platform.OS !== 'web';
+
+type Props = { emoji: string; hat?: string; size: number; active?: boolean; still?: boolean; stand?: string };
+
+export function Bouncy({ emoji, hat, size, active = false, still = false, stand = 'rgba(0,0,0,0.35)' }: Props) {
+  const hop = useRef(new Animated.Value(0)).current;
+  const squash = useRef(new Animated.Value(0)).current;
+  const sway = useRef(new Animated.Value(0.5)).current;
+
+  useEffect(() => {
+    if (still) return;
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const jump = () => {
+      if (stopped) return;
+      Animated.sequence([
+        Animated.timing(hop, { toValue: 1, duration: active ? 230 : 200, easing: Easing.out(Easing.quad), useNativeDriver: native }),
+        Animated.timing(hop, { toValue: 0, duration: active ? 230 : 200, easing: Easing.in(Easing.quad), useNativeDriver: native }),
+        Animated.timing(squash, { toValue: 1, duration: 70, useNativeDriver: native }),
+        Animated.spring(squash, { toValue: 0, friction: 4, tension: 160, useNativeDriver: native }),
+      ]).start(() => {
+        timer = setTimeout(jump, active ? 160 : 1400 + Math.random() * 2600);
+      });
+    };
+    timer = setTimeout(jump, Math.random() * (active ? 200 : 1500));
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+      hop.stopAnimation();
+      squash.stopAnimation();
+    };
+  }, [active, still]);
+
+  useEffect(() => {
+    if (still) return;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(sway, { toValue: 1, duration: 950, easing: Easing.inOut(Easing.sin), useNativeDriver: native }),
+        Animated.timing(sway, { toValue: 0, duration: 950, easing: Easing.inOut(Easing.sin), useNativeDriver: native }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [still]);
+
+  const amp = active ? size * 0.32 : size * 0.12;
+  return (
+    <View style={{ width: size * 1.2, height: size * 1.35, alignItems: 'center', opacity: still ? 0.5 : 1 }}>
+      {active && <View style={[styles.glow, { width: size * 1.2, height: size * 0.4, borderRadius: size, top: size * 1.02 }]} />}
+      <View style={[styles.stand, { width: size, height: size * 0.26, borderRadius: size, top: size * 1.02, backgroundColor: stand }]} />
+      <Animated.View
+        style={{
+          position: 'absolute',
+          top: 0,
+          alignItems: 'center',
+          transformOrigin: 'bottom',
+          transform: [
+            { translateY: hop.interpolate({ inputRange: [0, 1], outputRange: [0, -amp] }) },
+            { scaleY: squash.interpolate({ inputRange: [0, 1], outputRange: [1, 0.86] }) },
+            { scaleX: squash.interpolate({ inputRange: [0, 1], outputRange: [1, 1.1] }) },
+            { rotate: sway.interpolate({ inputRange: [0, 1], outputRange: [active ? '-10deg' : '-5deg', active ? '10deg' : '5deg'] }) },
+          ],
+        }}
+      >
+        <Text style={{ fontSize: size, lineHeight: size * 1.15 }}>{emoji}</Text>
+        {!!hat && <Text style={[styles.hat, { fontSize: size * 0.5, top: -size * 0.28 }]}>{hat}</Text>}
+      </Animated.View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  stand: { position: 'absolute' },
+  glow: { position: 'absolute', backgroundColor: colors.gold, opacity: 0.55 },
+  hat: { position: 'absolute', right: -4 },
+});
