@@ -6,7 +6,9 @@
 import type { ReactNode } from 'react';
 import { Circle, ClipPath, Defs, Ellipse, G, Line, LinearGradient, Path, Polyline, Rect, Stop, Svg, Text as SvgText } from 'react-native-svg';
 import type { WorldId } from '@shanghai/protocol';
+import type { ThemeId } from '../lib/themes';
 import type { World } from '../lib/worlds';
+import { ChristmasCloth, HolidayTable } from './festive';
 
 /** A colour lightened (t > 0) or darkened (t < 0) toward white or black. */
 export function shade(hex: string, t: number): string {
@@ -15,7 +17,7 @@ export function shade(hex: string, t: number): string {
   return `#${ch.map((c) => c.toString(16).padStart(2, '0')).join('')}`;
 }
 
-export function SquareTable({ size, world, wind }: { size: number; world: World; wind: string }) {
+export function SquareTable({ size, world, wind, theme }: { size: number; world: World; wind: string; theme?: ThemeId }) {
   const cloth = shade(world.table, 0.18);
   const frame = world.tiles.back;
   return (
@@ -40,9 +42,14 @@ export function SquareTable({ size, world, wind }: { size: number; world: World;
         <Rect key={i} x={x} y={y} width={22} height={22} rx={8} fill={shade(frame, -0.2)} />
       ))}
       <Rect x={12} y={12} width={174} height={174} rx={8} fill="url(#cloth)" />
-      <G clipPath="url(#clothClip)" opacity={0.2}>
-        {clothPattern(world.id, shade(cloth, 0.55))}
-      </G>
+      {theme === 'christmas' ? (
+        <ChristmasCloth />
+      ) : (
+        <G clipPath="url(#clothClip)" opacity={0.2}>
+          {clothPattern(world.id, shade(cloth, 0.55))}
+        </G>
+      )}
+      {(theme === 'chinesenewyear' || theme === 'midautumn') && <HolidayTable kind={theme === 'chinesenewyear' ? 'spring' : 'midautumn'} />}
       <Rect x={17} y={17} width={164} height={164} rx={6} fill="none" stroke={shade(cloth, 0.3)} strokeWidth={0.8} strokeDasharray="3 2" />
       <G opacity={0.22}>
         <Circle cx={100} cy={100} r={22} fill="none" stroke="#ffffff" strokeWidth={1.2} />

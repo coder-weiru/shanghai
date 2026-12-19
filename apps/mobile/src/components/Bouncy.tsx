@@ -8,13 +8,16 @@ import { Animated, Easing, Platform, StyleSheet, Text, View } from 'react-native
 import { Svg } from 'react-native-svg';
 import { colors } from '../theme';
 import type { HeroId } from './heroCast';
+import type { ThemeId } from '../lib/themes';
+import { HolidayHat, HolidayScarf, SantaHat, Scarf } from './festive';
 import { HeroBody, HeroHead } from './heroes';
 
 const native = Platform.OS !== 'web';
 
-type Props = { emoji: string; hero?: HeroId; hat?: string; size: number; active?: boolean; still?: boolean; stand?: string };
+/** `theme` dresses a person: a Santa hat and knitted scarf at Christmas, a 福 cap at 春节, rabbit ears at Mid-Autumn. */
+type Props = { emoji: string; hero?: HeroId | undefined; theme?: ThemeId; seat?: number; hat?: string; size: number; active?: boolean; still?: boolean; stand?: string };
 
-export function Bouncy({ emoji, hero, hat, size, active = false, still = false, stand = 'rgba(0,0,0,0.35)' }: Props) {
+export function Bouncy({ emoji, hero, theme, seat = 0, hat, size, active = false, still = false, stand = 'rgba(0,0,0,0.35)' }: Props) {
   const hop = useRef(new Animated.Value(0)).current;
   const squash = useRef(new Animated.Value(0)).current;
   const sway = useRef(new Animated.Value(0.5)).current;
@@ -92,18 +95,21 @@ export function Bouncy({ emoji, hero, hat, size, active = false, still = false, 
         }}
       >
         {hero ? (
-          <Person hero={hero} size={size} blink={blink} sway={sway} active={active} />
+          <Person hero={hero} size={size} blink={blink} sway={sway} active={active} theme={theme} seat={seat} />
         ) : (
           <Text style={{ fontSize: size, lineHeight: size * 1.15 }}>{emoji}</Text>
         )}
-        {!!hat && <Text style={[styles.hat, { fontSize: size * 0.5, top: -size * 0.28 }]}>{hat}</Text>}
+        {!!hat && !(hero && dressed(theme)) && <Text style={[styles.hat, { fontSize: size * 0.5, top: -size * 0.28 }]}>{hat}</Text>}
       </Animated.View>
     </View>
   );
 }
 
 /** A cartoon person in a size×1.3·size box: the body below, the head on top, bobbing side to side. */
-function Person({ hero, size, blink, sway, active }: { hero: HeroId; size: number; blink: boolean; sway: Animated.Value; active: boolean }) {
+const dressed = (t?: ThemeId) => t === 'christmas' || t === 'chinesenewyear' || t === 'midautumn';
+
+function Person({ hero, size, blink, sway, active, theme, seat }: { hero: HeroId; size: number; blink: boolean; sway: Animated.Value; active: boolean; theme?: ThemeId | undefined; seat: number }) {
+  const holiday = theme === 'chinesenewyear' ? 'spring' : theme === 'midautumn' ? 'midautumn' : null;
   const headH = (size * 56) / 64;
   const bodyH = (size * 36) / 64;
   const neck = size * 0.14;
@@ -112,6 +118,8 @@ function Person({ hero, size, blink, sway, active }: { hero: HeroId; size: numbe
       <View style={{ position: 'absolute', top: headH - neck, left: 0 }}>
         <Svg width={size} height={bodyH} viewBox="0 0 64 36">
           <HeroBody hero={hero} />
+          {theme === 'christmas' && <Scarf seat={seat} />}
+          {holiday && <HolidayScarf kind={holiday} />}
         </Svg>
       </View>
       <Animated.View
@@ -125,6 +133,8 @@ function Person({ hero, size, blink, sway, active }: { hero: HeroId; size: numbe
       >
         <Svg width={size} height={headH} viewBox="0 0 64 56">
           <HeroHead hero={hero} blink={blink} />
+          {theme === 'christmas' && <SantaHat />}
+          {holiday && <HolidayHat kind={holiday} />}
         </Svg>
       </Animated.View>
     </View>

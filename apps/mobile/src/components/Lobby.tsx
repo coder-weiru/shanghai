@@ -5,7 +5,7 @@ import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-nati
 import { inviteLink } from '../lib/config';
 import type { Outgoing } from '../lib/moves';
 import { usePrefs, useT } from '../lib/prefs';
-import { autoTheme, THEME_LIST, THEMES } from '../lib/themes';
+import { autoTheme, resolveTheme, THEME_LIST, THEMES } from '../lib/themes';
 import { figureOf, pick, worldOf, WORLDS } from '../lib/worlds';
 import { colors, radius } from '../theme';
 import { Avatar } from './Avatar';
@@ -27,6 +27,7 @@ export function Lobby({ table, me, isCreator, send }: Props) {
   const mine = table.seats[me];
   const r = table.rules;
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const themeId = resolveTheme(table.look.theme).id;
   const themeLabel = table.look.theme === 'auto' ? `${tr('Auto')} (${THEMES[autoTheme(new Date())].emoji})` : `${THEMES[table.look.theme].emoji} ${pick(THEMES[table.look.theme].name, lang)}`;
 
   const share = () => {
@@ -49,7 +50,7 @@ export function Lobby({ table, me, isCreator, send }: Props) {
           return (
             <Pressable key={s.seat} style={[styles.seat, s.seat === me && styles.mySeat]} disabled={!empty} onPress={() => send({ t: 'sit', seat: s.seat })}>
               <Text style={styles.wind}>{WIND[s.seat]}</Text>
-              {empty ? <Text style={styles.figure}>🪑</Text> : <Bouncy emoji={fig.emoji} hero={fig.hero} size={40} still={!s.bot && !s.connected} />}
+              {empty ? <Text style={styles.figure}>🪑</Text> : <Bouncy emoji={fig.emoji} hero={fig.hero} theme={themeId} seat={s.seat} size={40} still={!s.bot && !s.connected} />}
               <Text style={styles.name} numberOfLines={1}>
                 {empty ? (lang === 'zh' ? '空位' : 'Empty') : s.name || pick(fig.name, lang)}
                 {s.bot ? ' 🤖' : !empty && !s.connected ? ' 💤' : ''}

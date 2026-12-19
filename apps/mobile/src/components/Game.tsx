@@ -9,7 +9,7 @@ import { kindFace } from '../lib/faces';
 import { canDiscard, hasClaim, movesFrom, reactionFor, relative, seatWind, sortForDisplay, WIND_ZH, type Outgoing } from '../lib/moves';
 import { usePrefs, useT } from '../lib/prefs';
 import { say } from '../lib/speech';
-import { resolveTheme } from '../lib/themes';
+import { resolveTheme, type ThemeId } from '../lib/themes';
 import { EMOJI, figureOf, fill, pick, worldOf, type CallName, type Line, type World } from '../lib/worlds';
 import { colors, radius } from '../theme';
 import { Button } from './Button';
@@ -245,7 +245,7 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
           return (
             <View style={{ width: S, height: S }}>
               <View style={{ position: 'absolute', left: S * 0.08, top: S * 0.08 }} pointerEvents="none">
-                <SquareTable size={S * 0.84} world={world} wind={WIND_ZH[h.prevailing]!} />
+                <SquareTable size={S * 0.84} world={world} wind={WIND_ZH[h.prevailing]!} theme={theme.id} />
               </View>
               {zone(seatAt(2), { left: ring.l, top: ring.t, width: ring.r - ring.l, height: band, justifyContent: 'center' })}
               {zone(seatAt(0), { left: ring.l, top: ring.b - band, width: ring.r - ring.l, height: band, justifyContent: 'center', flexDirection: 'row', flexWrap: 'wrap-reverse' })}
@@ -263,6 +263,7 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
                     emoji={figure(s).emoji}
                     hero={figure(s).hero}
                     hat={theme.hat}
+                    theme={theme.id}
                     fig={fig}
                     world={world}
                     view={view}
@@ -314,7 +315,7 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
         )}
         <View style={styles.myInfo}>
           <View style={styles.meRow}>
-          <Bouncy emoji={figure(me).emoji} hero={figure(me).hero} hat={theme.hat} size={26} active={myTurn} />
+          <Bouncy emoji={figure(me).emoji} hero={figure(me).hero} theme={theme.id} seat={me} hat={theme.hat} size={26} active={myTurn} />
           <Text style={styles.myName}>
             {nameOf(me)} · {WIND_ZH[seatWind(me, view.dealer)]} · {chipText(chipBalance(view.scores[me]!, view.config.startingChips))}
             {h.ready[me] ? ' · 敲' : ''}
@@ -452,13 +453,13 @@ function WinBurst({ emoji, onDone }: { emoji: string[]; onDone: () => void }) {
 }
 
 function Opponent(p: {
-  pos: object; side: 'top' | 'left' | 'right'; edge: string | null; seat: Seat; name: string; emoji: string; hero?: HeroId | undefined; hat: string; fig: number;
+  pos: object; side: 'top' | 'left' | 'right'; edge: string | null; seat: Seat; name: string; emoji: string; hero?: HeroId | undefined; theme: ThemeId; hat: string; fig: number;
   world: World; view: SeatView; active: boolean; bubble?: string; flying?: string; connected: boolean;
 }) {
   const h = p.view.hand!;
   return (
     <View style={[styles.opp, p.side === 'top' && styles.oppTop, p.pos]} pointerEvents="box-none">
-      <Bouncy emoji={p.emoji} hero={p.hero} hat={p.hat} size={p.fig} active={p.active} still={!p.connected} />
+      <Bouncy emoji={p.emoji} hero={p.hero} theme={p.theme} seat={p.seat} hat={p.hat} size={p.fig} active={p.active} still={!p.connected} />
       <View style={[styles.oppInfo, p.side === 'right' && styles.oppInfoRight]}>
       <Text style={[styles.oppName, p.active && styles.oppNameActive]} numberOfLines={1}>
         {p.name}
