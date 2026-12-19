@@ -231,9 +231,10 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
       <View style={styles.tableArea} onLayout={(e) => setArea({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
         {area.w > 0 && (() => {
           const S = Math.floor(Math.min(area.w - 8, area.h - 4) * 0.96);
-          const d = Math.max(10, Math.min(18, Math.floor(S / 25)));
+          const d = Math.max(9, Math.min(16, Math.floor(S / 28)));
           const fig = Math.max(24, Math.floor(S * 0.085));
-          const ring = { l: S * 0.28, t: S * 0.3, r: S * 0.72, b: S * 0.94 };
+          // Discards sit inside the wall, which runs round the cloth at about 0.27S to 0.73S.
+          const ring = { l: S * 0.29, t: S * 0.285, r: S * 0.71, b: S * 0.715 };
           const band = d * 1.5 * 2 + 6;
           const zone = (s: Seat, z: object, column = false) => (
             <View key={`z${s}`} style={[styles.zone, column && styles.zoneColumn, z]} pointerEvents="none">
@@ -245,13 +246,28 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
           return (
             <View style={{ width: S, height: S }}>
               <View style={{ position: 'absolute', left: S * 0.08, top: S * 0.08 }} pointerEvents="none">
-                <SquareTable size={S * 0.84} world={world} wind={WIND_ZH[h.prevailing]!} theme={theme.id} />
+                <SquareTable
+                  size={S * 0.84}
+                  world={world}
+                  wind={WIND_ZH[h.prevailing]!}
+                  theme={theme.id}
+                  hands={[0, 1, 2, 3].map((rel) => h.handCounts[seatAt(rel)]!)}
+                  wall={{
+                    total: h.wall.total,
+                    front: h.wall.front,
+                    back: h.wall.back,
+                    // The dealer counts the dice round the table (themselves first) to pick the wall, then breaks it that many stacks from its right end.
+                    breakRel: relative((view.dealer + h.wall.dice[0] + h.wall.dice[1] - 1) % 4, me),
+                    breakAt: h.wall.dice[0] + h.wall.dice[1],
+                    seed: view.handNo * 36 + h.wall.dice[0] * 6 + h.wall.dice[1],
+                  }}
+                />
               </View>
               {zone(seatAt(2), { left: ring.l, top: ring.t, width: ring.r - ring.l, height: band, justifyContent: 'center' })}
               {zone(seatAt(0), { left: ring.l, top: ring.b - band, width: ring.r - ring.l, height: band, justifyContent: 'center', flexDirection: 'row', flexWrap: 'wrap-reverse' })}
-              {zone(seatAt(3), { left: S * 0.045, top: S * 0.6, width: S * 0.21, height: S * 0.33 })}
-              {zone(seatAt(1), { left: S * 0.745, top: S * 0.6, width: S * 0.21, height: S * 0.33, flexDirection: 'row-reverse' })}
-              {([[2, { top: S * 0.06, left: S * 0.22, width: S * 0.56 }], [3, { top: S * 0.27, left: S * 0.045, width: S * 0.22 }], [1, { top: S * 0.27, right: S * 0.045, width: S * 0.22, alignItems: 'flex-end' }]] as const).map(([rel, pos]) => {
+              {zone(seatAt(3), { left: ring.l, top: ring.t + band + 2, width: S * 0.1, height: ring.b - ring.t - 2 * band - 4 })}
+              {zone(seatAt(1), { left: ring.r - S * 0.1, top: ring.t + band + 2, width: S * 0.1, height: ring.b - ring.t - 2 * band - 4, flexDirection: 'row-reverse' })}
+              {([[2, { top: S * 0.0, left: S * 0.2, width: S * 0.6 }], [3, { top: S * 0.2, left: 0, width: S * 0.16 }], [1, { top: S * 0.2, right: 0, width: S * 0.16, alignItems: 'flex-end' }]] as const).map(([rel, pos]) => {
                 const s = seatAt(rel);
                 return (
                   <Opponent
@@ -275,7 +291,7 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
                   />
                 );
               })}
-              <View style={[styles.middle, { left: ring.l + band, top: ring.t + band, width: ring.r - ring.l - 2 * band, height: ring.b - ring.t - 2 * band }]} pointerEvents="none">
+              <View style={[styles.middle, { left: ring.l + S * 0.1, top: ring.t + band, width: ring.r - ring.l - S * 0.2, height: ring.b - ring.t - 2 * band }]} pointerEvents="none">
                 {h.claimWindow ? (
                   <View style={styles.window}>
                     <Tile tile={h.claimWindow.tile} style={style} size={Math.round(d * 2)} highlight />

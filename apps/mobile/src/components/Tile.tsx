@@ -8,6 +8,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { tileFace, tileLabel } from '../lib/faces';
 import type { TileStyle } from '../lib/worlds';
 import { shade } from './SquareTable';
+import { SuitArt } from './TileArt';
 
 type Props = {
   tile: TileId | null;
@@ -81,14 +82,16 @@ function Face({ tile, style, size, highlight }: { tile: TileId; style: TileStyle
     >
       <View style={[styles.gloss, { borderTopLeftRadius: size / 8, borderTopRightRadius: size / 8 }]} pointerEvents="none" />
       {f.flower !== undefined && <Text style={{ fontSize: size * 0.34 }}>{style.flowers[f.flower]}</Text>}
-      {white ? (
+      {f.suit !== undefined ? (
+        <SuitArt suit={f.suit} rank={f.rank!} inks={{ blue: style.ink.dots, green: style.ink.bamboo, red: style.ink.red }} width={size * 0.8} height={size * 1.07} />
+      ) : white ? (
         <View style={[styles.whiteFrame, { borderColor: ink, width: size * 0.62, height: size * 0.82 }]} />
       ) : (
         <Text allowFontScaling={false} style={[styles.main, { color: ink, fontSize: f.flower !== undefined ? size * 0.34 : f.sub ? size * 0.46 : size * 0.6 }]}>
           {f.main}
         </Text>
       )}
-      {!!f.sub && (
+      {!!f.sub && f.suit === undefined && (
         <Text allowFontScaling={false} style={[styles.sub, { color: f.ink === 'characters' ? style.ink.red : ink, fontSize: size * 0.36 }]}>
           {f.sub}
         </Text>

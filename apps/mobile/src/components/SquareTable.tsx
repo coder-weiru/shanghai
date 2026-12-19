@@ -17,7 +17,10 @@ export function shade(hex: string, t: number): string {
   return `#${ch.map((c) => c.toString(16).padStart(2, '0')).join('')}`;
 }
 
-export function SquareTable({ size, world, wind, theme }: { size: number; world: World; wind: string; theme?: ThemeId }) {
+/** The wall to draw: tiles taken from the front and back, and where it breaks (`breakRel` is the wall's seat relative to you). */
+export type WallLook = { total: number; front: number; back: number; breakRel: number; breakAt: number; seed: number };
+
+export function SquareTable({ size, world, wind, theme, wall, hands }: { size: number; world: World; wind: string; theme?: ThemeId; wall?: WallLook; hands?: number[] }) {
   const cloth = shade(world.table, 0.18);
   const frame = world.tiles.back;
   return (
@@ -57,7 +60,122 @@ export function SquareTable({ size, world, wind, theme }: { size: number; world:
           {wind}
         </SvgText>
       </G>
+      {hands && <StandingHands hands={hands} back={world.tiles.back} edge={world.tiles.edge} seed={wall?.seed ?? 0} />}
+      {wall && <Wall wall={wall} back={world.tiles.back} edge={world.tiles.edge} ink={world.tiles.backInk ?? '#ffffff'} />}
     </Svg>
+  );
+}
+
+const ROT = [0, -90, 180, 90];
+/** How far the wall's centre line sits from the table's centre, in the 200-unit box. Pulled well in (Wei Ru, Dec 19), so each player's tiles stand between them and the wall. */
+const WALL_R = 63;
+const HAND_R = 77;
+
+/**
+ * Each player's concealed tiles, standing up in a row in front of them, faces toward their owner (Wei Ru, Dec 19).
+ * Seen from above you get the top edges: the tile back toward the middle of the table, the ivory face toward the
+ * player, and a little shadow behind. `hands` is the count for each seat, counted from you (0) clockwise.
+ */
+function StandingHands({ hands, back, edge, seed }: { hands: number[]; back: string; edge: string; seed: number }) {
+  const w = 6.6;
+  const t = 5.2;
+  return (
+    <G>
+      {hands.map((count, rel) => {
+        const L = count * w;
+        return (
+          <G key={rel} transform={`rotate(${ROT[rel]} 100 100) rotate(${wobble(seed, 80 + rel) * 2} 100 ${100 + HAND_R})`}>
+            <Rect x={100 - L / 2 - 0.4} y={100 + HAND_R - t / 2 + 1.2} width={L + 0.8} height={t} rx={1} fill="#000000" opacity={0.22} />
+            {range(count).map((i) => {
+              const x = 100 - L / 2 + i * w;
+              const y = 100 + HAND_R - t / 2 + wobble(seed, 500 + rel * 20 + i) * 0.35;
+              return (
+                <G key={i}>
+                  <Rect x={x + 0.15} y={y} width={w - 0.3} height={t} rx={0.8} fill="#f3ead2" stroke={shade(edge, -0.3)} strokeWidth={0.3} />
+                  <Rect x={x + 0.15} y={y} width={w - 0.3} height={t * 0.55} rx={0.8} fill={back} />
+                  <Line x1={x + 0.8} y1={y + 0.5} x2={x + w - 0.8} y2={y + 0.5} stroke="#ffffff" strokeOpacity={0.35} strokeWidth={0.4} />
+                </G>
+              );
+            })}
+          </G>
+        );
+      })}
+    </G>
+  );
+}
+
+/** A repeatable number in [-1, 1) for a hand and an index, so the wall's mess stays put between renders. */
+const wobble = (seed: number, i: number) => {
+  let x = (seed * 374761393 + i * 668265263) | 0;
+  x = Math.imul(x ^ (x >>> 13), 1274126177);
+  return ((x ^ (x >>> 16)) >>> 0) / 2 ** 31 - 1;
+};
+
+/**
+ * The tile wall, like a real table (Wei Ru, Dec 19): `total` tiles in face-down stacks of two, four walls in front
+ * of the four players. Like walls pushed out by hand, each one sits a little askew and pushed in toward the
+ * middle, so their ends cross over each other, and every stack is slightly out of line. Draws take stacks from the break onwards, clockwise;
+ * replacements take them from behind the break. A stack with one tile left shows one tile.
+ */
+export function Wall({ wall, back, edge, ink }: { wall: WallLook; back: string; edge: string; ink: string }) {
+  const n = Math.round(wall.total / 8);
+  const stacks = n * 4;
+  const step = 7.2;
+  const depth = 5.6;
+  const R = WALL_R;
+  const L = n * step;
+  // Tiles left in each stack, in drawing order from the break.
+  const left = Array.from({ length: stacks }, () => 2);
+  const take = (count: number, fromEnd: boolean) => {
+    for (let t = 0; t < count; t++) {
+      const k = Math.floor(t / 2);
+      const idx = fromEnd ? stacks - 1 - k : k;
+      if (idx >= 0 && idx < stacks) left[idx] = Math.max(0, left[idx]! - 1);
+    }
+  };
+  take(wall.front, false);
+  take(wall.back, true);
+  const next = left.findIndex((c) => c > 0);
+  // Map drawing order to (wall, stack from that player's right).
+  const spot = (k: number) => {
+    const offset = wall.breakAt + k;
+    const w = Math.floor(offset / n);
+    return { rel: (((wall.breakRel - w) % 4) + 4) % 4, i: offset % n };
+  };
+  const items = left.map((c, k) => ({ c, k, ...spot(k) }));
+  const seed = wall.seed;
+  return (
+    <G>
+      {[0, 1, 2, 3].map((rel) => (
+        <G
+          key={rel}
+          transform={`rotate(${ROT[rel]} 100 100) translate(${wobble(seed, 40 + rel) * 6} ${-2 - Math.abs(wobble(seed, 50 + rel)) * 4}) rotate(${wobble(seed, 60 + rel) * 6} 100 ${100 + R})`}
+        >
+          {items
+            .filter((it) => it.rel === rel && it.c > 0)
+            .map((it) => {
+              const x = 100 + L / 2 - (it.i + 0.5) * step + depth / 2 + wobble(seed, 100 + it.k) * 0.5;
+              const y = 100 + R + wobble(seed, 200 + it.k) * 0.9;
+              const w = step - 0.7;
+              return (
+                <G key={it.k} transform={`rotate(${wobble(seed, 300 + it.k) * 4} ${x} ${y})`}>
+                  {/* The lower tile shows below the upper one, so a full stack looks two tiles high. */}
+                  <Rect x={x - w / 2} y={y - depth / 2 + 2} width={w} height={depth} rx={1.2} fill={shade(back, -0.4)} stroke={shade(edge, -0.3)} strokeWidth={0.4} />
+                  <Rect x={x - w / 2} y={y - depth / 2 + 2 + depth - 1.4} width={w} height={1.4} rx={0.6} fill="#f3ead2" opacity={0.85} />
+                  {it.c === 2 && (
+                    <G>
+                      <Rect x={x - w / 2} y={y - depth / 2 - 0.6} width={w} height={depth} rx={1.2} fill={back} stroke={ink} strokeOpacity={0.55} strokeWidth={0.5} />
+                      <Rect x={x - w / 2} y={y - depth / 2 - 0.6 + depth - 1.3} width={w} height={1.3} rx={0.6} fill="#f3ead2" opacity={0.9} />
+                      <Line x1={x - w / 2 + 1} y1={y - depth / 2 + 0.4} x2={x + w / 2 - 1} y2={y - depth / 2 + 0.4} stroke="#ffffff" strokeOpacity={0.35} strokeWidth={0.6} />
+                    </G>
+                  )}
+                  {it.k === next && <Rect x={x - w / 2 - 0.6} y={y - depth / 2 - 1} width={w + 1.2} height={depth + 3} rx={1.6} fill="none" stroke="#ffd54a" strokeWidth={0.9} />}
+                </G>
+              );
+            })}
+        </G>
+      ))}
+    </G>
   );
 }
 
