@@ -23,7 +23,10 @@ export type TileStyle = {
 };
 
 /** `winLine` replaces the world's 胡 call for this figure (Tang Poets greet a win with their own verse). */
-export type Figure = { name: Line; emoji: string; voice: 'male' | 'female'; winLine?: Line };
+/** `hero` is the human avatar the figure sits at the table as (components/heroCast.ts); `emoji` stays for small labels. */
+import type { HeroId } from '../components/heroCast';
+
+export type Figure = { name: Line; emoji: string; voice: 'male' | 'female'; winLine?: Line; hero?: HeroId };
 
 export type CallName = 'pung' | 'kong' | 'chow' | 'win' | 'selfWin' | 'ready';
 export type ReactionName = 'twoMouths' | 'kongBloom' | 'fedWin' | 'lezi' | 'drawn';
@@ -77,12 +80,12 @@ type Content = Omit<World, 'id' | 'name' | 'emoji' | 'tiles' | 'available'>;
 const CLASSIC: Content = {
   table: '#1f5f45',
   figures: [
-    { name: l('Panda', '熊猫'), emoji: '🐼', voice: 'male' },
-    { name: l('Cat', '小猫'), emoji: '🐱', voice: 'female' },
-    { name: l('Tiger', '老虎'), emoji: '🐯', voice: 'male' },
-    { name: l('Rabbit', '兔子'), emoji: '🐰', voice: 'female' },
-    { name: l('Carp', '锦鲤'), emoji: '🐟', voice: 'female' },
-    { name: l('Rooster', '公鸡'), emoji: '🐓', voice: 'male' },
+    { name: l('Mahjong Master', '雀神'), emoji: '🎩', voice: 'male', hero: 'queshen' },
+    { name: l('Auntie Wang', '王阿姨'), emoji: '👩', voice: 'female', hero: 'auntiewang' },
+    { name: l('Old Li', '老李'), emoji: '👴', voice: 'male', hero: 'oldli' },
+    { name: l('Xiaomei', '小美'), emoji: '👧', voice: 'female', hero: 'xiaomei' },
+    { name: l('Da Zhuang', '大壮'), emoji: '💪', voice: 'male', hero: 'dazhuang' },
+    { name: l('Grandma', '奶奶'), emoji: '👵', voice: 'female', hero: 'nainai' },
   ],
   bot: { name: l('Robot', '机器人'), emoji: '🤖', voice: 'male' },
   calls: {
@@ -96,9 +99,9 @@ const CLASSIC: Content = {
   nudges: [
     l('Wake up, {name}! The tiles won’t play themselves!', '{name}，醒醒！牌不会自己打的！'),
     l('Tick tock, {name}, the tiles are getting cold!', '{name}，快点呀，牌都凉了！'),
-    l('Still thinking, {name}? Even the panda has woken up.', '{name}，还在想？熊猫都睡醒了。'),
+    l('Still thinking, {name}? Even Grandma has finished her tea.', '{name}，还在想？奶奶茶都喝完了。'),
     l('{name}, any tile will do. Really, any tile!', '{name}，随便打一张嘛，真的随便！'),
-    l('{name}, the carp has swum three laps of the pond!', '{name}，锦鲤都绕池塘游三圈了！'),
+    l('{name}, the tea has gone cold three times!', '{name}，茶都凉了三回了！'),
     l('{name}, your tea is getting cold!', '{name}，茶都凉了！'),
   ],
   quickLines: [
@@ -127,12 +130,12 @@ const CLASSIC: Content = {
 const OLD_SHANGHAI: Content = {
   table: '#26213d',
   figures: [
-    { name: l('Bund Gentleman', '外滩绅士'), emoji: '🎩', voice: 'male' },
-    { name: l('Qipao Singer', '旗袍歌女'), emoji: '💃', voice: 'female' },
-    { name: l('Rickshaw Puller', '黄包车夫'), emoji: '🛺', voice: 'male' },
-    { name: l('Newspaper Boy', '报童'), emoji: '📰', voice: 'male' },
-    { name: l('Tram Conductor', '电车售票员'), emoji: '🚋', voice: 'female' },
-    { name: l('Tea House Owner', '茶馆老板娘'), emoji: '🫖', voice: 'female' },
+    { name: l('Bund Gentleman', '外滩绅士'), emoji: '🎩', voice: 'male', hero: 'gentleman' },
+    { name: l('Qipao Singer', '旗袍歌女'), emoji: '💃', voice: 'female', hero: 'singer' },
+    { name: l('Rickshaw Puller', '黄包车夫'), emoji: '🛺', voice: 'male', hero: 'puller' },
+    { name: l('Newspaper Boy', '报童'), emoji: '📰', voice: 'male', hero: 'newsboy' },
+    { name: l('Tram Conductor', '电车售票员'), emoji: '🚋', voice: 'female', hero: 'conductor' },
+    { name: l('Tea House Owner', '茶馆老板娘'), emoji: '🫖', voice: 'female', hero: 'teahouse' },
   ],
   bot: { name: l('Gramophone', '留声机'), emoji: '📻', voice: 'male' },
   calls: {
@@ -177,12 +180,12 @@ const OLD_SHANGHAI: Content = {
 const SHIKUMEN: Content = {
   table: '#3b3128',
   figures: [
-    { name: l('Lane Auntie', '阿姨'), emoji: '👩', voice: 'female' },
-    { name: l('Lane Uncle', '爷叔'), emoji: '🧔', voice: 'male' },
-    { name: l('Tofu Seller', '卖豆腐的'), emoji: '🫘', voice: 'male' },
-    { name: l('Barber', '剃头师傅'), emoji: '💈', voice: 'male' },
-    { name: l('Schoolkid', '小囡'), emoji: '🎒', voice: 'female' },
-    { name: l('Granny', '老阿婆'), emoji: '👵', voice: 'female' },
+    { name: l('Lane Auntie', '阿姨'), emoji: '👩', voice: 'female', hero: 'laneauntie' },
+    { name: l('Lane Uncle', '爷叔'), emoji: '🧔', voice: 'male', hero: 'laneuncle' },
+    { name: l('Tofu Seller', '卖豆腐的'), emoji: '🫘', voice: 'male', hero: 'tofuseller' },
+    { name: l('Barber', '剃头师傅'), emoji: '💈', voice: 'male', hero: 'barber' },
+    { name: l('Schoolkid', '小囡'), emoji: '🎒', voice: 'female', hero: 'schoolkid' },
+    { name: l('Granny', '老阿婆'), emoji: '👵', voice: 'female', hero: 'granny' },
   ],
   bot: { name: l('Lane Cat', '弄堂猫'), emoji: '🐈', voice: 'female' },
   calls: {
@@ -227,12 +230,12 @@ const SHIKUMEN: Content = {
 const SUMMER_NIGHT: Content = {
   table: '#22343a',
   figures: [
-    { name: l('Fan Uncle', '摇扇爷叔'), emoji: '🪭', voice: 'male' },
-    { name: l('Bamboo-Bed Auntie', '竹榻阿姨'), emoji: '🛏️', voice: 'female' },
-    { name: l('Watermelon Kid', '吃西瓜小囡'), emoji: '🍉', voice: 'female' },
-    { name: l('Ice-Lolly Seller', '卖棒冰的'), emoji: '🍦', voice: 'male' },
-    { name: l('Cricket Boy', '斗蟋蟀小伙'), emoji: '🦗', voice: 'male' },
-    { name: l('Storyteller Grandpa', '讲故事老伯伯'), emoji: '👴', voice: 'male' },
+    { name: l('Fan Uncle', '摇扇爷叔'), emoji: '🪭', voice: 'male', hero: 'fanuncle' },
+    { name: l('Bamboo-Bed Auntie', '竹榻阿姨'), emoji: '🛏️', voice: 'female', hero: 'bedauntie' },
+    { name: l('Watermelon Kid', '吃西瓜小囡'), emoji: '🍉', voice: 'female', hero: 'melonkid' },
+    { name: l('Ice-Lolly Seller', '卖棒冰的'), emoji: '🍦', voice: 'male', hero: 'lollyseller' },
+    { name: l('Cricket Boy', '斗蟋蟀小伙'), emoji: '🦗', voice: 'male', hero: 'cricketboy' },
+    { name: l('Storyteller Grandpa', '讲故事老伯伯'), emoji: '👴', voice: 'male', hero: 'storyteller' },
   ],
   bot: { name: l('Electric Fan', '电风扇'), emoji: '🌀', voice: 'female' },
   calls: {
@@ -277,12 +280,12 @@ const SUMMER_NIGHT: Content = {
 const FOUR_SYMBOLS: Content = {
   table: '#141c38',
   figures: [
-    { name: l('Azure Dragon', '青龙'), emoji: '🐉', voice: 'male' },
-    { name: l('Vermilion Bird', '朱雀'), emoji: '🐦', voice: 'female' },
-    { name: l('White Tiger', '白虎'), emoji: '🐅', voice: 'male' },
-    { name: l('Black Tortoise', '玄武'), emoji: '🐢', voice: 'male' },
-    { name: l('Qilin', '麒麟'), emoji: '🦄', voice: 'female' },
-    { name: l('Star Keeper', '司星童子'), emoji: '⭐', voice: 'female' },
+    { name: l('Azure Dragon', '青龙'), emoji: '🐉', voice: 'male', hero: 'qinglong' },
+    { name: l('Vermilion Bird', '朱雀'), emoji: '🐦', voice: 'female', hero: 'zhuque' },
+    { name: l('White Tiger', '白虎'), emoji: '🐅', voice: 'male', hero: 'baihu' },
+    { name: l('Black Tortoise', '玄武'), emoji: '🐢', voice: 'male', hero: 'xuanwu' },
+    { name: l('Qilin', '麒麟'), emoji: '🦄', voice: 'female', hero: 'qilin' },
+    { name: l('Star Keeper', '司星童子'), emoji: '⭐', voice: 'female', hero: 'starkeeper' },
   ],
   bot: { name: l('Comet', '彗星'), emoji: '☄️', voice: 'male' },
   calls: {
@@ -328,12 +331,12 @@ const FOUR_SYMBOLS: Content = {
 const EIGHT_IMMORTALS: Content = {
   table: '#123a5a',
   figures: [
-    { name: l('Lü Dongbin', '吕洞宾'), emoji: '🗡️', voice: 'male' },
-    { name: l('Iron-Crutch Li', '铁拐李'), emoji: '🦯', voice: 'male' },
-    { name: l('He Xiangu', '何仙姑'), emoji: '🪷', voice: 'female' },
-    { name: l('Zhang Guolao', '张果老'), emoji: '🫏', voice: 'male' },
-    { name: l('Han Xiangzi', '韩湘子'), emoji: '🪈', voice: 'male' },
-    { name: l('Lan Caihe', '蓝采和'), emoji: '🧺', voice: 'female' },
+    { name: l('Lü Dongbin', '吕洞宾'), emoji: '🗡️', voice: 'male', hero: 'ludongbin' },
+    { name: l('Iron-Crutch Li', '铁拐李'), emoji: '🦯', voice: 'male', hero: 'tieguai' },
+    { name: l('He Xiangu', '何仙姑'), emoji: '🪷', voice: 'female', hero: 'xiangu' },
+    { name: l('Zhang Guolao', '张果老'), emoji: '🫏', voice: 'male', hero: 'guolao' },
+    { name: l('Han Xiangzi', '韩湘子'), emoji: '🪈', voice: 'male', hero: 'xiangzi' },
+    { name: l('Lan Caihe', '蓝采和'), emoji: '🧺', voice: 'female', hero: 'caihe' },
   ],
   bot: { name: l('Immortal Crane', '仙鹤'), emoji: '🕊️', voice: 'female' },
   calls: {
@@ -378,12 +381,12 @@ const EIGHT_IMMORTALS: Content = {
 const FOUR_BEAUTIES: Content = {
   table: '#4f2735',
   figures: [
-    { name: l('Xi Shi', '西施'), emoji: '🐟', voice: 'female' },
-    { name: l('Wang Zhaojun', '王昭君'), emoji: '🪿', voice: 'female' },
-    { name: l('Diaochan', '貂蝉'), emoji: '🌙', voice: 'female' },
-    { name: l('Yang Guifei', '杨贵妃'), emoji: '🌺', voice: 'female' },
-    { name: l('Fan Li', '范蠡'), emoji: '🛶', voice: 'male' },
-    { name: l('Court Musician', '宫廷乐师'), emoji: '🎶', voice: 'male' },
+    { name: l('Xi Shi', '西施'), emoji: '🐟', voice: 'female', hero: 'xishi' },
+    { name: l('Wang Zhaojun', '王昭君'), emoji: '🪿', voice: 'female', hero: 'zhaojun' },
+    { name: l('Diaochan', '貂蝉'), emoji: '🌙', voice: 'female', hero: 'diaochan' },
+    { name: l('Yang Guifei', '杨贵妃'), emoji: '🌺', voice: 'female', hero: 'guifei' },
+    { name: l('Fan Li', '范蠡'), emoji: '🛶', voice: 'male', hero: 'fanli' },
+    { name: l('Court Musician', '宫廷乐师'), emoji: '🎶', voice: 'male', hero: 'musician' },
   ],
   bot: { name: l('Palace Cat', '御猫'), emoji: '🐈‍⬛', voice: 'female' },
   calls: {
@@ -429,12 +432,12 @@ const FOUR_BEAUTIES: Content = {
 const TANG_POETS: Content = {
   table: '#2c3b36',
   figures: [
-    { name: l('Li Bai', '李白'), emoji: '🍶', voice: 'male', winLine: l('Heaven made my talent for a reason!', '天生我材必有用！') },
-    { name: l('Du Fu', '杜甫'), emoji: '⛰️', voice: 'male', winLine: l('From the summit, all other mountains look small!', '会当凌绝顶，一览众山小！') },
-    { name: l('Wang Wei', '王维'), emoji: '☁️', voice: 'male', winLine: l('Walk to where the water ends, sit and watch the clouds rise.', '行到水穷处，坐看云起时。') },
-    { name: l('Bai Juyi', '白居易'), emoji: '🌾', voice: 'male', winLine: l('Wildfire can’t burn it out; the spring wind brings it back!', '野火烧不尽，春风吹又生！') },
-    { name: l('Meng Haoran', '孟浩然'), emoji: '🐦', voice: 'male', winLine: l('Spring sleep, unaware of dawn; birds singing everywhere.', '春眠不觉晓，处处闻啼鸟。') },
-    { name: l('Wang Changling', '王昌龄'), emoji: '🏜️', voice: 'male', winLine: l('We won’t go home until Loulan falls!', '不破楼兰终不还！') },
+    { name: l('Li Bai', '李白'), emoji: '🍶', voice: 'male', hero: 'libai', winLine: l('Heaven made my talent for a reason!', '天生我材必有用！') },
+    { name: l('Du Fu', '杜甫'), emoji: '⛰️', voice: 'male', hero: 'dufu', winLine: l('From the summit, all other mountains look small!', '会当凌绝顶，一览众山小！') },
+    { name: l('Wang Wei', '王维'), emoji: '☁️', voice: 'male', hero: 'wangwei', winLine: l('Walk to where the water ends, sit and watch the clouds rise.', '行到水穷处，坐看云起时。') },
+    { name: l('Bai Juyi', '白居易'), emoji: '🌾', voice: 'male', hero: 'baijuyi', winLine: l('Wildfire can’t burn it out; the spring wind brings it back!', '野火烧不尽，春风吹又生！') },
+    { name: l('Meng Haoran', '孟浩然'), emoji: '🐦', voice: 'male', hero: 'menghaoran', winLine: l('Spring sleep, unaware of dawn; birds singing everywhere.', '春眠不觉晓，处处闻啼鸟。') },
+    { name: l('Wang Changling', '王昌龄'), emoji: '🏜️', voice: 'male', hero: 'wangchangling', winLine: l('We won’t go home until Loulan falls!', '不破楼兰终不还！') },
   ],
   bot: { name: l('Ink Brush', '毛笔'), emoji: '🖌️', voice: 'female' },
   calls: {
@@ -479,12 +482,12 @@ const TANG_POETS: Content = {
 const STRANGE_TALES: Content = {
   table: '#2a1418',
   figures: [
-    { name: l('Fox Spirit', '狐仙'), emoji: '🦊', voice: 'female' },
-    { name: l('Scholar', '书生'), emoji: '📖', voice: 'male' },
-    { name: l('Taoist Priest', '道士'), emoji: '☯️', voice: 'male' },
-    { name: l('Painted-Skin Ghost', '画皮鬼'), emoji: '👻', voice: 'female' },
-    { name: l('Lantern Spirit', '灯笼精'), emoji: '🏮', voice: 'female' },
-    { name: l('Old Tree Spirit', '老树精'), emoji: '🌳', voice: 'male' },
+    { name: l('Fox Spirit', '狐仙'), emoji: '🦊', voice: 'female', hero: 'xiaocui' },
+    { name: l('Scholar', '书生'), emoji: '📖', voice: 'male', hero: 'caichen' },
+    { name: l('Taoist Priest', '道士'), emoji: '☯️', voice: 'male', hero: 'laoshan' },
+    { name: l('Painted-Skin Ghost', '画皮鬼'), emoji: '👻', voice: 'female', hero: 'huapi' },
+    { name: l('Lantern Spirit', '灯笼精'), emoji: '🏮', voice: 'female', hero: 'xiaoqian' },
+    { name: l('Old Tree Spirit', '老树精'), emoji: '🌳', voice: 'male', hero: 'treespirit' },
   ],
   bot: { name: l('Candle Ghost', '烛灵'), emoji: '🕯️', voice: 'female' },
   calls: {
