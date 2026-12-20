@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { VOICE_KINDS, VOICE_PITCHES, VOICE_STYLES, type VoiceChoice } from '@shanghai/protocol';
 import { setPrefs, usePrefs, useT } from '../lib/prefs';
-import { say } from '../lib/speech';
+import { lastVoiceUsed, phoneVoices, say } from '../lib/speech';
 import type { Figure, Line } from '../lib/worlds';
 import { colors } from '../theme';
 
@@ -19,7 +19,7 @@ const SAMPLE: Line = { en: 'This is my voice. Your turn!', zh: '这是我的声�
 
 export function VoiceMenu({ figure, seat, health = 'ok', onClose }: { figure: Figure; seat?: number; health?: SpeechHealth; onClose: () => void }) {
   const tr = useT();
-  const { sound, rate, voice } = usePrefs();
+  const { sound, rate, voice, lang } = usePrefs();
   const [status, setStatus] = useState<string | null>(null);
   const test = (v: VoiceChoice = voice) => {
     setStatus('starting');
@@ -67,6 +67,10 @@ export function VoiceMenu({ figure, seat, health = 'ok', onClose }: { figure: Fi
         <Chip on={false} label="✕" onPress={onClose} />
       </View>
       {status && <Text style={[styles.status, status === 'playing' || status === 'done' ? styles.ok : status === 'starting' ? null : styles.bad]}>{tr(statusText(status))}</Text>}
+      {(status === 'playing' || status === 'done') && lastVoiceUsed() && <Text style={styles.hint}>{tr('Voice used:')} {lastVoiceUsed()}</Text>}
+      <Text style={styles.hint}>
+        {tr('Voices this phone gives the game:')} {phoneVoices(lang).join(', ') || tr('none')}
+      </Text>
       <Text style={styles.hint}>{tr('Everyone at the table hears you with this voice.')}</Text>
       <Text style={styles.hint}>{tr('No sound on iPhone? Flip the silent switch off and turn the volume up.')}</Text>
     </View>

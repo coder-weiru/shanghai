@@ -98,6 +98,22 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [genderKey, world]);
 
+  // The big tiles under the table show one round of discards. When a player who already has a tile there
+  // discards again, the round is over: the row empties and starts again from them (Wei Ru, Dec 20).
+  const [roundTiles, setRoundTiles] = useState<{ handNo: number; tiles: Partial<Record<Seat, TileId>> }>({ handNo: -1, tiles: {} });
+  const lastSeat = view?.hand?.lastDiscard?.seat;
+  const lastTile = view?.hand?.lastDiscard?.tile;
+  useEffect(() => {
+    const no = view?.handNo ?? -1;
+    setRoundTiles((cur) => {
+      const tiles = cur.handNo === no ? cur.tiles : {};
+      if (lastSeat === undefined || lastTile === undefined) return { handNo: no, tiles };
+      if (tiles[lastSeat] === lastTile) return cur.handNo === no ? cur : { handNo: no, tiles };
+      return { handNo: no, tiles: lastSeat in tiles ? { [lastSeat]: lastTile } : { ...tiles, [lastSeat]: lastTile } };
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view?.handNo, lastSeat, lastTile]);
+
   // Each new view unlocks the buttons and clears a selection that is no longer in the hand.
   useEffect(() => {
     setBusy(false);
@@ -285,11 +301,14 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
       <View style={styles.tableArea} onLayout={(e) => setArea({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
         {area.w > 0 && (() => {
           // Spare height under the table holds each player's latest discard, big enough to read (Wei Ru, Dec 19).
+          // On a phone turned sideways the row stands as a column beside the table (Wei Ru, Dec 20).
           const spare = area.h - area.w;
-          const strip = spare >= 0 ? 72 : 0;
-          const S = Math.floor(Math.min(area.w - 8, area.h - 4 - strip) * 0.96);
+          const side = spare < 0;
+          const strip = side ? 0 : 72;
+          const col = side ? 230 : 0;
+          const S = Math.floor(Math.min(area.w - 8 - col, area.h - 4 - strip) * 0.96);
           const d = Math.max(9, Math.min(17, Math.floor(S / 26)));
-          const big = Math.max(18, Math.min(34, Math.floor((strip - 22) / 1.45)));
+          const big = side ? Math.max(16, Math.min(30, Math.floor(((area.h - 8) / 2 - 20) / 1.45))) : Math.max(18, Math.min(34, Math.floor((strip - 22) / 1.45)));
           const fig = Math.max(24, Math.floor(S * 0.085));
           // Discards sit inside the wall, which runs round the cloth at about 0.27S to 0.73S.
           const ring = { l: S * 0.29, t: S * 0.285, r: S * 0.71, b: S * 0.715 };
@@ -302,7 +321,7 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
             </View>
           );
           return (
-            <View style={{ width: S, height: S + strip }}>
+            <View style={{ width: S + col, height: S + strip }}>
               <View style={{ position: 'absolute', left: S * 0.08, top: S * 0.08 }} pointerEvents="none">
                 <SquareTable
                   size={S * 0.84}
@@ -368,11 +387,11 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
                   <Text style={styles.wall}>🀫 {h.wallLeft}</Text>
                 )}
               </View>
-              {strip > 0 && (
-                <View style={[styles.latest, { top: S + 4, width: S }]} pointerEvents="none">
+              {(strip > 0 || side) && (
+                <View style={[styles.latest, side ? { left: S + 80, top: Math.max(0, (S - 2 * (big * 1.45 + 20)) / 2), width: col - 80, flexWrap: 'wrap', justifyContent: 'center', rowGap: 4 } : { top: S + 4, width: S }]} pointerEvents="none">
                   {[3, 2, 1, 0].map((rel) => {
                     const s = seatAt(rel);
-                    const t = h.discards[s]!.at(-1);
+                    const t = roundTiles.tiles[s];
                     return (
                       <View key={s} style={styles.latestSeat}>
                         {t !== undefined ? (
