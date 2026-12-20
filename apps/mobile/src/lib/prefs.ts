@@ -5,10 +5,11 @@ import { getItem, setItem } from './storage';
 import type { Lang } from './worlds';
 
 /** `rate` is the speaking speed for spoken calls and lines. */
-type Prefs = { lang: Lang; sound: boolean; rate: number; world: WorldId; theme: ThemeChoice; loaded: boolean };
+/** hints: point out 吃/碰 and keep the hand sorted (default on); off, you play it all yourself (Wei Ru, Dec 20). */
+type Prefs = { lang: Lang; sound: boolean; rate: number; world: WorldId; theme: ThemeChoice; hints: boolean; loaded: boolean };
 const KEY = 'prefs';
 
-export const usePrefs = create<Prefs>(() => ({ lang: 'en', sound: true, rate: 1, world: 'classic', theme: 'auto', loaded: false }));
+export const usePrefs = create<Prefs>(() => ({ lang: 'en', sound: true, rate: 1, world: 'classic', theme: 'auto', hints: true, loaded: false }));
 
 export async function loadPrefs(): Promise<void> {
   try {
@@ -21,8 +22,8 @@ export async function loadPrefs(): Promise<void> {
 
 export function setPrefs(p: Partial<Omit<Prefs, 'loaded'>>): void {
   usePrefs.setState(p);
-  const { lang, sound, rate, world, theme } = usePrefs.getState();
-  void setItem(KEY, JSON.stringify({ lang, sound, rate, world, theme }));
+  const { lang, sound, rate, world, theme, hints } = usePrefs.getState();
+  void setItem(KEY, JSON.stringify({ lang, sound, rate, world, theme, hints }));
 }
 
 /** Short UI strings in both languages. */
@@ -38,6 +39,11 @@ const ZH: Record<string, string> = {
   'Chips': '筹码',
   'History': '牌局记录',
   'Delete': '删除',
+  'Hints': '提示',
+  'Hints on: 吃/碰 shown and hand sorted. Off: you play it all yourself.': '开：提示吃/碰并自动理牌。关：全部自己来。',
+  'You can\'t 碰 that tile.': '这张牌碰不了。',
+  'You can\'t 吃 that tile.': '这张牌吃不了。',
+  'Drag tiles to arrange them.': '拖动牌可以自己理牌。',
   'Could not reach the server.': '连不上服务器。',
   'Tap again to delete': '再点一下删除',
   'Table deleted.': '牌桌已删除。',

@@ -13,7 +13,7 @@ import { colors, radius } from '../src/theme';
 
 export default function Home() {
   const tr = useT();
-  const { lang, sound, world, theme } = usePrefs();
+  const { lang, sound, world, theme, hints } = usePrefs();
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
   const [tables, setTables] = useState<SavedTable[]>([]);
@@ -92,6 +92,7 @@ export default function Home() {
             <View style={styles.row}>
               <Button small kind="ghost" title={lang === 'zh' ? 'EN' : '中文'} onPress={() => setPrefs({ lang: lang === 'zh' ? 'en' : 'zh' })} />
               <Button small kind="ghost" title={`${tr('Sound')} ${sound ? '🔊' : '🔇'}`} onPress={() => setPrefs({ sound: !sound })} />
+              <Button small kind={hints ? 'secondary' : 'ghost'} title={`💡 ${tr('Hints')} ${hints ? '✓' : '✗'}`} onPress={() => setPrefs({ hints: !hints })} />
             </View>
           </View>
         )}

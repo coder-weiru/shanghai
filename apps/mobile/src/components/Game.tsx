@@ -19,6 +19,7 @@ import { VoiceMenu } from './VoiceMenu';
 import { Tile } from './Tile';
 import { Bouncy } from './Bouncy';
 import { SquareTable } from './SquareTable';
+import { HandRow } from './HandRow';
 import type { HeroId } from './heroCast';
 import { chipBalance, chipText } from '../lib/chips';
 
@@ -40,6 +41,12 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
   const tr = useT();
   const lang = usePrefs((p) => p.lang);
   const sound = usePrefs((p) => p.sound);
+  const hints = usePrefs((p) => p.hints);
+  // Your own arrangement of the hand (drag to move tiles). With hints on, the hand stays sorted until you drag.
+  const order = useRef<{ handNo: number; tiles: TileId[]; arranged: boolean }>({ handNo: -1, tiles: [], arranged: false });
+  const [, setArrangeTick] = useState(0);
+  const [flash, setFlash] = useState<string | null>(null);
+  const [chowPick, setChowPick] = useState(false);
   const { width } = useWindowDimensions();
   const world = worldOf(table.look.world);
   const theme = resolveTheme(table.look.theme);
@@ -160,6 +167,7 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
     const id = setInterval(() => setClaimLeft(Math.max(0, end - Date.now())), 200);
     return () => clearInterval(id);
   }, [table.claimMsLeft, view?.hand?.claimWindow?.tile]);
+  useEffect(() => setChowPick(false), [view?.hand?.claimWindow?.tile]);
 
   const moves = useMemo(() => movesFrom(view?.me.legal ?? []), [view]);
   const myTurn = !!view?.hand && view.hand.phase === 'turn' && view.hand.turn === me && moves.discards.size > 0;
@@ -200,7 +208,33 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
 
   const hand = view.me.hand;
   const drawn = view.me.drawn;
-  const shown = sortForDisplay(drawn !== null ? hand.filter((t) => t !== drawn) : hand);
+  const base = sortForDisplay(drawn !== null ? hand.filter((t) => t !== drawn) : hand);
+  if (order.current.handNo !== view.handNo) order.current = { handNo: view.handNo, tiles: [], arranged: false };
+  let shown: TileId[];
+  if (hints && !order.current.arranged) shown = base;
+  else {
+    const inHand = new Set(base);
+    shown = order.current.tiles.filter((t) => inHand.has(t));
+    for (const t of base) {
+      if (shown.includes(t)) continue;
+      // Hints on: a new tile slots in by suit and number; off: it joins at the right end.
+      const at = hints ? shown.findIndex((x) => kindOf(x) > kindOf(t)) : -1;
+      if (at < 0) shown.push(t);
+      else shown.splice(at, 0, t);
+    }
+  }
+  order.current.tiles = shown;
+  const moveTile = (from: number, to: number) => {
+    const next = [...shown];
+    const [t] = next.splice(from, 1);
+    next.splice(to, 0, t!);
+    order.current = { ...order.current, tiles: next, arranged: true };
+    setArrangeTick((n) => n + 1);
+  };
+  const flashNote = (text: string) => {
+    setFlash(text);
+    setTimeout(() => setFlash((f) => (f === text ? null : f)), 2000);
+  };
   const waiting = new Set(view.me.waitingOn);
   const seatAt = (rel: number) => ((me + rel) % 4) as Seat;
   const showResult = view.phase === 'handOver' || view.phase === 'over';
@@ -370,7 +404,7 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
           </View>
           <Melds melds={h.melds[me]!} flowers={h.flowers[me]!} world={world} size={22} />
         </View>
-        {waiting.size > 0 && (
+        {hints && waiting.size > 0 && (
           <Text style={styles.waiting}>
             {tr('Waiting on')}: {[...waiting].map((k) => kindFace(k).main + kindFace(k).sub).join(' ')}
           </Text>
@@ -385,10 +419,29 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
           {moves.claimKong && <Button small kind="secondary" title="杠" onPress={() => act({ t: 'claim', claim: { type: 'kong' } })} />}
           {/* After every other player's discard, 吃, 碰 and Pass always show, greyed when you can't use them (Wei Ru, Dec 19). */}
           {(moves.claimPung || otherDiscard) && (
-            <Button small kind="secondary" title="碰" disabled={!moves.claimPung} onPress={() => act({ t: 'claim', claim: { type: 'pung' } })} />
+            <Button
+              small
+              kind="secondary"
+              title="碰"
+              disabled={hints && !moves.claimPung}
+              onPress={() => (moves.claimPung ? act({ t: 'claim', claim: { type: 'pung' } }) : flashNote(tr("You can't 碰 that tile.")))}
+            />
           )}
-          {otherDiscard && moves.chows.length === 0 && <Button small kind="secondary" title="吃" disabled onPress={() => {}} />}
-          {moves.chows.map(([a, b]) => (
+          {otherDiscard && hints && moves.chows.length === 0 && <Button small kind="secondary" title="吃" disabled onPress={() => {}} />}
+          {/* Hints off: one plain 吃 button; you find the run yourself (several runs: pick one after tapping). */}
+          {otherDiscard && !hints && !chowPick && (
+            <Button
+              small
+              kind="secondary"
+              title="吃"
+              onPress={() => {
+                if (moves.chows.length === 0) return flashNote(tr("You can't 吃 that tile."));
+                if (moves.chows.length === 1) return act({ t: 'claim', claim: { type: 'chow', tiles: moves.chows[0]! } });
+                setChowPick(true);
+              }}
+            />
+          )}
+          {(hints || chowPick) && moves.chows.map(([a, b]) => (
             <Button
               key={`${a}-${b}`}
               small
@@ -398,7 +451,7 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
             />
           ))}
           {((moves.pass && hasClaim(moves)) || otherDiscard) && (
-            <Button small kind="ghost" title={lang === 'zh' ? '过' : 'Pass 过'} disabled={!moves.pass} onPress={() => act({ t: 'pass' })} />
+            <Button small kind="ghost" title={lang === 'zh' ? '过' : 'Pass 过'} disabled={hints && !moves.pass} onPress={() => (moves.pass ? act({ t: 'pass' }) : setFlash(null))} />
           )}
           {myTurn && selected !== null && moves.readyDiscards.has(kindOf(selected)) && (
             <Button small title={lang === 'zh' ? '敲 + 打出' : 'Knock 敲 + discard'} onPress={() => act({ t: 'discard', tile: selected, ready: true })} />
@@ -408,12 +461,22 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
           )}
         </View>
 
+        {!!flash && <Text style={styles.hint}>{flash}</Text>}
         <View style={styles.hand}>
-          {shown.map((t, i) => (
-            <Dealt key={t} on={dealt} index={i}>
-              <Tile tile={t} style={style} size={tileSize} selected={selected === t} dim={myTurn && !canDiscard(moves, t)} onPress={() => tapTile(t)} />
-            </Dealt>
-          ))}
+          <HandRow
+            tiles={shown}
+            size={tileSize}
+            style={style}
+            selected={selected}
+            dim={(t) => myTurn && !canDiscard(moves, t)}
+            onTap={tapTile}
+            onMove={moveTile}
+            wrap={(t, i, child) => (
+              <Dealt key={t} on={dealt} index={i}>
+                {child}
+              </Dealt>
+            )}
+          />
           {drawn !== null && (
             <View style={styles.drawnGap}>
               <Tile tile={drawn} style={style} size={tileSize} selected={selected === drawn} dim={myTurn && !canDiscard(moves, drawn)} onPress={() => tapTile(drawn)} />

@@ -93,7 +93,7 @@ const BASE: Omit<RulesConfig, 'preset' | 'allowedWins' | 'requireReady'> = {
   gameLength: { rounds: 4 },
   startingChips: 1000,
   whenBroke: 'end',
-  claimWindowMs: { min: 1200, max: 8000 },
+  claimWindowMs: { min: 2500, max: 10000 },
 };
 
 export const QINGHUNPENG: RulesConfig = { ...BASE, preset: 'qinghunpeng', allowedWins: BIG_PATTERNS, requireReady: false };
