@@ -1,6 +1,7 @@
 /** Spoken calls and lines, in the caller's language and in the voice they picked (or one to fit their figure). */
 import { markRefused, markStarted } from './soundCheck';
-import { pitchFor, seedOf, STYLE, styleFor } from './voiceStyle';
+import { pitchFor, STYLE, styleFor } from './voiceStyle';
+import { assignVoices, type DeviceVoice, type Gender } from './voiceAssign';
 export { pitchFor, styleFor } from './voiceStyle';
 import * as Speech from 'expo-speech';
 import { Platform } from 'react-native';
@@ -22,25 +23,24 @@ type WebSynth = {
 const webSynth = (): WebSynth | null =>
   Platform.OS === 'web' && typeof window !== 'undefined' ? ((window as unknown as { speechSynthesis?: WebSynth }).speechSynthesis ?? null) : null;
 
-const FEMALE_NAMES = /ting|mei|sin|yu-?shu|xiaoxiao|samantha|karen|moira|tessa|victoria|allison|ava|susan|zoe|female|woman/i;
-const MALE_NAMES = /li-?mu|yun|kang|daniel|alex|fred|tom|aaron|arthur|gordon|rishi|male|man\b/i;
+/** The table's seat genders, set by the game screen, so each seat gets its own device voice. */
+let seatGenders: (Gender | null)[] = [null, null, null, null];
+export function setSeatGenders(g: (Gender | null)[]): void {
+  seatGenders = g;
+}
 
 /**
- * A device voice for the figure, spread over every voice the phone has for the language (zh-CN and zh-TW for
- * Chinese), so the table doesn't all sound alike. Voices on the phone come first (iPhone's online ones can stay
- * silent), and a man's or woman's voice is preferred when the phone's voice names say which is which.
+ * The device voice for a seat: every seat at the table gets a different voice where the phone has enough,
+ * matched to a man's or woman's voice (as 80 Points does). Without a seat, the first voice for the language.
  */
-function voiceFor(synth: WebSynth, lang: Lang, figure?: Figure, woman?: boolean): WebVoice | undefined {
-  const want = lang === 'zh' ? ['zh-cn', 'zh-hans', 'zh-tw', 'zh-hant'] : ['en-'];
-  const all = synth.getVoices().filter((v) => want.some((w) => v.lang.toLowerCase().replace('_', '-').startsWith(w)) || (lang === 'zh' && /^zh$/i.test(v.lang)));
-  if (all.length === 0) return undefined;
-  const local = all.filter((v) => v.localService);
-  let pool = local.length > 0 ? local : all;
-  if (woman !== undefined) {
-    const gendered = pool.filter((v) => (woman ? FEMALE_NAMES : MALE_NAMES).test(v.name));
-    if (gendered.length > 0) pool = gendered;
-  }
-  return pool[figure ? seedOf(figure) % pool.length : 0];
+function voiceFor(synth: WebSynth, lang: Lang, seat?: number, woman?: boolean): WebVoice | undefined {
+  const voices = synth.getVoices();
+  const list: DeviceVoice[] = voices.map((v) => ({ id: v.name, name: v.name, lang: v.lang }));
+  const genders = [...seatGenders];
+  const at = seat ?? 0;
+  if (woman !== undefined) genders[at] = woman ? 'f' : 'm';
+  const id = assignVoices(list, genders, lang)[at];
+  return voices.find((v) => v.name === id);
 }
 
 /**
@@ -102,14 +102,14 @@ export function unlockSpeech(): void {
   document.addEventListener('click', go, true);
 }
 
-export function say(line: Line, figure: Figure, lang: Lang = usePrefs.getState().lang, choice?: VoiceChoice, report?: Report): void {
+export function say(line: Line, figure: Figure, lang: Lang = usePrefs.getState().lang, choice?: VoiceChoice, report?: Report, seat?: number): void {
   const { sound, rate } = usePrefs.getState();
   if (!sound) return report?.('muted');
   try {
     const synth = webSynth();
     const r = rate * STYLE[styleFor(figure, choice)].rate;
     const woman = !choice || choice.kind === 'auto' ? figure.voice === 'female' : choice.kind === 'woman';
-    if (synth) return speakWeb(synth, line[lang], lang, pitchFor(figure, choice), r, voiceFor(synth, lang, figure, woman), report);
+    if (synth) return speakWeb(synth, line[lang], lang, pitchFor(figure, choice), r, voiceFor(synth, lang, seat, woman), report);
     if (Platform.OS === 'web') return report?.('unsupported');
     Speech.stop();
     Speech.speak(line[lang], { language: lang === 'zh' ? 'zh-CN' : 'en-US', pitch: pitchFor(figure, choice), rate: r });
