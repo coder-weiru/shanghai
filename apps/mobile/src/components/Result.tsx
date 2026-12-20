@@ -59,6 +59,13 @@ export function Result({ table, view, world, decor, nameOf, onNext }: Props) {
             <Text style={styles.total}>
               {lang === 'zh' ? '每家付' : 'Each payer owes'} {w.breakdown.perPayer}
             </Text>
+            {w.transfers.some((t) => t.reason === 'liable') && (
+              <Text style={styles.item}>
+                {lang === 'zh'
+                  ? `三口包：${nameOf(w.transfers.find((t) => t.reason === 'liable')!.from)} 喂了 ${nameOf(w.seat)} 三次牌，替其他人付钱。`
+                  : `Three mouths (包): ${nameOf(w.transfers.find((t) => t.reason === 'liable')!.from)} fed ${nameOf(w.seat)} three times, so pays for the others.`}
+              </Text>
+            )}
             {w.transfers.map((t, i) => (
               <Text key={i} style={styles.item}>
                 {nameOf(t.from)} {tr('pays')} {nameOf(t.to)} {t.amount}

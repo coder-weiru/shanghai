@@ -2,6 +2,8 @@
  * The 🔊 menu, like 80 Points (Wei Ru, Dec 20): sound on or mute, my voice (auto, man, woman) and pitch, which
  * everyone at the table hears, how fast lines are spoken, and a sample of my voice.
  */
+import { HEALTH_TIPS, type SpeechHealth } from '../lib/soundCheck';
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { VOICE_KINDS, VOICE_PITCHES, type VoiceChoice } from '@shanghai/protocol';
 import { setPrefs, usePrefs, useT } from '../lib/prefs';
@@ -14,16 +16,21 @@ const PITCH_LABEL: Record<VoiceChoice['pitch'], string> = { low: 'Low', normal: 
 const RATES: [string, number][] = [['Slow', 0.8], ['Normal', 1], ['Fast', 1.25]];
 const SAMPLE: Line = { en: 'This is my voice. Your turn!', zh: '这是我的声音。该你了！' };
 
-export function VoiceMenu({ figure, onClose }: { figure: Figure; onClose: () => void }) {
+export function VoiceMenu({ figure, health = 'ok', onClose }: { figure: Figure; health?: SpeechHealth; onClose: () => void }) {
   const tr = useT();
   const { sound, rate, voice } = usePrefs();
-  const test = (v: VoiceChoice = voice) => say(SAMPLE, figure, undefined, v);
+  const [status, setStatus] = useState<string | null>(null);
+  const test = (v: VoiceChoice = voice) => {
+    setStatus('starting');
+    say(SAMPLE, figure, undefined, v, (st) => setStatus((cur) => (cur === 'playing' && st === 'silent' ? cur : st)));
+  };
   const pick = (v: VoiceChoice) => {
     setPrefs({ voice: v });
     test(v);
   };
   return (
     <View style={styles.menu}>
+      {health !== 'ok' && <Text style={styles.warn}>⚠️ {tr(HEALTH_TIPS[health])}</Text>}
       <View style={styles.row}>
         <Text style={styles.label}>{tr('Sound')}</Text>
         <Chip on={sound} label={tr('On')} onPress={() => setPrefs({ sound: true })} />
@@ -52,10 +59,23 @@ export function VoiceMenu({ figure, onClose }: { figure: Figure; onClose: () => 
         <View style={{ flex: 1 }} />
         <Chip on={false} label="✕" onPress={onClose} />
       </View>
+      {status && <Text style={[styles.status, status === 'playing' || status === 'done' ? styles.ok : status === 'starting' ? null : styles.bad]}>{tr(statusText(status))}</Text>}
       <Text style={styles.hint}>{tr('Everyone at the table hears you with this voice.')}</Text>
       <Text style={styles.hint}>{tr('No sound on iPhone? Flip the silent switch off and turn the volume up.')}</Text>
     </View>
   );
+}
+
+/** What 试听 shows, so a silent phone says why. */
+function statusText(st: string): string {
+  if (st === 'starting') return 'Starting…';
+  if (st === 'playing') return '🔊 Playing. No sound? Check the silent switch and volume.';
+  if (st === 'done') return '✓ Played. No sound? Check the silent switch and volume.';
+  if (st === 'muted') return 'Sound is off. Tap On first.';
+  if (st === 'novoices') return 'This phone has no voices for the app yet. Try opening the game in Safari.';
+  if (st === 'silent') return "The phone didn't start speaking. Try opening the game in Safari.";
+  if (st === 'unsupported') return "This browser can't speak. Try Safari.";
+  return `Speech error (${st.replace('error:', '')}). Try opening the game in Safari.`;
 }
 
 function Chip({ on, label, onPress }: { on: boolean; label: string; onPress: () => void }) {
@@ -70,7 +90,11 @@ const styles = StyleSheet.create({
   menu: { position: 'absolute', left: 10, right: 10, top: 44, maxWidth: 420, alignSelf: 'center', backgroundColor: '#fffdf5', borderRadius: 16, borderWidth: 2, borderColor: colors.gold, padding: 14, gap: 10, zIndex: 60, elevation: 14 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   label: { width: 72, color: '#333', fontWeight: '800', fontSize: 14 },
+  warn: { color: '#b45309', fontWeight: '700', fontSize: 13, marginBottom: 6 },
   hint: { color: '#666', fontSize: 12 },
+  status: { fontSize: 13, fontWeight: '700', color: '#333' },
+  ok: { color: '#1d7a3a' },
+  bad: { color: '#b3261e' },
   chip: { borderRadius: 18, borderWidth: 1.5, borderColor: '#bbb', paddingHorizontal: 12, paddingVertical: 6, backgroundColor: '#fff' },
   chipOn: { backgroundColor: colors.gold, borderColor: colors.gold },
   chipText: { color: '#1d1a18', fontWeight: '700', fontSize: 14 },

@@ -9,6 +9,7 @@ import { kindFace } from '../lib/faces';
 import { canDiscard, hasClaim, movesFrom, reactionFor, relative, seatWind, sortForDisplay, WIND_ZH, type Outgoing } from '../lib/moves';
 import { setPrefs, usePrefs, useT } from '../lib/prefs';
 import { say } from '../lib/speech';
+import { speechHealth, type SpeechHealth } from '../lib/soundCheck';
 import { resolveTheme, type ThemeId } from '../lib/themes';
 import { EMOJI, figureOf, fill, pick, worldOf, type CallName, type Line, type World } from '../lib/worlds';
 import { colors, radius } from '../theme';
@@ -59,6 +60,15 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
   const [bubbles, setBubbles] = useState<Record<number, Bubble>>({});
     const [chat, setChat] = useState(false);
   const [panel, setPanel] = useState<'scores' | 'voice' | null>(null);
+  // Like 80 Points: 🔊 shows ⚠️ when the phone can't speak yet (Wei Ru, Dec 20).
+  const [health, setHealth] = useState<SpeechHealth>('ok');
+  useEffect(() => {
+    const check = () => setHealth(speechHealth(lang));
+    check();
+    const timer = setInterval(check, 1500);
+    return () => clearInterval(timer);
+  }, [lang]);
+  const soundWarn = sound && health !== 'ok';
   const [dealt, setDealt] = useState<number>(0);
   const [banner, setBanner] = useState(false);
   const [flowerOut, setFlowerOut] = useState<{ tile: TileId; n: number } | null>(null);
@@ -416,6 +426,7 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
               </Pressable>
               <Pressable onPress={() => setPanel((p) => (p === 'voice' ? null : 'voice'))} hitSlop={6} style={styles.ctrl} accessibilityLabel="Voice">
                 <Text style={styles.ctrlText}>{sound ? '🔊' : '🔇'}</Text>
+                {soundWarn && <Text style={styles.warnBadge}>⚠️</Text>}
               </Pressable>
               <Pressable onPress={() => setPrefs({ lang: lang === 'zh' ? 'en' : 'zh' })} hitSlop={6} style={styles.ctrl} accessibilityLabel="Language">
                 <Text style={styles.langChip}>{lang === 'zh' ? 'EN' : '中'}</Text>
@@ -540,7 +551,7 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
         </View>
       )}
 
-      {panel === 'voice' && <VoiceMenu figure={figure(me)} onClose={() => setPanel(null)} />}
+      {panel === 'voice' && <VoiceMenu figure={figure(me)} health={sound ? health : 'ok'} onClose={() => setPanel(null)} />}
       {panel === 'scores' && <Scoreboard table={table} view={view} world={world} nameOf={nameOf} onClose={() => setPanel(null)} />}
       {screen.w > 0 &&
         flights.map((f) => <EmojiFlight key={f.n} char={EMOJI[f.emoji] ?? '👍'} index={f.emoji} {...flightFrom(f.seat)} />)}
@@ -682,6 +693,7 @@ const styles = StyleSheet.create({
   topButtons: { flexDirection: 'row', gap: 6, marginLeft: 'auto', alignItems: 'center' },
   ctrl: { backgroundColor: 'rgba(255,255,255,0.14)', borderRadius: 16, minWidth: 34, height: 32, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
   ctrlText: { color: colors.white, fontSize: 17 },
+  warnBadge: { position: 'absolute', top: -7, right: -7, fontSize: 13 },
   dealBanner: { alignSelf: 'center', color: colors.glow, fontWeight: '800', fontSize: 15 },
   flowerOut: { position: 'absolute', right: 16, top: -40, alignItems: 'center' },
   flowerText: { color: colors.glow, fontWeight: '800' },
