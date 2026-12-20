@@ -117,6 +117,37 @@ describe('The lobby', () => {
     await send(room, c, { t: 'start' });
     expect(c.last('view')!.table.status).toBe('playing');
   });
+
+  it('lets a new phone or app take the one person\'s seat in a game against computers', async () => {
+    const host = new FakeHost();
+    const room = new Room(host);
+    await room.init('K7QXRM', 'Ann', token(0));
+    const c = host.open();
+    await send(room, c, { t: 'hello', v: 1, token: token(0) });
+    await send(room, c, { t: 'addBots' });
+    await send(room, c, { t: 'start' });
+    const other = host.open();
+    await send(room, other, { t: 'hello', v: 1, token: token(5) });
+    expect(other.last('welcome')!).toMatchObject({ seat: 0, isCreator: true });
+    expect(other.last('view')!.table.game?.me.seat).toBe(0);
+    expect(c.closed?.code).toBe(CLOSE.REPLACED);
+    expect(await room.history(token(5))).not.toBeNull();
+  });
+
+  it('keeps seats in a started game with two people', async () => {
+    const host = new FakeHost();
+    const room = new Room(host);
+    await room.init('K7QXRM', 'Ann', token(0));
+    const a = host.open();
+    await send(room, a, { t: 'hello', v: 1, token: token(0) });
+    const b = host.open();
+    await send(room, b, { t: 'hello', v: 1, token: token(1), name: 'Bo' });
+    await send(room, a, { t: 'addBots' });
+    await send(room, a, { t: 'start' });
+    const other = host.open();
+    await send(room, other, { t: 'hello', v: 1, token: token(5) });
+    expect(other.last('error')!.code).toBe('UNAUTHORIZED');
+  });
 });
 
 describe('Playing', () => {

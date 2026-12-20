@@ -173,9 +173,20 @@ export class Room {
     let record = [...this.seats.values()].find((r) => r.tokenHash === tokenHash);
     if (!record) {
       if (this.meta!.status !== 'lobby') {
-        this.error(conn, 'UNAUTHORIZED', 'This game has already started.', msg.rid);
-        return conn.close(CLOSE.UNAUTHORIZED, 'Game started');
+        // A game against computer players (one person, three bots) can be picked up from any phone or app with the
+        // table code alone (Wei Ru, Dec 20): iPhone keeps Safari and the Home Screen app apart, so the same person
+        // comes back with a new token. The seat moves to the new token. With two or more people the seat stays theirs.
+        const people = [...this.seats.values()].filter((r) => !r.bot);
+        if (people.length !== 1) {
+          this.error(conn, 'UNAUTHORIZED', 'This game has already started.', msg.rid);
+          return conn.close(CLOSE.UNAUTHORIZED, 'Game started');
+        }
+        record = { ...people[0]!, tokenHash, ...(msg.name ? { name: msg.name } : {}) };
+        this.seats.set(record.seat, record);
+        this.host.storage.putSeat(record);
       }
+    }
+    if (!record) {
       const free = SEATS.find((s) => !this.seats.has(s));
       if (free === undefined) {
         this.error(conn, 'TABLE_FULL', 'This table is full.', msg.rid);
