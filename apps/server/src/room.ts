@@ -12,12 +12,12 @@ import {
   type ClientMessage, type ErrorCode, type LobbyRules, type PublicEvent, type ServerMessage, type TableHistory, type TableLook, type TableStatus, type TableView,
 } from '@shanghai/protocol';
 
-/** A bot "thinks" this long before a move on its turn. */
-export const BOT_DELAY_MS = 900;
+/** A bot "thinks" this long before a move on its turn. Slowed to a real table's pace (Wei Ru, Dec 20). */
+export const BOT_DELAY_MS = 1800;
 /** Bots answer a claim window this soon after it opens (the window still lasts its minimum). */
-export const BOT_CLAIM_DELAY_MS = 400;
+export const BOT_CLAIM_DELAY_MS = 1000;
 /** After 敲 the drawn tile goes out on its own after this pause, so everyone sees it. */
-export const FORCED_DELAY_MS = 700;
+export const FORCED_DELAY_MS = 1200;
 export const RATE_LIMIT_PER_SECOND = 20;
 /** A finished, abandoned or never-started table is deleted this long after it ended (or was created). */
 export const RETENTION_MS = 365 * 24 * 60 * 60 * 1000;
