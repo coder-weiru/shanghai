@@ -1,15 +1,16 @@
 /** This phone's own choices: language, sound, and the world new tables start with. */
-import type { ThemeChoice, WorldId } from '@shanghai/protocol';
+import type { ThemeChoice, VoiceChoice, WorldId } from '@shanghai/protocol';
 import { create } from 'zustand';
 import { getItem, setItem } from './storage';
 import type { Lang } from './worlds';
 
 /** `rate` is the speaking speed for spoken calls and lines. */
 /** hints: point out 吃/碰 and keep the hand sorted (default on); off, you play it all yourself (Wei Ru, Dec 20). */
-type Prefs = { lang: Lang; sound: boolean; rate: number; world: WorldId; theme: ThemeChoice; hints: boolean; loaded: boolean };
+/** voice: how everyone at the table hears you (Wei Ru, Dec 20, like 80 Points). */
+type Prefs = { lang: Lang; sound: boolean; rate: number; world: WorldId; theme: ThemeChoice; hints: boolean; voice: VoiceChoice; loaded: boolean };
 const KEY = 'prefs';
 
-export const usePrefs = create<Prefs>(() => ({ lang: 'en', sound: true, rate: 1, world: 'classic', theme: 'auto', hints: true, loaded: false }));
+export const usePrefs = create<Prefs>(() => ({ lang: 'en', sound: true, rate: 1, world: 'classic', theme: 'auto', hints: true, voice: { kind: 'auto', pitch: 'normal' }, loaded: false }));
 
 export async function loadPrefs(): Promise<void> {
   try {
@@ -22,8 +23,8 @@ export async function loadPrefs(): Promise<void> {
 
 export function setPrefs(p: Partial<Omit<Prefs, 'loaded'>>): void {
   usePrefs.setState(p);
-  const { lang, sound, rate, world, theme, hints } = usePrefs.getState();
-  void setItem(KEY, JSON.stringify({ lang, sound, rate, world, theme, hints }));
+  const { lang, sound, rate, world, theme, hints, voice } = usePrefs.getState();
+  void setItem(KEY, JSON.stringify({ lang, sound, rate, world, theme, hints, voice }));
 }
 
 /** Short UI strings in both languages. */
@@ -76,6 +77,22 @@ const ZH: Record<string, string> = {
   'Auto-pass': '自动过',
   'Game over': '牌局结束',
   'Scores': '分数',
+  'Paused': '暂停中',
+  'Mute': '静音',
+  'On': '开',
+  'My voice': '我的声音',
+  'Man': '男声',
+  'Woman': '女声',
+  'Pitch': '音调',
+  'Low': '低',
+  'Mid': '中',
+  'High': '高',
+  'Speed': '语速',
+  'Test my voice': '试听',
+  'Everyone at the table hears you with this voice.': '桌上每个人都会用这个声音听到你。',
+  'This is my voice. Your turn!': '这是我的声音。该你了！',
+  'You can leave and come back to this table any time.': '可以先离开，随时回到这桌接着打。',
+  'Resume': '继续',
   'Pick your figure': '选你的角色',
   'Only the creator can change these.': '只有开桌人可以改。',
   'Play to the last tile': '摸到最后一张',

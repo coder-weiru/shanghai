@@ -335,3 +335,5 @@ flowchart LR
 4. **Online table.** Game server, lobby, invite link and share sheet; four phones play a full game.
 5. **Polish.** Reconnect, animations, sounds, haptics, and the 敲 flow.
 6. **Later, optional.** Smarter computer players, game history, App Store and Google Play builds with push notifications.
+
+- **Pause, voice, bubbles, language (Dec 20, like 80 Points).** Any player at the table can pause (⏸) or resume; while paused, nobody can move, the computer players and timers stop, and players can leave and come back to the table later. Only the creator can abandon. 🔊 opens a voice menu: sound on or mute, my voice (auto, man, woman) and pitch (low, mid, high), which every phone at the table uses for that player, speed, and a sample. Each speaker gets a comic bubble: a starburst for calls (吃 碰 杠 敲 胡), a chat bubble for quick lines and reactions, a thought cloud for nudges. A 中/EN button at the table and in the lobby switches the language at once.

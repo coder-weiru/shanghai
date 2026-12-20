@@ -65,6 +65,14 @@ describe('Joining a table', () => {
 });
 
 describe('The lobby', () => {
+  it("shares each player's voice with the whole table", async () => {
+    const { room, conns } = await fullTable();
+    await send(room, conns[2]!, { t: 'voice', kind: 'woman', pitch: 'high' });
+    expect(conns[0]!.last('view')!.table.seats[2]!.voice).toEqual({ kind: 'woman', pitch: 'high' });
+    await send(room, conns[2]!, { t: 'voice', kind: 'robot', pitch: 'high' });
+    expect(conns[2]!.closed?.code ?? conns[2]!.last('error')!.code).toBeTruthy();
+  });
+
   it('lets only the creator change rules and look', async () => {
     const { room, conns } = await fullTable();
     await send(room, conns[1]!, { t: 'config', preset: 'qiaoma' });
@@ -207,6 +215,34 @@ describe('Playing', () => {
       expect(g.scores.reduce((a, b) => a + b, 0)).toBe(0);
       await send(room, c, { t: 'nextHand' });
     }
+  });
+
+  it('lets any player pause and resume, and stops the computer players while paused', async () => {
+    const host = new FakeHost();
+    const room = new Room(host);
+    await room.init('K7QXRM', 'Ann', token(0));
+    const ann = host.open();
+    await send(room, ann, { t: 'hello', v: 1, token: token(0) });
+    const bo = host.open();
+    await send(room, bo, { t: 'hello', v: 1, token: token(1), name: 'Bo' });
+    await send(room, ann, { t: 'addBots' });
+    await send(room, ann, { t: 'start' });
+    await send(room, bo, { t: 'pause' });
+    expect(ann.last('view')!.table).toMatchObject({ status: 'paused', pausedBy: 1 });
+    const before = JSON.stringify(room.gameState);
+    runTimers(host, room, 60_000);
+    expect(JSON.stringify(room.gameState)).toBe(before);
+    await send(room, ann, { t: 'discard', tile: room.gameState!.hand!.hands[0]![0]! });
+    expect(ann.last('error')!.code).toBe('PAUSED');
+    await send(room, ann, { t: 'resume' });
+    const t = bo.last('view')!.table;
+    expect(t.status).toBe('playing');
+    expect(t.pausedBy).toBeUndefined();
+    // Resumed: the computer players move again until a person has to act.
+    runTimers(host, room, 60_000);
+    expect(JSON.stringify(room.gameState)).not.toBe(before);
+    await send(room, bo, { t: 'abandon' });
+    expect(bo.last('error')!.code).toBe('NOT_CREATOR');
   });
 
   it('plays a 敲麻 hand with four people, forced moves made by the timer', async () => {

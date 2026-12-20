@@ -1,52 +1,76 @@
-/** The 🔊 menu: sound on or off, how fast lines are spoken, the language, and a sample. */
+/**
+ * The 🔊 menu, like 80 Points (Wei Ru, Dec 20): sound on or mute, my voice (auto, man, woman) and pitch, which
+ * everyone at the table hears, how fast lines are spoken, and a sample of my voice.
+ */
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { VOICE_KINDS, VOICE_PITCHES, type VoiceChoice } from '@shanghai/protocol';
 import { setPrefs, usePrefs, useT } from '../lib/prefs';
 import { say } from '../lib/speech';
 import type { Figure, Line } from '../lib/worlds';
-import { colors, radius } from '../theme';
+import { colors } from '../theme';
 
+const KIND_LABEL: Record<VoiceChoice['kind'], string> = { auto: 'Auto', man: 'Man', woman: 'Woman' };
+const PITCH_LABEL: Record<VoiceChoice['pitch'], string> = { low: 'Low', normal: 'Mid', high: 'High' };
 const RATES: [string, number][] = [['Slow', 0.8], ['Normal', 1], ['Fast', 1.25]];
+const SAMPLE: Line = { en: 'This is my voice. Your turn!', zh: '这是我的声音。该你了！' };
 
-export function VoiceMenu({ sample, figure, onClose }: { sample: Line; figure: Figure; onClose: () => void }) {
+export function VoiceMenu({ figure, onClose }: { figure: Figure; onClose: () => void }) {
   const tr = useT();
-  const { sound, rate, lang } = usePrefs();
+  const { sound, rate, voice } = usePrefs();
+  const test = (v: VoiceChoice = voice) => say(SAMPLE, figure, undefined, v);
+  const pick = (v: VoiceChoice) => {
+    setPrefs({ voice: v });
+    test(v);
+  };
   return (
     <View style={styles.menu}>
-      <Text style={styles.heading}>{tr('Voice')}</Text>
-      <Row options={[[`🔊 ${lang === 'zh' ? '开' : 'On'}`, sound, () => setPrefs({ sound: true })], [`🔇 ${lang === 'zh' ? '关' : 'Off'}`, !sound, () => setPrefs({ sound: false })]]} />
-      <Row options={RATES.map(([label, r]) => [tr(label), rate === r, () => setPrefs({ rate: r })] as [string, boolean, () => void])} />
-      <Row options={[['EN', lang === 'en', () => setPrefs({ lang: 'en' })], ['中文', lang === 'zh', () => setPrefs({ lang: 'zh' })]]} />
-      <Pressable style={styles.sample} disabled={!sound} onPress={() => say(sample, figure)}>
-        <Text style={styles.sampleText}>▶ {tr('Hear a sample')}</Text>
-      </Pressable>
-      <Pressable onPress={onClose} style={styles.done}>
-        <Text style={styles.sampleText}>✓</Text>
-      </Pressable>
+      <View style={styles.row}>
+        <Text style={styles.label}>{tr('Sound')}</Text>
+        <Chip on={sound} label={tr('On')} onPress={() => setPrefs({ sound: true })} />
+        <Chip on={!sound} label={tr('Mute')} onPress={() => setPrefs({ sound: false })} />
+      </View>
+      <View style={styles.row}>
+        <Text style={styles.label}>{tr('My voice')}</Text>
+        {VOICE_KINDS.map((k) => (
+          <Chip key={k} on={voice.kind === k} label={tr(KIND_LABEL[k])} onPress={() => pick({ ...voice, kind: k })} />
+        ))}
+      </View>
+      <View style={styles.row}>
+        <Text style={styles.label}>{tr('Pitch')}</Text>
+        {VOICE_PITCHES.map((p) => (
+          <Chip key={p} on={voice.pitch === p} label={tr(PITCH_LABEL[p])} onPress={() => pick({ ...voice, pitch: p })} />
+        ))}
+      </View>
+      <View style={styles.row}>
+        <Text style={styles.label}>{tr('Speed')}</Text>
+        {RATES.map(([label, r]) => (
+          <Chip key={label} on={rate === r} label={tr(label)} onPress={() => setPrefs({ rate: r })} />
+        ))}
+      </View>
+      <View style={styles.row}>
+        <Chip on={false} label={`▶ ${tr('Test my voice')}`} onPress={() => test()} />
+        <View style={{ flex: 1 }} />
+        <Chip on={false} label="✕" onPress={onClose} />
+      </View>
+      <Text style={styles.hint}>{tr('Everyone at the table hears you with this voice.')}</Text>
     </View>
   );
 }
 
-function Row({ options }: { options: [string, boolean, () => void][] }) {
+function Chip({ on, label, onPress }: { on: boolean; label: string; onPress: () => void }) {
   return (
-    <View style={styles.row}>
-      {options.map(([label, on, press]) => (
-        <Pressable key={label} onPress={press} style={[styles.opt, on && styles.optOn]}>
-          <Text style={[styles.optText, on && styles.optTextOn]}>{label}</Text>
-        </Pressable>
-      ))}
-    </View>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }} style={[styles.chip, on && styles.chipOn]}>
+      <Text style={styles.chipText}>{label}</Text>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  menu: { position: 'absolute', right: 8, top: 44, width: 260, backgroundColor: '#1d1d1d', borderRadius: radius, padding: 10, gap: 8 },
-  heading: { color: colors.white, fontWeight: '800' },
-  row: { flexDirection: 'row', gap: 6 },
-  opt: { flex: 1, paddingVertical: 7, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center' },
-  optOn: { backgroundColor: colors.paper },
-  optText: { color: colors.white, fontWeight: '700', fontSize: 13 },
-  optTextOn: { color: colors.ink },
-  sample: { paddingVertical: 8, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.15)', alignItems: 'center' },
-  sampleText: { color: colors.white, fontWeight: '700' },
-  done: { alignSelf: 'flex-end', paddingHorizontal: 10 },
+  menu: { position: 'absolute', left: 10, right: 10, top: 44, maxWidth: 420, alignSelf: 'center', backgroundColor: '#fffdf5', borderRadius: 16, borderWidth: 2, borderColor: colors.gold, padding: 14, gap: 10, zIndex: 60, elevation: 14 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
+  label: { width: 72, color: '#333', fontWeight: '800', fontSize: 14 },
+  hint: { color: '#666', fontSize: 12 },
+  chip: { borderRadius: 18, borderWidth: 1.5, borderColor: '#bbb', paddingHorizontal: 12, paddingVertical: 6, backgroundColor: '#fff' },
+  chipOn: { backgroundColor: colors.gold, borderColor: colors.gold },
+  chipText: { color: '#1d1a18', fontWeight: '700', fontSize: 14 },
 });

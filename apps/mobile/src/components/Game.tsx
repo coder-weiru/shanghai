@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { kindFace } from '../lib/faces';
 import { canDiscard, hasClaim, movesFrom, reactionFor, relative, seatWind, sortForDisplay, WIND_ZH, type Outgoing } from '../lib/moves';
-import { usePrefs, useT } from '../lib/prefs';
+import { setPrefs, usePrefs, useT } from '../lib/prefs';
 import { say } from '../lib/speech';
 import { resolveTheme, type ThemeId } from '../lib/themes';
 import { EMOJI, figureOf, fill, pick, worldOf, type CallName, type Line, type World } from '../lib/worlds';
@@ -20,6 +20,7 @@ import { Tile } from './Tile';
 import { Bouncy } from './Bouncy';
 import { SquareTable } from './SquareTable';
 import { HandRow } from './HandRow';
+import { SpeechBubble, type BubbleKind } from './SpeechBubble';
 import type { HeroId } from './heroCast';
 import { chipBalance, chipText } from '../lib/chips';
 
@@ -35,7 +36,7 @@ type Props = {
 };
 
 const NUDGE_MS = 30_000;
-type Bubble = { text: string; at: number };
+type Bubble = { text: string; at: number; kind: BubbleKind };
 
 export function Game({ table, me, last, send, rejected, said, reacted }: Props) {
   const tr = useT();
@@ -71,9 +72,9 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
     return figureOf(world, info?.figure ?? null, info?.bot);
   };
   const nameOf = (s: Seat) => table.seats[s]?.name || pick(figure(s).name, lang);
-  const bubble = (s: Seat, line: Line, speak = true) => {
-    setBubbles((b) => ({ ...b, [s]: { text: pick(line, lang), at: Date.now() } }));
-    if (speak) say(line, figure(s), lang);
+  const bubble = (s: Seat, line: Line, kind: BubbleKind = 'chat') => {
+    setBubbles((b) => ({ ...b, [s]: { text: pick(line, lang), at: Date.now(), kind } }));
+    say(line, figure(s), lang, table.seats[s]?.voice);
   };
 
   // Each new view unlocks the buttons and clears a selection that is no longer in the hand.
@@ -114,7 +115,7 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
     else if (last.type === 'Won') call = view.lastResult?.wins[0]?.how === 'self' ? 'selfWin' : 'win';
     if (call) {
       const own = call === 'win' || call === 'selfWin' ? figure(s).winLine : undefined;
-      bubble(s, own ?? world.calls[call]);
+      bubble(s, own ?? world.calls[call], 'call');
       if ((call === 'win' || call === 'selfWin') && theme.winBurst.length > 0) setBurst(Date.now());
       if (call === 'win' || call === 'selfWin') void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     }
@@ -182,7 +183,7 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
     const ids = lines.map((line, i) =>
       setTimeout(() => {
         const s = ((me + 1 + (i % 3)) % 4) as Seat;
-        bubble(s, fill(line, { name: nameOf(me), speaker: nameOf(s) }));
+        bubble(s, fill(line, { name: nameOf(me), speaker: nameOf(s) }), 'nudge');
         void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
       }, NUDGE_MS * (i + 1)),
     );
@@ -250,11 +251,19 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
           {tr('Hand')} {view.handNo} · {WIND_ZH[h.prevailing]}风 · {tr('Wall')} {h.wallLeft}
         </Text>
         <View style={styles.topButtons}>
+          {table.status === 'playing' && (
+            <Pressable onPress={() => send({ t: 'pause' })} hitSlop={8} accessibilityLabel="Pause">
+              <Text style={styles.topText}>⏸</Text>
+            </Pressable>
+          )}
           <Pressable onPress={() => setPanel((p) => (p === 'scores' ? null : 'scores'))} hitSlop={8} accessibilityLabel="Scores">
             <Text style={styles.topText}>📊</Text>
           </Pressable>
           <Pressable onPress={() => setPanel((p) => (p === 'voice' ? null : 'voice'))} hitSlop={8} accessibilityLabel="Voice">
             <Text style={styles.topText}>{sound ? '🔊' : '🔇'}</Text>
+          </Pressable>
+          <Pressable onPress={() => setPrefs({ lang: lang === 'zh' ? 'en' : 'zh' })} hitSlop={8} accessibilityLabel="Language">
+            <Text style={styles.langChip}>{lang === 'zh' ? 'EN' : '中'}</Text>
           </Pressable>
           <Pressable onPress={() => setChat((c) => !c)} hitSlop={8} accessibilityLabel="Chat">
             <Text style={styles.topText}>💬</Text>
@@ -322,8 +331,8 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
                     world={world}
                     view={view}
                     active={h.turn === s && h.phase === 'turn'}
-                    bubble={bubbles[s]?.text}
-                    edge={theme.bubbleEdge}
+                    bubble={bubbles[s]}
+                    edge={theme.bubbleEdge ?? world.tiles.edge}
                     flying={flying?.seat === s ? flying.emoji : undefined}
                     connected={table.seats[s]?.connected || !!table.seats[s]?.bot}
                   />
@@ -376,10 +385,15 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
 
       <View style={styles.mine}>
         {(bubbles[me] || flying?.seat === me) && (
-          <Text style={[styles.myBubble, !!theme.bubbleEdge && { borderWidth: 2, borderColor: theme.bubbleEdge }]}>
-            {flying?.seat === me ? flying.emoji + ' ' : ''}
-            {bubbles[me]?.text ?? ''}
-          </Text>
+          <View style={styles.myBubble}>
+            <SpeechBubble
+              key={`${bubbles[me]?.at ?? 0}${flying?.seat === me ? flying.emoji : ''}`}
+              text={`${flying?.seat === me ? flying.emoji + ' ' : ''}${bubbles[me]?.text ?? ''}`.trim()}
+              kind={bubbles[me]?.kind ?? 'chat'}
+              side="me"
+              edge={theme.bubbleEdge ?? world.tiles.edge}
+            />
+          </View>
         )}
         {banner && (
           <Text style={styles.dealBanner}>
@@ -517,10 +531,27 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
         </View>
       )}
 
-      {panel === 'voice' && <VoiceMenu sample={figure(me).winLine ?? world.calls.win} figure={figure(me)} onClose={() => setPanel(null)} />}
+      {panel === 'voice' && <VoiceMenu figure={figure(me)} onClose={() => setPanel(null)} />}
       {panel === 'scores' && <Scoreboard table={table} view={view} world={world} nameOf={nameOf} onClose={() => setPanel(null)} />}
       {burst > 0 && <WinBurst key={burst} emoji={theme.winBurst} onDone={() => setBurst(0)} />}
-      {showResult && view.lastResult && <Result table={table} view={view} me={me} world={world} decor={theme.resultDecor} nameOf={nameOf} onNext={() => act({ t: 'nextHand' })} />}
+      {table.status === 'paused' && (
+        <View style={styles.pausedCover}>
+          <View style={styles.pausedCard}>
+            <Text style={styles.pausedTitle}>⏸ {tr('Paused')}</Text>
+            <Text style={styles.pausedText}>
+              {table.pausedBy !== undefined
+                ? lang === 'zh'
+                  ? `${table.pausedBy === me ? '你' : nameOf(table.pausedBy)}暂停了游戏。`
+                  : `${table.pausedBy === me ? 'You' : nameOf(table.pausedBy)} paused the game. `
+                : ''}
+              {tr('You can leave and come back to this table any time.')}
+            </Text>
+            <Button title={tr('Resume')} onPress={() => send({ t: 'resume' })} />
+            <Button kind="ghost" title={tr('Home')} onPress={() => router.replace('/')} />
+          </View>
+        </View>
+      )}
+      {showResult && table.status !== 'paused' && view.lastResult && <Result table={table} view={view} me={me} world={world} decor={theme.resultDecor} nameOf={nameOf} onNext={() => act({ t: 'nextHand' })} />}
     </View>
   );
 }
@@ -569,8 +600,8 @@ function WinBurst({ emoji, onDone }: { emoji: string[]; onDone: () => void }) {
 }
 
 function Opponent(p: {
-  pos: object; side: 'top' | 'left' | 'right'; edge: string | null; seat: Seat; name: string; emoji: string; hero?: HeroId | undefined; theme: ThemeId; hat: string; fig: number;
-  world: World; view: SeatView; active: boolean; bubble?: string; flying?: string; connected: boolean;
+  pos: object; side: 'top' | 'left' | 'right'; edge: string; seat: Seat; name: string; emoji: string; hero?: HeroId | undefined; theme: ThemeId; hat: string; fig: number;
+  world: World; view: SeatView; active: boolean; bubble?: Bubble | undefined; flying?: string; connected: boolean;
 }) {
   const h = p.view.hand!;
   return (
@@ -592,10 +623,15 @@ function Opponent(p: {
       <Melds melds={h.melds[p.seat]!} flowers={h.flowers[p.seat]!} world={p.world} size={9} />
       </View>
       {(p.bubble || p.flying) && (
-        <Text style={[styles.bubble, p.side === 'right' && styles.bubbleRight, !!p.edge && { borderWidth: 2, borderColor: p.edge }]} numberOfLines={3}>
-          {p.flying ? `${p.flying} ` : ''}
-          {p.bubble ?? ''}
-        </Text>
+        <View style={[styles.bubble, p.side === 'right' && styles.bubbleRight]}>
+          <SpeechBubble
+            key={`${p.bubble?.at ?? 0}${p.flying ?? ''}`}
+            text={`${p.flying ? p.flying + ' ' : ''}${p.bubble?.text ?? ''}`.trim()}
+            kind={p.bubble?.kind ?? 'chat'}
+            side={p.side}
+            edge={p.edge}
+          />
+        </View>
       )}
     </View>
   );
@@ -624,6 +660,11 @@ function Melds({ melds, flowers, world, size }: { melds: NonNullable<SeatView['h
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
+  pausedCover: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)', alignItems: 'center', justifyContent: 'center', padding: 24, zIndex: 50 },
+  pausedCard: { backgroundColor: colors.feltDark, borderRadius: 16, borderWidth: 2, borderColor: colors.gold, padding: 20, gap: 12, alignItems: 'stretch', maxWidth: 340, width: '100%' },
+  pausedTitle: { color: colors.white, fontSize: 24, fontWeight: '700', textAlign: 'center' },
+  pausedText: { color: colors.muted, fontSize: 15, textAlign: 'center', lineHeight: 21 },
+  langChip: { color: colors.ink, backgroundColor: colors.paper, borderRadius: 10, paddingHorizontal: 7, paddingVertical: 1, fontWeight: '800', fontSize: 13, overflow: 'hidden' },
   topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 6, backgroundColor: 'rgba(0,0,0,0.2)' },
   decor: { textAlign: 'center', fontSize: 16, letterSpacing: 2, paddingVertical: 2 },
   burst: { position: 'absolute', top: 0, fontSize: 30 },
@@ -650,11 +691,11 @@ const styles = StyleSheet.create({
   bubbleRight: { alignSelf: 'flex-end' },
   meRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 6 },
   oppMeta: { color: colors.muted, fontSize: 10 },
-  bubble: { backgroundColor: colors.paper, color: colors.ink, borderRadius: 8, padding: 4, fontSize: 12, fontWeight: '600', maxWidth: 150, zIndex: 20 },
+  bubble: { zIndex: 40, marginTop: 4 },
   window: { alignItems: 'center', gap: 4, maxWidth: '100%', backgroundColor: 'rgba(0,0,0,0.3)', borderRadius: radius, padding: 6 },
   windowText: { color: colors.glow, fontWeight: '800', fontSize: 12 },
   mine: { padding: 6, gap: 6, backgroundColor: 'rgba(0,0,0,0.18)' },
-  myBubble: { alignSelf: 'center', backgroundColor: colors.paper, color: colors.ink, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, fontWeight: '700' },
+  myBubble: { alignSelf: 'center', marginBottom: 4, zIndex: 40 },
   myInfo: { gap: 4 },
   myName: { color: colors.white, fontWeight: '800' },
   waiting: { color: colors.glow, fontWeight: '700' },
