@@ -43,9 +43,9 @@ function voiceFor(synth: WebSynth, lang: Lang): WebVoice | undefined {
  * On the web this talks to the browser directly. iPhone Safari drops a line spoken right after cancel(),
  * so it only cancels when something is actually playing (Wei Ru, Dec 20: "试听 does not work").
  */
-function speakWeb(synth: WebSynth, text: string, lang: Lang, pitch: number, rate: number): void {
+function speakWeb(synth: WebSynth, text: string, lang: Lang, pitch: number, rate: number, report?: Report): void {
   const U = (window as unknown as { SpeechSynthesisUtterance?: new (t: string) => Record<string, unknown> }).SpeechSynthesisUtterance;
-  if (!U) return;
+  if (!U) return report?.('unsupported');
   const u = new U(text);
   u.lang = lang === 'zh' ? 'zh-CN' : 'en-US';
   const v = voiceFor(synth, lang);
@@ -53,17 +53,57 @@ function speakWeb(synth: WebSynth, text: string, lang: Lang, pitch: number, rate
   u.pitch = Math.max(0.5, Math.min(2, pitch));
   u.rate = rate;
   u.volume = 1;
+  if (report) {
+    let started = false;
+    u.onstart = () => {
+      started = true;
+      report('playing');
+    };
+    u.onend = () => report('done');
+    u.onerror = (e: { error?: string }) => report(`error:${e?.error ?? 'unknown'}`);
+    setTimeout(() => !started && report(synth.getVoices().length === 0 ? 'novoices' : 'silent'), 2500);
+  }
   if (synth.speaking || synth.pending) synth.cancel();
   if (synth.paused) synth.resume();
   synth.speak(u);
 }
 
-export function say(line: Line, figure: Figure, lang: Lang = usePrefs.getState().lang, choice?: VoiceChoice): void {
+/** What happened to a line, for the voice menu's 试听: playing, done, an error, or nothing started. */
+export type Report = (status: string) => void;
+
+/**
+ * iPhone Safari only lets a page speak once speech has started inside a tap. The first tap anywhere speaks a
+ * silent line, so calls made later (on a timer or from the server) are allowed too.
+ */
+let unlocked = false;
+export function unlockSpeech(): void {
+  const synth = webSynth();
+  if (unlocked || !synth || typeof document === 'undefined') return;
+  const go = () => {
+    if (unlocked) return;
+    unlocked = true;
+    try {
+      const U = (window as unknown as { SpeechSynthesisUtterance: new (t: string) => Record<string, unknown> }).SpeechSynthesisUtterance;
+      const u = new U(' ');
+      u.volume = 0;
+      synth.speak(u);
+    } catch {
+      // Nothing to unlock.
+    }
+    document.removeEventListener('touchend', go, true);
+    document.removeEventListener('click', go, true);
+  };
+  document.addEventListener('touchend', go, true);
+  document.addEventListener('click', go, true);
+}
+
+export function say(line: Line, figure: Figure, lang: Lang = usePrefs.getState().lang, choice?: VoiceChoice, report?: Report): void {
   const { sound, rate } = usePrefs.getState();
-  if (!sound) return;
+  if (!sound) return report?.('muted');
   try {
     const synth = webSynth();
-    if (synth) return speakWeb(synth, line[lang], lang, pitchFor(figure, choice), rate);
+    if (synth) return speakWeb(synth, line[lang], lang, pitchFor(figure, choice), rate, report);
+    if (Platform.OS === 'web') return report?.('unsupported');
     Speech.stop();
     Speech.speak(line[lang], { language: lang === 'zh' ? 'zh-CN' : 'en-US', pitch: pitchFor(figure, choice), rate });
   } catch {
