@@ -250,25 +250,7 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
         <Text style={styles.topText}>
           {tr('Hand')} {view.handNo} · {WIND_ZH[h.prevailing]}风 · {tr('Wall')} {h.wallLeft}
         </Text>
-        <View style={styles.topButtons}>
-          {table.status === 'playing' && (
-            <Pressable onPress={() => send({ t: 'pause' })} hitSlop={8} accessibilityLabel="Pause">
-              <Text style={styles.topText}>⏸</Text>
-            </Pressable>
-          )}
-          <Pressable onPress={() => setPanel((p) => (p === 'scores' ? null : 'scores'))} hitSlop={8} accessibilityLabel="Scores">
-            <Text style={styles.topText}>📊</Text>
-          </Pressable>
-          <Pressable onPress={() => setPanel((p) => (p === 'voice' ? null : 'voice'))} hitSlop={8} accessibilityLabel="Voice">
-            <Text style={styles.topText}>{sound ? '🔊' : '🔇'}</Text>
-          </Pressable>
-          <Pressable onPress={() => setPrefs({ lang: lang === 'zh' ? 'en' : 'zh' })} hitSlop={8} accessibilityLabel="Language">
-            <Text style={styles.langChip}>{lang === 'zh' ? 'EN' : '中'}</Text>
-          </Pressable>
-          <Pressable onPress={() => setChat((c) => !c)} hitSlop={8} accessibilityLabel="Chat">
-            <Text style={styles.topText}>💬</Text>
-          </Pressable>
-        </View>
+        <View style={{ width: 24 }} />
       </View>
 
       <View style={styles.tableArea} onLayout={(e) => setArea({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
@@ -415,6 +397,26 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
             {nameOf(me)} · {WIND_ZH[seatWind(me, view.dealer)]} · {chipText(chipBalance(view.scores[me]!, view.config.startingChips))}
             {h.ready[me] ? ' · 敲' : ''}
           </Text>
+            {/* The table's buttons sit down here, clear of the phone's status bar (Wei Ru, Dec 20). */}
+            <View style={styles.topButtons}>
+              {table.status === 'playing' && (
+                <Pressable onPress={() => send({ t: 'pause' })} hitSlop={6} style={styles.ctrl} accessibilityLabel="Pause">
+                  <Text style={styles.ctrlText}>⏸</Text>
+                </Pressable>
+              )}
+              <Pressable onPress={() => setPanel((p) => (p === 'scores' ? null : 'scores'))} hitSlop={6} style={styles.ctrl} accessibilityLabel="Scores">
+                <Text style={styles.ctrlText}>📊</Text>
+              </Pressable>
+              <Pressable onPress={() => setPanel((p) => (p === 'voice' ? null : 'voice'))} hitSlop={6} style={styles.ctrl} accessibilityLabel="Voice">
+                <Text style={styles.ctrlText}>{sound ? '🔊' : '🔇'}</Text>
+              </Pressable>
+              <Pressable onPress={() => setPrefs({ lang: lang === 'zh' ? 'en' : 'zh' })} hitSlop={6} style={styles.ctrl} accessibilityLabel="Language">
+                <Text style={styles.langChip}>{lang === 'zh' ? 'EN' : '中'}</Text>
+              </Pressable>
+              <Pressable onPress={() => setChat((c) => !c)} hitSlop={6} style={styles.ctrl} accessibilityLabel="Chat">
+                <Text style={styles.ctrlText}>💬</Text>
+              </Pressable>
+            </View>
           </View>
           <Melds melds={h.melds[me]!} flowers={h.flowers[me]!} world={world} size={22} />
         </View>
@@ -668,7 +670,9 @@ const styles = StyleSheet.create({
   topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 12, paddingVertical: 6, backgroundColor: 'rgba(0,0,0,0.2)' },
   decor: { textAlign: 'center', fontSize: 16, letterSpacing: 2, paddingVertical: 2 },
   burst: { position: 'absolute', top: 0, fontSize: 30 },
-  topButtons: { flexDirection: 'row', gap: 14 },
+  topButtons: { flexDirection: 'row', gap: 6, marginLeft: 'auto', alignItems: 'center' },
+  ctrl: { backgroundColor: 'rgba(255,255,255,0.14)', borderRadius: 16, minWidth: 34, height: 32, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+  ctrlText: { color: colors.white, fontSize: 17 },
   dealBanner: { alignSelf: 'center', color: colors.glow, fontWeight: '800', fontSize: 15 },
   flowerOut: { position: 'absolute', right: 16, top: -40, alignItems: 'center' },
   flowerText: { color: colors.glow, fontWeight: '800' },
@@ -689,7 +693,7 @@ const styles = StyleSheet.create({
   oppName: { color: colors.white, fontWeight: '800', fontSize: 12, textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 3 },
   oppNameActive: { color: colors.glow },
   bubbleRight: { alignSelf: 'flex-end' },
-  meRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 6 },
+  meRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   oppMeta: { color: colors.muted, fontSize: 10 },
   bubble: { zIndex: 40, marginTop: 4 },
   window: { alignItems: 'center', gap: 4, maxWidth: '100%', backgroundColor: 'rgba(0,0,0,0.3)', borderRadius: radius, padding: 6 },
@@ -697,7 +701,7 @@ const styles = StyleSheet.create({
   mine: { padding: 6, gap: 6, backgroundColor: 'rgba(0,0,0,0.18)' },
   myBubble: { alignSelf: 'center', marginBottom: 4, zIndex: 40 },
   myInfo: { gap: 4 },
-  myName: { color: colors.white, fontWeight: '800' },
+  myName: { color: colors.white, fontWeight: '800', flexShrink: 1 },
   waiting: { color: colors.glow, fontWeight: '700' },
   melds: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   meld: { flexDirection: 'row', gap: 1 },
