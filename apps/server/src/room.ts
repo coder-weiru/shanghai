@@ -408,13 +408,24 @@ export class Room {
     const win = g.config.claimWindowMs;
     if (h.phase === 'claims') {
       if (this.botSeats().some((s) => legalActions(g, s).length > 0)) return this.windowAt + BOT_CLAIM_DELAY_MS;
-      return allAnswered(g) ? this.windowAt + win.min : this.windowAt + win.max;
+      if (allAnswered(g)) return this.windowAt + win.min;
+      const max = this.claimMaxMs();
+      return max === null ? null : this.windowAt + max;
     }
     if (h.phase === 'turn') {
       if (this.seats.get(h.turn)?.bot) return this.movedAt + BOT_DELAY_MS;
       if (forcedAction(g)) return this.movedAt + FORCED_DELAY_MS;
     }
     return null;
+  }
+
+  /**
+   * How long a person has to answer a claim. Alone with computer players nobody is kept waiting, so the window
+   * stays open until they tap (Wei Ru, Dec 20: "太快，我没有反应过来"); with friends it is the rules' maximum.
+   */
+  private claimMaxMs(): number | null {
+    const people = [...this.seats.values()].filter((r) => !r.bot).length;
+    return people <= 1 ? null : this.game!.config.claimWindowMs.max;
   }
 
   /** Does whatever is due now. */
@@ -577,7 +588,8 @@ export class Room {
     };
     if (this.game) {
       view.game = viewFor(this.game, seat);
-      if (this.game.hand?.phase === 'claims') view.claimMsLeft = Math.max(0, this.windowAt + this.game.config.claimWindowMs.max - this.host.now());
+      const max = this.game.hand?.phase === 'claims' ? this.claimMaxMs() : null;
+      if (max !== null) view.claimMsLeft = Math.max(0, this.windowAt + max - this.host.now());
     }
     return view;
   }

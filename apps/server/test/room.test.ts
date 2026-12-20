@@ -245,6 +245,42 @@ describe('Playing', () => {
     expect(bo.last('error')!.code).toBe('NOT_CREATOR');
   });
 
+  it('waits for the one person at a table of computer players to answer a claim', async () => {
+    const host = new FakeHost();
+    const room = new Room(host);
+    await room.init('K7QXRM', 'Ann', token(0));
+    const c = host.open();
+    await send(room, c, { t: 'hello', v: 1, token: token(0) });
+    await send(room, c, { t: 'addBots' });
+    let seen = false;
+    for (let game = 0; game < 30 && !seen; game++) {
+      if (game > 0) await send(room, c, { t: 'nextHand' });
+      else await send(room, c, { t: 'start' });
+      for (let i = 0; i < 400 && !seen; i++) {
+        const g = room.gameState!;
+        const h = g.hand;
+        if (!h || g.phase !== 'playing') break;
+        if (h.phase === 'claims' && h.options[0]!.length > 0 && h.answers[0] === null && [1, 2, 3].every((s) => h.options[s]!.length === 0 || h.answers[s] !== null)) {
+          // Nothing is scheduled: the window stays open until Ann answers.
+          expect(host.alarmMs).toBeNull();
+          expect(c.last('view')!.table.claimMsLeft).toBeUndefined();
+          seen = true;
+          break;
+        }
+        const legal = legalActions(g, 0);
+        if (legal.length > 0) {
+          const pass = legal.find((a) => a.type === 'pass');
+          await send(room, c, toMessage(pass ?? legal.find((a) => a.type === 'discard') ?? legal[0]!));
+          continue;
+        }
+        if (host.alarmMs === null) break;
+        host.clock += host.alarmMs;
+        room.alarm();
+      }
+    }
+    expect(seen).toBe(true);
+  });
+
   it('plays a 敲麻 hand with four people, forced moves made by the timer', async () => {
     const ctx = await fullTable();
     await send(ctx.room, ctx.conns[0]!, { t: 'config', preset: 'qiaoma' });
