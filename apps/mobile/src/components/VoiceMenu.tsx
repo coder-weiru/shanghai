@@ -5,13 +5,14 @@
 import { HEALTH_TIPS, type SpeechHealth } from '../lib/soundCheck';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { VOICE_KINDS, VOICE_PITCHES, type VoiceChoice } from '@shanghai/protocol';
+import { VOICE_KINDS, VOICE_PITCHES, VOICE_STYLES, type VoiceChoice } from '@shanghai/protocol';
 import { setPrefs, usePrefs, useT } from '../lib/prefs';
 import { say } from '../lib/speech';
 import type { Figure, Line } from '../lib/worlds';
 import { colors } from '../theme';
 
 const KIND_LABEL: Record<VoiceChoice['kind'], string> = { auto: 'Auto', man: 'Man', woman: 'Woman' };
+const STYLE_LABEL: Record<NonNullable<VoiceChoice['style']>, string> = { auto: 'Auto', steady: 'Steady', brisk: 'Brisk', elder: 'Old-timer', lively: 'Lively', gentle: 'Gentle', showy: 'Showy' };
 const PITCH_LABEL: Record<VoiceChoice['pitch'], string> = { low: 'Low', normal: 'Mid', high: 'High' };
 const RATES: [string, number][] = [['Slow', 0.8], ['Normal', 1], ['Fast', 1.25]];
 const SAMPLE: Line = { en: 'This is my voice. Your turn!', zh: '这是我的声音。该你了！' };
@@ -40,6 +41,12 @@ export function VoiceMenu({ figure, health = 'ok', onClose }: { figure: Figure; 
         <Text style={styles.label}>{tr('My voice')}</Text>
         {VOICE_KINDS.map((k) => (
           <Chip key={k} on={voice.kind === k} label={tr(KIND_LABEL[k])} onPress={() => pick({ ...voice, kind: k })} />
+        ))}
+      </View>
+      <View style={styles.row}>
+        <Text style={styles.label}>{tr('Style')}</Text>
+        {VOICE_STYLES.map((st) => (
+          <Chip key={st} on={(voice.style ?? 'auto') === st} label={tr(STYLE_LABEL[st])} onPress={() => pick({ ...voice, style: st })} />
         ))}
       </View>
       <View style={styles.row}>

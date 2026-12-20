@@ -253,7 +253,7 @@ export class Room {
       }
       case 'voice':
         // Everyone at the table hears this player in the voice they picked.
-        this.putSeat({ ...this.seats.get(seat)!, voice: { kind: msg.kind, pitch: msg.pitch } });
+        this.putSeat({ ...this.seats.get(seat)!, voice: { kind: msg.kind, pitch: msg.pitch, ...(msg.style ? { style: msg.style } : {}) } });
         return this.broadcast();
       case 'autoPass':
         this.putSeat({ ...this.seats.get(seat)!, autoPass: msg.on });

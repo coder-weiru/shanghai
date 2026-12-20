@@ -30,7 +30,9 @@ export const EMOJI_COUNT = 16;
 /** How a player sounds on every phone: a man's or woman's voice (or one to fit the figure), and a pitch. */
 export const VOICE_KINDS = ['auto', 'man', 'woman'] as const;
 export const VOICE_PITCHES = ['low', 'normal', 'high'] as const;
-export type VoiceChoice = { kind: (typeof VOICE_KINDS)[number]; pitch: (typeof VOICE_PITCHES)[number] };
+/** Speaking styles (Wei Ru, Dec 20: more kinds of voices). 'auto' picks one to fit the figure. */
+export const VOICE_STYLES = ['auto', 'steady', 'brisk', 'elder', 'lively', 'gentle', 'showy'] as const;
+export type VoiceChoice = { kind: (typeof VOICE_KINDS)[number]; pitch: (typeof VOICE_PITCHES)[number]; style?: (typeof VOICE_STYLES)[number] };
 export const SAY_INTERVAL_MS = 2000;
 export const REACT_INTERVAL_MS = 700;
 
@@ -78,7 +80,7 @@ export const ClientMessage = z.discriminatedUnion('t', [
   z.object({ t: z.literal('autoPass'), on: z.boolean(), ...rid }),
   z.object({ t: z.literal('say'), line: z.number().int().min(0).max(QUICK_LINE_COUNT - 1), ...rid }),
   z.object({ t: z.literal('react'), emoji: z.number().int().min(0).max(EMOJI_COUNT - 1), ...rid }),
-  z.object({ t: z.literal('voice'), kind: z.enum(VOICE_KINDS), pitch: z.enum(VOICE_PITCHES), ...rid }),
+  z.object({ t: z.literal('voice'), kind: z.enum(VOICE_KINDS), pitch: z.enum(VOICE_PITCHES), style: z.enum(VOICE_STYLES).optional(), ...rid }),
   z.object({ t: z.literal('pause'), ...rid }),
   z.object({ t: z.literal('resume'), ...rid }),
   z.object({ t: z.literal('abandon'), ...rid }),
