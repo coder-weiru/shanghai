@@ -79,6 +79,7 @@ const ZH: Record<string, string> = {
   'Scores': '分数',
   'Paused': '暂停中',
   'Mute': '静音',
+  'No sound on iPhone? Flip the silent switch off and turn the volume up.': 'iPhone 没声音？把侧面的静音开关拨开，再调大音量。',
   'On': '开',
   'My voice': '我的声音',
   'Man': '男声',

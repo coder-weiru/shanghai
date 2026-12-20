@@ -53,6 +53,7 @@ export function VoiceMenu({ figure, onClose }: { figure: Figure; onClose: () => 
         <Chip on={false} label="✕" onPress={onClose} />
       </View>
       <Text style={styles.hint}>{tr('Everyone at the table hears you with this voice.')}</Text>
+      <Text style={styles.hint}>{tr('No sound on iPhone? Flip the silent switch off and turn the volume up.')}</Text>
     </View>
   );
 }
