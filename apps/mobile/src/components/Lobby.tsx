@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { inviteLink } from '../lib/config';
 import type { Outgoing } from '../lib/moves';
-import { usePrefs, useT } from '../lib/prefs';
+import { setPrefs, usePrefs, useT } from '../lib/prefs';
 import { autoTheme, resolveTheme, THEME_LIST, THEMES } from '../lib/themes';
 import { figureOf, pick, worldOf, WORLDS } from '../lib/worlds';
 import { colors, radius } from '../theme';
@@ -38,9 +38,14 @@ export function Lobby({ table, me, isCreator, send }: Props) {
   return (
     <View style={styles.screen}>
     <ScrollView style={styles.scroll} contentContainerStyle={styles.wrap}>
-      <Text style={styles.code}>
-        {tr('Table code')}: {table.code.slice(0, 3)} {table.code.slice(3)}
-      </Text>
+      <View style={styles.codeRow}>
+        <Text style={styles.code}>
+          {tr('Table code')}: {table.code.slice(0, 3)} {table.code.slice(3)}
+        </Text>
+        <Pressable onPress={() => setPrefs({ lang: lang === 'zh' ? 'en' : 'zh' })} hitSlop={8} accessibilityLabel="Language" style={styles.lang}>
+          <Text style={styles.langText}>{lang === 'zh' ? 'EN' : '中'}</Text>
+        </Pressable>
+      </View>
       <Button title={tr('Share invite link')} onPress={share} />
 
       {/* Table settings sit near the top, so the pinned Start bar never covers them (Wei Ru, Dec 19). */}
@@ -155,6 +160,9 @@ function Choice({ options, disabled }: { options: [string, boolean, () => void][
 }
 
 const styles = StyleSheet.create({
+  codeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12 },
+  lang: { backgroundColor: colors.paper, borderRadius: 10, paddingHorizontal: 9, paddingVertical: 3 },
+  langText: { color: colors.ink, fontWeight: '800', fontSize: 14 },
   wrap: { padding: 16, gap: 14, alignItems: 'stretch', maxWidth: 560, width: '100%', alignSelf: 'center' },
   code: { color: colors.white, fontSize: 22, fontWeight: '800', textAlign: 'center', letterSpacing: 1 },
   seats: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center' },

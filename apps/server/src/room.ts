@@ -9,7 +9,7 @@ import {
 } from '@shanghai/engine';
 import {
   CLOSE, DEFAULT_LOBBY_RULES, FIGURE_SLOTS, PROTOCOL_VERSION, REACT_INTERVAL_MS, SAY_INTERVAL_MS, parseClientMessage, publicEvent,
-  type ClientMessage, type ErrorCode, type LobbyRules, type PublicEvent, type ServerMessage, type TableHistory, type TableLook, type TableStatus, type TableView,
+  type ClientMessage, type ErrorCode, type LobbyRules, type PublicEvent, type ServerMessage, type TableHistory, type TableLook, type TableStatus, type TableView, type VoiceChoice,
 } from '@shanghai/protocol';
 
 /** A bot "thinks" this long before a move on its turn. Slowed to a real table's pace (Wei Ru, Dec 20). */
@@ -32,9 +32,11 @@ export type RoomMeta = {
   look: TableLook;
   endedAt?: number;
   lastActiveAt?: number;
+  /** Who paused the game, while it is paused. */
+  pausedBy?: Seat;
 };
 
-export type SeatRecord = { seat: Seat; name: string; tokenHash: string; joinedAt: number; figure: number | null; bot?: boolean; autoPass?: boolean };
+export type SeatRecord = { seat: Seat; name: string; tokenHash: string; joinedAt: number; figure: number | null; bot?: boolean; autoPass?: boolean; voice?: VoiceChoice };
 
 export interface RoomStorage {
   getMeta(): RoomMeta | null;
@@ -249,6 +251,10 @@ export class Room {
         if (bot) this.putSeat({ ...bot, figure: this.freeFigure() });
         return this.broadcast();
       }
+      case 'voice':
+        // Everyone at the table hears this player in the voice they picked.
+        this.putSeat({ ...this.seats.get(seat)!, voice: { kind: msg.kind, pitch: msg.pitch } });
+        return this.broadcast();
       case 'autoPass':
         this.putSeat({ ...this.seats.get(seat)!, autoPass: msg.on });
         this.autoAnswer();
@@ -305,11 +311,13 @@ export class Room {
       case 'pause':
       case 'resume':
       case 'abandon': {
-        if (!creator) return this.error(conn, 'NOT_CREATOR', 'Only the table creator can do that.', msg.rid);
+        // Anyone at the table may pause or resume (Wei Ru, Dec 20); only the creator may abandon.
+        if (msg.t === 'abandon' && !creator) return this.error(conn, 'NOT_CREATOR', 'Only the table creator can do that.', msg.rid);
         const next: TableStatus = msg.t === 'pause' ? 'paused' : msg.t === 'resume' ? 'playing' : 'abandoned';
         const allowed = msg.t === 'pause' ? meta.status === 'playing' : msg.t === 'resume' ? meta.status === 'paused' : meta.status !== 'over';
         if (!allowed) return this.error(conn, 'NOT_NOW', 'Not now.', msg.rid);
-        this.setMeta({ ...meta, status: next, ...(next === 'abandoned' ? { endedAt: this.host.now() } : {}) });
+        const { pausedBy: _, ...rest } = meta;
+        this.setMeta({ ...rest, status: next, ...(next === 'paused' ? { pausedBy: seat } : {}), ...(next === 'abandoned' ? { endedAt: this.host.now() } : {}) });
         if (next === 'playing') this.windowAt = this.movedAt = this.host.now();
         this.broadcast();
         this.schedule();
@@ -561,9 +569,10 @@ export class Room {
       creatorSeat: meta.creatorSeat,
       rules: meta.rules,
       look: meta.look,
+      ...(meta.status === 'paused' && meta.pausedBy !== undefined ? { pausedBy: meta.pausedBy } : {}),
       seats: SEATS.map((s) => {
         const r = this.seats.get(s);
-        return { seat: s, name: this.nameOf(s), connected: this.connected(s), figure: r?.figure ?? null, ...(r?.bot ? { bot: true } : {}), ...(r?.autoPass ? { autoPass: true } : {}) };
+        return { seat: s, name: this.nameOf(s), connected: this.connected(s), figure: r?.figure ?? null, ...(r?.bot ? { bot: true } : {}), ...(r?.autoPass ? { autoPass: true } : {}), ...(r?.voice ? { voice: r.voice } : {}) };
       }),
     };
     if (this.game) {

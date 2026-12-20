@@ -6,7 +6,7 @@ import { Button } from '../../src/components/Button';
 import { Game } from '../../src/components/Game';
 import { Lobby } from '../../src/components/Lobby';
 import { normalizeCode } from '../../src/lib/api';
-import { useT } from '../../src/lib/prefs';
+import { usePrefs, useT } from '../../src/lib/prefs';
 import { deviceToken, savedTables, saveTable } from '../../src/lib/storage';
 import { useTable } from '../../src/lib/useTable';
 import { worldOf } from '../../src/lib/worlds';
@@ -31,6 +31,14 @@ export default function TableScreen() {
   }, [code]);
 
   const t = useTable(code, token, name);
+  // Tell the table how this phone's player wants to sound, whenever it changes or doesn't match.
+  const myVoice = usePrefs((p) => p.voice);
+  const seatVoice = t.table && t.seat !== null ? t.table.seats[t.seat]?.voice : undefined;
+  useEffect(() => {
+    if (!t.table || t.seat === null) return;
+    if (seatVoice?.kind === myVoice.kind && seatVoice?.pitch === myVoice.pitch) return;
+    void t.send({ t: 'voice', kind: myVoice.kind, pitch: myVoice.pitch });
+  }, [myVoice.kind, myVoice.pitch, seatVoice?.kind, seatVoice?.pitch, !!t.table, t.seat]);
 
   if (!loaded) return <Centered><ActivityIndicator color={colors.white} /></Centered>;
 

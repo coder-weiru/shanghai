@@ -27,6 +27,10 @@ export const FIGURE_SLOTS = 9;
 /** How many ready-made lines and emoji each world has (the app holds the words and pictures). */
 export const QUICK_LINE_COUNT = 12;
 export const EMOJI_COUNT = 16;
+/** How a player sounds on every phone: a man's or woman's voice (or one to fit the figure), and a pitch. */
+export const VOICE_KINDS = ['auto', 'man', 'woman'] as const;
+export const VOICE_PITCHES = ['low', 'normal', 'high'] as const;
+export type VoiceChoice = { kind: (typeof VOICE_KINDS)[number]; pitch: (typeof VOICE_PITCHES)[number] };
 export const SAY_INTERVAL_MS = 2000;
 export const REACT_INTERVAL_MS = 700;
 
@@ -74,6 +78,7 @@ export const ClientMessage = z.discriminatedUnion('t', [
   z.object({ t: z.literal('autoPass'), on: z.boolean(), ...rid }),
   z.object({ t: z.literal('say'), line: z.number().int().min(0).max(QUICK_LINE_COUNT - 1), ...rid }),
   z.object({ t: z.literal('react'), emoji: z.number().int().min(0).max(EMOJI_COUNT - 1), ...rid }),
+  z.object({ t: z.literal('voice'), kind: z.enum(VOICE_KINDS), pitch: z.enum(VOICE_PITCHES), ...rid }),
   z.object({ t: z.literal('pause'), ...rid }),
   z.object({ t: z.literal('resume'), ...rid }),
   z.object({ t: z.literal('abandon'), ...rid }),
@@ -94,7 +99,7 @@ export function parseClientMessage(text: string): ClientMessage | null {
 
 export type TableStatus = 'lobby' | 'playing' | 'paused' | 'over' | 'abandoned';
 
-export type SeatInfo = { seat: Seat; name: string | null; connected: boolean; figure: number | null; bot?: boolean; autoPass?: boolean };
+export type SeatInfo = { seat: Seat; name: string | null; connected: boolean; figure: number | null; bot?: boolean; autoPass?: boolean; voice?: VoiceChoice };
 
 export type TableView = {
   code: string;
@@ -104,6 +109,8 @@ export type TableView = {
   rules: LobbyRules;
   look: TableLook;
   seats: SeatInfo[];
+  /** Who paused the game, while it is paused. Any seated player may pause or resume. */
+  pausedBy?: Seat;
   game?: SeatView;
   /** Milliseconds until the open claim window closes at the latest; the same for every seat. */
   claimMsLeft?: number;
