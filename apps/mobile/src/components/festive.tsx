@@ -237,7 +237,6 @@ export function ChristmasCloth() {
       <G opacity={0.85}>
         <HollyWreath c={c} r={58} />
       </G>
-      {[[30, 30], [170, 30], [30, 170], [170, 170]].map(([x = 0, y = 0]) => <Poinsettia key={`${x}${y}`} x={x} y={y} r={10} />)}
       {[[100, 26], [26, 100], [174, 100], [100, 174]].map(([x = 0, y = 0]) => <Path key={`${x}${y}`} d={star(x, y, 4.6, 2)} fill={XMAS.gold} stroke="#b8860b" strokeWidth={0.4} />)}
       <G stroke="#ffffff" strokeOpacity={0.5} strokeWidth={0.9} strokeLinecap="round">
         {[[58, 52], [142, 56], [54, 146], [146, 142], [100, 60], [100, 140]].map(([x = 0, y = 0]) => (
@@ -248,6 +247,89 @@ export function ChristmasCloth() {
           </G>
         ))}
       </G>
+    </G>
+  );
+}
+
+/** A poinsettia in a red foil pot with a gold band, standing at (0, 0) on its base. */
+function PottedPoinsettia() {
+  return (
+    <G>
+      <Ellipse cx={0} cy={1} rx={9} ry={2.4} fill="#000000" opacity={0.25} />
+      <Path d="M-7 -10 L7 -10 L5.2 0 L-5.2 0 Z" fill={XMAS.red} stroke={XMAS.redDark} strokeWidth={0.6} />
+      <Rect x={-7.6} y={-11.5} width={15.2} height={3} rx={1} fill={XMAS.gold} stroke="#b8860b" strokeWidth={0.4} />
+      <Path d="M-2 -8 L0 -4 L2 -8" stroke="#ffffff" strokeOpacity={0.5} strokeWidth={0.6} fill="none" />
+      <Poinsettia x={0} y={-17} r={9} />
+    </G>
+  );
+}
+
+/** A string of firecrackers hanging from a gold knot, with a red tassel, from (0, 0) downwards. */
+function Firecrackers() {
+  return (
+    <G>
+      <Circle cx={0} cy={0} r={2.6} fill={SPRING.gold} stroke="#b8860b" strokeWidth={0.5} />
+      <Path d="M0 2 Q1.2 16 0 34" stroke="#6b4a2b" strokeWidth={0.8} fill="none" />
+      {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+        <G key={i}>
+          <Rect x={-6} y={4 + i * 4.2} width={5.2} height={3.4} rx={0.9} fill={SPRING.red} stroke={SPRING.redDark} strokeWidth={0.3} />
+          <Rect x={-6} y={5.2 + i * 4.2} width={5.2} height={0.6} fill={SPRING.gold} />
+          <Rect x={0.8} y={6 + i * 4.2} width={5.2} height={3.4} rx={0.9} fill={SPRING.red} stroke={SPRING.redDark} strokeWidth={0.3} />
+          <Rect x={0.8} y={7.2 + i * 4.2} width={5.2} height={0.6} fill={SPRING.gold} />
+        </G>
+      ))}
+      <Path d="M-2.4 35 L2.4 35 L3.6 43 L-3.6 43 Z" fill={SPRING.red} />
+      <Rect x={-3} y={34} width={6} height={1.6} fill={SPRING.gold} />
+    </G>
+  );
+}
+
+/** A teapot and cup with a plate of two mooncakes, standing at (0, 0). */
+function TeaSet() {
+  return (
+    <G>
+      <Ellipse cx={0} cy={1} rx={16} ry={3.2} fill="#000000" opacity={0.25} />
+      {/* Teapot */}
+      <Path d="M-14 -6 Q-19 -10 -17 -15" stroke="#7a4b2a" strokeWidth={1.8} fill="none" strokeLinecap="round" />
+      <Path d="M-2 -10 Q2 -8 0 -4" stroke="#7a4b2a" strokeWidth={1.6} fill="none" />
+      <Ellipse cx={-8} cy={-7} rx={7} ry={6} fill="#9c5a32" stroke="#6b3a1e" strokeWidth={0.6} />
+      <Ellipse cx={-8} cy={-12.6} rx={3.6} ry={1.4} fill="#7a4b2a" />
+      <Circle cx={-8} cy={-14.4} r={1.1} fill="#7a4b2a" />
+      <Path d="M-11 -9 Q-8 -10.5 -5 -9" stroke="#e8c39a" strokeOpacity={0.6} strokeWidth={0.6} fill="none" />
+      {/* Cup */}
+      <Path d="M-1 -5 L5 -5 L4 0 L0 0 Z" fill="#f4f1ea" stroke="#c9c2b2" strokeWidth={0.5} />
+      <Rect x={-1} y={-5.4} width={6} height={1} fill="#4f7a3a" opacity={0.7} />
+      {/* Plate of mooncakes */}
+      <Ellipse cx={10} cy={-1} rx={7.5} ry={2.6} fill="#f4f1ea" stroke="#c9c2b2" strokeWidth={0.5} />
+      {[[7.5, -3.4], [12.5, -3.4]].map(([x, y], i) => (
+        <G key={i}>
+          <Ellipse cx={x} cy={y} rx={2.9} ry={2} fill="#c98a3c" stroke="#8a5a22" strokeWidth={0.4} />
+          <Ellipse cx={x} cy={y} rx={1.6} ry={1} fill="none" stroke="#e8b56a" strokeWidth={0.4} />
+        </G>
+      ))}
+    </G>
+  );
+}
+
+/**
+ * The holiday's decoration at the table's four corners (Wei Ru, Dec 19): potted poinsettias for Christmas,
+ * strings of firecrackers for 春节, tea sets with mooncakes for Mid-Autumn. For the 200×200 box.
+ */
+export function CornerDecor({ theme }: { theme: 'christmas' | 'chinesenewyear' | 'midautumn' }) {
+  const spots: [number, number, number][] = [[16, 20, -1], [184, 20, 1], [16, 192, -1], [184, 192, 1]];
+  return (
+    <G>
+      {spots.map(([x, y, side], i) => (
+        <G key={i} transform={`translate(${x} ${y})`}>
+          {theme === 'christmas' && <PottedPoinsettia />}
+          {theme === 'chinesenewyear' && (
+            <G transform={`translate(0 ${i < 2 ? -18 : -46}) rotate(${side * -12})`}>
+              <Firecrackers />
+            </G>
+          )}
+          {theme === 'midautumn' && <G transform={`scale(${side} 1)`}><TeaSet /></G>}
+        </G>
+      ))}
     </G>
   );
 }

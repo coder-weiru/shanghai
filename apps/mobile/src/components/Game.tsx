@@ -227,7 +227,6 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
           </Pressable>
         </View>
       </View>
-      {!!theme.decor && <Text style={styles.decor}>{theme.decor}</Text>}
 
       <View style={styles.tableArea} onLayout={(e) => setArea({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
         {area.w > 0 && (() => {
