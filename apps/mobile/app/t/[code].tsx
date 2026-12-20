@@ -36,9 +36,10 @@ export default function TableScreen() {
   const seatVoice = t.table && t.seat !== null ? t.table.seats[t.seat]?.voice : undefined;
   useEffect(() => {
     if (!t.table || t.seat === null) return;
-    if (seatVoice?.kind === myVoice.kind && seatVoice?.pitch === myVoice.pitch) return;
-    void t.send({ t: 'voice', kind: myVoice.kind, pitch: myVoice.pitch });
-  }, [myVoice.kind, myVoice.pitch, seatVoice?.kind, seatVoice?.pitch, !!t.table, t.seat]);
+    const style = myVoice.style ?? 'auto';
+    if (seatVoice?.kind === myVoice.kind && seatVoice?.pitch === myVoice.pitch && (seatVoice?.style ?? 'auto') === style) return;
+    void t.send({ t: 'voice', kind: myVoice.kind, pitch: myVoice.pitch, style });
+  }, [myVoice.kind, myVoice.pitch, myVoice.style, seatVoice?.kind, seatVoice?.pitch, seatVoice?.style, !!t.table, t.seat]);
 
   if (!loaded) return <Centered><ActivityIndicator color={colors.white} /></Centered>;
 

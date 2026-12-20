@@ -1,18 +1,12 @@
 /** Spoken calls and lines, in the caller's language and in the voice they picked (or one to fit their figure). */
 import { markRefused, markStarted } from './soundCheck';
+import { pitchFor, seedOf, STYLE, styleFor } from './voiceStyle';
+export { pitchFor, styleFor } from './voiceStyle';
 import * as Speech from 'expo-speech';
 import { Platform } from 'react-native';
 import type { VoiceChoice } from '@shanghai/protocol';
 import { usePrefs } from './prefs';
 import type { Figure, Lang, Line } from './worlds';
-
-const PITCH: Record<VoiceChoice['pitch'], number> = { low: 0.8, normal: 1, high: 1.2 };
-
-/** The speech pitch for a figure with a player's voice choice: a man's voice is lower, a woman's higher. */
-export function pitchFor(figure: Figure, choice?: VoiceChoice): number {
-  const kind = !choice || choice.kind === 'auto' ? (figure.voice === 'female' ? 'woman' : 'man') : choice.kind;
-  return (kind === 'woman' ? 1.25 : 0.9) * PITCH[choice?.pitch ?? 'normal'];
-}
 
 type WebVoice = { lang: string; name: string; localService?: boolean };
 type WebSynth = {
@@ -28,28 +22,36 @@ type WebSynth = {
 const webSynth = (): WebSynth | null =>
   Platform.OS === 'web' && typeof window !== 'undefined' ? ((window as unknown as { speechSynthesis?: WebSynth }).speechSynthesis ?? null) : null;
 
-/** A device voice for the language, preferring one that is on the phone (iPhone's online voices can stay silent). */
-function voiceFor(synth: WebSynth, lang: Lang): WebVoice | undefined {
-  const want = lang === 'zh' ? ['zh-cn', 'zh-hans', 'zh'] : ['en-us', 'en'];
-  const voices = synth.getVoices();
-  for (const w of want) {
-    const hits = voices.filter((v) => v.lang.toLowerCase().replace('_', '-').startsWith(w));
-    const local = hits.find((v) => v.localService);
-    if (local ?? hits[0]) return local ?? hits[0];
+const FEMALE_NAMES = /ting|mei|sin|yu-?shu|xiaoxiao|samantha|karen|moira|tessa|victoria|allison|ava|susan|zoe|female|woman/i;
+const MALE_NAMES = /li-?mu|yun|kang|daniel|alex|fred|tom|aaron|arthur|gordon|rishi|male|man\b/i;
+
+/**
+ * A device voice for the figure, spread over every voice the phone has for the language (zh-CN and zh-TW for
+ * Chinese), so the table doesn't all sound alike. Voices on the phone come first (iPhone's online ones can stay
+ * silent), and a man's or woman's voice is preferred when the phone's voice names say which is which.
+ */
+function voiceFor(synth: WebSynth, lang: Lang, figure?: Figure, woman?: boolean): WebVoice | undefined {
+  const want = lang === 'zh' ? ['zh-cn', 'zh-hans', 'zh-tw', 'zh-hant'] : ['en-'];
+  const all = synth.getVoices().filter((v) => want.some((w) => v.lang.toLowerCase().replace('_', '-').startsWith(w)) || (lang === 'zh' && /^zh$/i.test(v.lang)));
+  if (all.length === 0) return undefined;
+  const local = all.filter((v) => v.localService);
+  let pool = local.length > 0 ? local : all;
+  if (woman !== undefined) {
+    const gendered = pool.filter((v) => (woman ? FEMALE_NAMES : MALE_NAMES).test(v.name));
+    if (gendered.length > 0) pool = gendered;
   }
-  return undefined;
+  return pool[figure ? seedOf(figure) % pool.length : 0];
 }
 
 /**
  * On the web this talks to the browser directly. iPhone Safari drops a line spoken right after cancel(),
  * so it only cancels when something is actually playing (Wei Ru, Dec 20: "试听 does not work").
  */
-function speakWeb(synth: WebSynth, text: string, lang: Lang, pitch: number, rate: number, report?: Report): void {
+function speakWeb(synth: WebSynth, text: string, lang: Lang, pitch: number, rate: number, v: WebVoice | undefined, report?: Report): void {
   const U = (window as unknown as { SpeechSynthesisUtterance?: new (t: string) => Record<string, unknown> }).SpeechSynthesisUtterance;
   if (!U) return report?.('unsupported');
   const u = new U(text);
   u.lang = lang === 'zh' ? 'zh-CN' : 'en-US';
-  const v = voiceFor(synth, lang);
   if (v) u.voice = v;
   u.pitch = Math.max(0.5, Math.min(2, pitch));
   u.rate = rate;
@@ -105,10 +107,12 @@ export function say(line: Line, figure: Figure, lang: Lang = usePrefs.getState()
   if (!sound) return report?.('muted');
   try {
     const synth = webSynth();
-    if (synth) return speakWeb(synth, line[lang], lang, pitchFor(figure, choice), rate, report);
+    const r = rate * STYLE[styleFor(figure, choice)].rate;
+    const woman = !choice || choice.kind === 'auto' ? figure.voice === 'female' : choice.kind === 'woman';
+    if (synth) return speakWeb(synth, line[lang], lang, pitchFor(figure, choice), r, voiceFor(synth, lang, figure, woman), report);
     if (Platform.OS === 'web') return report?.('unsupported');
     Speech.stop();
-    Speech.speak(line[lang], { language: lang === 'zh' ? 'zh-CN' : 'en-US', pitch: pitchFor(figure, choice), rate });
+    Speech.speak(line[lang], { language: lang === 'zh' ? 'zh-CN' : 'en-US', pitch: pitchFor(figure, choice), rate: r });
   } catch {
     // Speech is a nice-to-have.
   }
