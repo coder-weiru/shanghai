@@ -23,6 +23,16 @@ type WebSynth = {
 const webSynth = (): WebSynth | null =>
   Platform.OS === 'web' && typeof window !== 'undefined' ? ((window as unknown as { speechSynthesis?: WebSynth }).speechSynthesis ?? null) : null;
 
+/** The voice the last line used, and the phone's voices for a language, for the voice menu. */
+let lastVoice: string | null = null;
+export const lastVoiceUsed = (): string | null => lastVoice;
+export function phoneVoices(lang: Lang): string[] {
+  const synth = webSynth();
+  if (!synth) return [];
+  const want = lang === 'zh' ? /^(zh|cmn|yue)/i : /^en/i;
+  return synth.getVoices().filter((v) => want.test(v.lang)).map((v) => `${v.name} (${v.lang})`);
+}
+
 /** The table's seat genders, set by the game screen, so each seat gets its own device voice. */
 let seatGenders: (Gender | null)[] = [null, null, null, null];
 export function setSeatGenders(g: (Gender | null)[]): void {
@@ -52,7 +62,12 @@ function speakWeb(synth: WebSynth, text: string, lang: Lang, pitch: number, rate
   if (!U) return report?.('unsupported');
   const u = new U(text);
   u.lang = lang === 'zh' ? 'zh-CN' : 'en-US';
-  if (v) u.voice = v;
+  if (v) {
+    u.voice = v;
+    // Safari can fall back to its default voice when the line's language doesn't match the voice's own.
+    u.lang = v.lang;
+  }
+  lastVoice = v ? `${v.name} (${v.lang})` : null;
   u.pitch = Math.max(0.5, Math.min(2, pitch));
   u.rate = rate;
   u.volume = 1;
