@@ -8,7 +8,7 @@ import { Animated, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowD
 import { kindFace } from '../lib/faces';
 import { canDiscard, hasClaim, movesFrom, reactionFor, relative, seatWind, sortForDisplay, WIND_ZH, type Outgoing } from '../lib/moves';
 import { setPrefs, usePrefs, useT } from '../lib/prefs';
-import { say } from '../lib/speech';
+import { say, setSeatGenders } from '../lib/speech';
 import { speechHealth, type SpeechHealth } from '../lib/soundCheck';
 import { resolveTheme, type ThemeId } from '../lib/themes';
 import { EMOJI, figureOf, fill, pick, worldOf, type CallName, type Line, type World } from '../lib/worlds';
@@ -84,8 +84,19 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
   const nameOf = (s: Seat) => table.seats[s]?.name || pick(figure(s).name, lang);
   const bubble = (s: Seat, line: Line, kind: BubbleKind = 'chat') => {
     setBubbles((b) => ({ ...b, [s]: { text: pick(line, lang), at: Date.now(), kind } }));
-    say(line, figure(s), lang, table.seats[s]?.voice);
+    say(line, figure(s), lang, table.seats[s]?.voice, undefined, s);
   };
+  // Each seat gets its own device voice, a man's or a woman's to fit the figure or the player's pick.
+  const genderKey = table.seats.map((info, s) => `${info?.figure}${info?.bot ? 'b' : ''}${info?.voice?.kind ?? ''}${s}`).join();
+  useEffect(() => {
+    setSeatGenders(
+      ([0, 1, 2, 3] as Seat[]).map((s) => {
+        const k = table.seats[s]?.voice?.kind;
+        return k === 'man' ? 'm' : k === 'woman' ? 'f' : figure(s).voice === 'female' ? 'f' : 'm';
+      }),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [genderKey, world]);
 
   // Each new view unlocks the buttons and clears a selection that is no longer in the hand.
   useEffect(() => {
@@ -551,7 +562,7 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
         </View>
       )}
 
-      {panel === 'voice' && <VoiceMenu figure={figure(me)} health={sound ? health : 'ok'} onClose={() => setPanel(null)} />}
+      {panel === 'voice' && <VoiceMenu figure={figure(me)} seat={me} health={sound ? health : 'ok'} onClose={() => setPanel(null)} />}
       {panel === 'scores' && <Scoreboard table={table} view={view} world={world} nameOf={nameOf} onClose={() => setPanel(null)} />}
       {screen.w > 0 &&
         flights.map((f) => <EmojiFlight key={f.n} char={EMOJI[f.emoji] ?? '👍'} index={f.emoji} {...flightFrom(f.seat)} />)}

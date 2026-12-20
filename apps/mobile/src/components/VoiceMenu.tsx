@@ -17,13 +17,13 @@ const PITCH_LABEL: Record<VoiceChoice['pitch'], string> = { low: 'Low', normal: 
 const RATES: [string, number][] = [['Slow', 0.8], ['Normal', 1], ['Fast', 1.25]];
 const SAMPLE: Line = { en: 'This is my voice. Your turn!', zh: '这是我的声音。该你了！' };
 
-export function VoiceMenu({ figure, health = 'ok', onClose }: { figure: Figure; health?: SpeechHealth; onClose: () => void }) {
+export function VoiceMenu({ figure, seat, health = 'ok', onClose }: { figure: Figure; seat?: number; health?: SpeechHealth; onClose: () => void }) {
   const tr = useT();
   const { sound, rate, voice } = usePrefs();
   const [status, setStatus] = useState<string | null>(null);
   const test = (v: VoiceChoice = voice) => {
     setStatus('starting');
-    say(SAMPLE, figure, undefined, v, (st) => setStatus((cur) => (cur === 'playing' && st === 'silent' ? cur : st)));
+    say(SAMPLE, figure, undefined, v, (st) => setStatus((cur) => (cur === 'playing' && st === 'silent' ? cur : st)), seat);
   };
   const pick = (v: VoiceChoice) => {
     setPrefs({ voice: v });
