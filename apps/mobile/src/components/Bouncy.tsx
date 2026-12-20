@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, StyleSheet, Text, View } from 'react-native';
 import { Svg } from 'react-native-svg';
 import { colors } from '../theme';
-import type { HeroId } from './heroCast';
+import { HEROES, type HeroId } from './heroCast';
 import type { ThemeId } from '../lib/themes';
 import { HolidayHat, HolidayScarf, SantaHat, Scarf } from './festive';
 import { HeroBody, HeroHead } from './heroes';
@@ -113,6 +113,8 @@ function Person({ hero, size, blink, sway, active, theme, seat }: { hero: HeroId
   const headH = (size * 56) / 64;
   const bodyH = (size * 36) / 64;
   const neck = size * 0.14;
+  // 大头's head is drawn larger, growing up and out from the neck.
+  const big = HEROES[hero].bigHead ? 1.3 : 1;
   return (
     <View style={{ width: size, height: headH + bodyH - neck + size * 0.05 }}>
       <View style={{ position: 'absolute', top: headH - neck, left: 0 }}>
@@ -131,7 +133,7 @@ function Person({ hero, size, blink, sway, active, theme, seat }: { hero: HeroId
           transform: [{ rotate: sway.interpolate({ inputRange: [0, 1], outputRange: [active ? '-12deg' : '-7deg', active ? '12deg' : '7deg'] }) }],
         }}
       >
-        <Svg width={size} height={headH} viewBox="0 0 64 56">
+        <Svg width={size * big} height={headH * big} viewBox="0 0 64 56" style={big > 1 ? { marginLeft: (size - size * big) / 2, marginTop: headH - headH * big } : undefined}>
           <HeroHead hero={hero} blink={blink} />
           {theme === 'christmas' && <SantaHat />}
           {holiday && <HolidayHat kind={holiday} />}

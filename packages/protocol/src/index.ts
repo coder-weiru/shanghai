@@ -21,8 +21,8 @@ export const THEME_CHOICES = ['auto', 'everyday', 'christmas', 'chinesenewyear',
 export type ThemeChoice = (typeof THEME_CHOICES)[number];
 export type TableLook = { world: WorldId; theme: ThemeChoice };
 
-/** Each world has six figures; a player picks one by its slot. Bots take the robot. */
-export const FIGURE_SLOTS = 6;
+/** Each world has nine figures (Wei Ru, Dec 20); a player picks one by its slot. Bots take the rest. */
+export const FIGURE_SLOTS = 9;
 
 /** How many ready-made lines and emoji each world has (the app holds the words and pictures). */
 export const QUICK_LINE_COUNT = 12;

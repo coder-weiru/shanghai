@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
   heading: { color: colors.white, fontWeight: '800', fontSize: 16 },
   note: { color: colors.muted, fontSize: 13 },
   figures: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  fig: { width: 76, alignItems: 'center', padding: 6, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.08)' },
+  fig: { width: '30%', alignItems: 'center', padding: 6, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.08)' },
   figOn: { backgroundColor: colors.gold },
   figTaken: { opacity: 0.35 },
   figEmoji: { fontSize: 28 },

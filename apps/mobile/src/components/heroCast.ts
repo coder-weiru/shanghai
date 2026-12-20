@@ -25,7 +25,10 @@ export type HeroId =
   | 'gentleman' | 'singer' | 'puller' | 'newsboy' | 'conductor' | 'teahouse'
   | 'laneauntie' | 'laneuncle' | 'tofuseller' | 'barber' | 'schoolkid' | 'granny'
   | 'fanuncle' | 'bedauntie' | 'melonkid' | 'lollyseller' | 'cricketboy' | 'storyteller'
-  | 'starkeeper' | 'musician' | 'wangchangling' | 'treespirit';
+  | 'starkeeper' | 'musician' | 'wangchangling' | 'treespirit'
+  // Nine figures per world (Dec 20).
+  | 'aqiang' | 'auntieli' | 'xiaopang' | 'youngmaster' | 'tailor' | 'painter' | 'cobbler' | 'wontonseller' | 'lanesister'
+  | 'pangshu' | 'taopo' | 'datou';
 
 export type Hat =
   | 'crown' | 'scholar' | 'hood' | 'helmet' | 'pheasant' | 'headband' | 'cap' | 'beret' | 'ghillie' | 'combat' | 'headset' | 'medic' | 'bun' | 'bald'
@@ -63,6 +66,10 @@ export type Hero = {
   flower?: string;
   /** A string of prayer beads round the neck. */
   beads?: boolean;
+  /** An extra-large head (大头). */
+  bigHead?: boolean;
+  /** A round, well-fed body (胖叔). */
+  round?: boolean;
 };
 
 const SKIN = '#f3c9a0';
@@ -217,6 +224,19 @@ export const HEROES: Record<HeroId, Hero> = {
   lollyseller: { name: 'Ice-Lolly Seller', zh: '卖棒冰的', skin: '#d9a77a', hat: 'straw', hatColor: '#d9b86a', beard: 'none', robe: '#f4f6f8', trim: '#7fa7c9', armor: false, weapon: 'popsicle' },
   cricketboy: { name: 'Cricket Boy', zh: '斗蟋蟀小伙', skin: '#f2cfa8', hat: 'tufts', hatColor: BLACK, beard: 'none', robe: '#8a7a3a', trim: '#d4a537', armor: false, weapon: 'cricket' },
   storyteller: { name: 'Storyteller Grandpa', zh: '讲故事老伯伯', skin: '#ecc39b', hat: 'shorthair', hatColor: '#e0e0e0', beard: 'whiteLong', robe: '#e9e4d4', trim: '#8a6d4a', armor: false, weapon: 'fan' },
+  // Nine figures per world (Wei Ru, Dec 20).
+  aqiang: { name: 'Ah Qiang', zh: '阿强', skin: '#e6b88e', hat: 'cap', hatColor: '#2f5d8a', beard: 'none', robe: '#3a6ea5', trim: '#f4f6f8', armor: false, weapon: 'newspaper' },
+  auntieli: { name: 'Auntie Li', zh: '李家姆妈', skin: '#f6d2ae', hat: 'perm', hatColor: '#5a3a24', beard: 'none', robe: '#7a4b8a', trim: '#f1e4f4', armor: false, weapon: 'teapot' },
+  xiaopang: { name: 'Xiao Pang', zh: '小胖', skin: '#fbe0c8', hat: 'tufts', hatColor: BLACK, beard: 'none', robe: '#e5533d', trim: '#ffe3d8', armor: false, weapon: 'popsicle', round: true },
+  youngmaster: { name: 'Young Master', zh: '小开', skin: '#f2cfa8', hat: 'wave', hatColor: BLACK, beard: 'none', robe: '#f1ede2', trim: '#2d2d2d', armor: false, weapon: 'ticket' },
+  tailor: { name: 'Tailor', zh: '裁缝师傅', skin: '#ecc39b', hat: 'shorthair', hatColor: '#4a4a4a', beard: 'mustache', robe: '#5b6b7a', trim: '#e8c86a', armor: false, weapon: 'scissors' },
+  painter: { name: 'Painter', zh: '画家', skin: '#f2cfa8', hat: 'beret', hatColor: '#8a2a3a', beard: 'goatee', robe: '#3a3a44', trim: '#f2c14e', armor: false, weapon: 'brush' },
+  cobbler: { name: 'Cobbler', zh: '修鞋师傅', skin: '#d9a77a', hat: 'cap', hatColor: '#4a3a2a', beard: 'stubble', robe: '#6b5a3a', trim: '#c9b48a', armor: false, weapon: 'satchel' },
+  wontonseller: { name: 'Wonton Seller', zh: '卖馄饨的', skin: '#e6b88e', hat: 'shorthair', hatColor: BLACK, beard: 'none', robe: '#f4f6f8', trim: '#c8443a', armor: false, weapon: 'towel' },
+  lanesister: { name: 'Lane Sister', zh: '弄堂小姐姐', skin: '#fbe6d4', hat: 'pigtails', hatColor: BLACK, flower: '#f29bb2', beard: 'none', robe: '#7fb8d9', trim: '#f4fbff', armor: false, weapon: 'roundfan' },
+  pangshu: { name: 'Uncle Pang', zh: '胖叔', skin: '#e6b88e', hat: 'bald', hatColor: '#e6b88e', beard: 'stubble', robe: '#f8f8f4', trim: '#d9d4c4', armor: false, weapon: 'palmfan', round: true },
+  taopo: { name: 'Granny Tao', zh: '陶家阿婆', skin: '#f0caa4', hat: 'bun', hatColor: '#cfcfcf', flower: '#c8443a', beard: 'none', robe: '#2f4a6b', trim: '#c9d6e6', armor: false, weapon: 'teapot' },
+  datou: { name: 'Big Head', zh: '大头', skin: '#fbe0c8', hat: 'tufts', hatColor: BLACK, beard: 'none', robe: '#5aa86a', trim: '#e8f6ea', armor: false, weapon: 'watermelon', bigHead: true },
   // Fill-ins for the mythic and poetic worlds.
   starkeeper: { name: 'Star Keeper', zh: '司星童子', skin: '#fbe6d4', hat: 'tufts', hatColor: BLACK, beard: 'none', robe: '#17234a', trim: '#d9c77a', armor: false, weapon: 'lantern' },
   musician: { name: 'Court Musician', zh: '宫廷乐师', skin: SKIN, hat: 'futou', hatColor: BLACK, beard: 'goatee', robe: '#6b2230', trim: '#e8c86a', armor: false, weapon: 'qin' },
@@ -232,4 +252,5 @@ export const FEMALE_HEROES: ReadonlySet<HeroId> = new Set<HeroId>([
   'xiaoqian', 'yingning', 'xiaocui', 'huapi', 'qingfeng',
   'qilin', 'caihe', // female voices in this game's worlds
   'auntiewang', 'xiaomei', 'nainai', 'singer', 'conductor', 'teahouse', 'laneauntie', 'schoolkid', 'granny', 'bedauntie', 'melonkid', 'starkeeper',
+  'auntieli', 'lanesister', 'taopo',
 ]);

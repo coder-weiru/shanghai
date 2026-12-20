@@ -593,7 +593,7 @@ export function HeroHead({ hero, blink }: { hero: HeroId; blink: boolean }) {
 export function HeroBody({ hero }: { hero: HeroId }) {
   const h = HEROES[hero];
   return (
-    <G>
+    <G transform={h.round ? 'translate(32 0) scale(1.22 1) translate(-32 0)' : undefined}>
       <WeaponBack h={h} />
       <Ellipse cx={12} cy={17} rx={5} ry={8.5} fill={h.robe} transform="rotate(24 12 17)" />
       <Ellipse cx={52} cy={17} rx={5} ry={8.5} fill={h.robe} transform="rotate(-24 52 17)" />
