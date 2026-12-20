@@ -2,6 +2,7 @@
  * The 🔊 menu, like 80 Points (Wei Ru, Dec 20): sound on or mute, my voice (auto, man, woman) and pitch, which
  * everyone at the table hears, how fast lines are spoken, and a sample of my voice.
  */
+import { HEALTH_TIPS, type SpeechHealth } from '../lib/soundCheck';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { VOICE_KINDS, VOICE_PITCHES, type VoiceChoice } from '@shanghai/protocol';
@@ -15,7 +16,7 @@ const PITCH_LABEL: Record<VoiceChoice['pitch'], string> = { low: 'Low', normal: 
 const RATES: [string, number][] = [['Slow', 0.8], ['Normal', 1], ['Fast', 1.25]];
 const SAMPLE: Line = { en: 'This is my voice. Your turn!', zh: '这是我的声音。该你了！' };
 
-export function VoiceMenu({ figure, onClose }: { figure: Figure; onClose: () => void }) {
+export function VoiceMenu({ figure, health = 'ok', onClose }: { figure: Figure; health?: SpeechHealth; onClose: () => void }) {
   const tr = useT();
   const { sound, rate, voice } = usePrefs();
   const [status, setStatus] = useState<string | null>(null);
@@ -29,6 +30,7 @@ export function VoiceMenu({ figure, onClose }: { figure: Figure; onClose: () => 
   };
   return (
     <View style={styles.menu}>
+      {health !== 'ok' && <Text style={styles.warn}>⚠️ {tr(HEALTH_TIPS[health])}</Text>}
       <View style={styles.row}>
         <Text style={styles.label}>{tr('Sound')}</Text>
         <Chip on={sound} label={tr('On')} onPress={() => setPrefs({ sound: true })} />
@@ -88,6 +90,7 @@ const styles = StyleSheet.create({
   menu: { position: 'absolute', left: 10, right: 10, top: 44, maxWidth: 420, alignSelf: 'center', backgroundColor: '#fffdf5', borderRadius: 16, borderWidth: 2, borderColor: colors.gold, padding: 14, gap: 10, zIndex: 60, elevation: 14 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   label: { width: 72, color: '#333', fontWeight: '800', fontSize: 14 },
+  warn: { color: '#b45309', fontWeight: '700', fontSize: 13, marginBottom: 6 },
   hint: { color: '#666', fontSize: 12 },
   status: { fontSize: 13, fontWeight: '700', color: '#333' },
   ok: { color: '#1d7a3a' },

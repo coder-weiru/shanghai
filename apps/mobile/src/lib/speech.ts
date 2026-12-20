@@ -1,4 +1,5 @@
 /** Spoken calls and lines, in the caller's language and in the voice they picked (or one to fit their figure). */
+import { markRefused, markStarted } from './soundCheck';
 import * as Speech from 'expo-speech';
 import { Platform } from 'react-native';
 import type { VoiceChoice } from '@shanghai/protocol';
@@ -53,16 +54,18 @@ function speakWeb(synth: WebSynth, text: string, lang: Lang, pitch: number, rate
   u.pitch = Math.max(0.5, Math.min(2, pitch));
   u.rate = rate;
   u.volume = 1;
-  if (report) {
-    let started = false;
-    u.onstart = () => {
-      started = true;
-      report('playing');
-    };
-    u.onend = () => report('done');
-    u.onerror = (e: { error?: string }) => report(`error:${e?.error ?? 'unknown'}`);
-    setTimeout(() => !started && report(synth.getVoices().length === 0 ? 'novoices' : 'silent'), 2500);
-  }
+  let started = false;
+  u.onstart = () => {
+    started = true;
+    markStarted();
+    report?.('playing');
+  };
+  u.onend = () => report?.('done');
+  u.onerror = (e: { error?: string }) => {
+    markRefused();
+    report?.(`error:${e?.error ?? 'unknown'}`);
+  };
+  if (report) setTimeout(() => !started && report(synth.getVoices().length === 0 ? 'novoices' : 'silent'), 2500);
   if (synth.speaking || synth.pending) synth.cancel();
   if (synth.paused) synth.resume();
   synth.speak(u);
