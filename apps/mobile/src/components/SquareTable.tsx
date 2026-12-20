@@ -8,7 +8,7 @@ import { Circle, ClipPath, Defs, Ellipse, G, Line, LinearGradient, Path, Polylin
 import type { WorldId } from '@shanghai/protocol';
 import type { ThemeId } from '../lib/themes';
 import type { World } from '../lib/worlds';
-import { ChristmasCloth, CornerDecor } from './festive';
+import { ChristmasCloth, CornerDecor, MoonCloth, SpringCloth } from './festive';
 
 /** A colour lightened (t > 0) or darkened (t < 0) toward white or black. */
 export function shade(hex: string, t: number): string {
@@ -47,6 +47,10 @@ export function SquareTable({ size, world, wind, theme, wall, hands }: { size: n
       <Rect x={12} y={12} width={174} height={174} rx={8} fill="url(#cloth)" />
       {theme === 'christmas' ? (
         <ChristmasCloth />
+      ) : theme === 'chinesenewyear' ? (
+        <SpringCloth />
+      ) : theme === 'midautumn' ? (
+        <MoonCloth />
       ) : (
         <G clipPath="url(#clothClip)" opacity={0.2}>
           {clothPattern(world.id, shade(cloth, 0.55))}
