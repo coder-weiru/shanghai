@@ -21,6 +21,7 @@ import { Bouncy } from './Bouncy';
 import { SquareTable } from './SquareTable';
 import { HandRow } from './HandRow';
 import { SpeechBubble, type BubbleKind } from './SpeechBubble';
+import { EmojiFlight, EMOJI_FLIGHT_MS } from './EmojiFlight';
 import type { HeroId } from './heroCast';
 import { chipBalance, chipText } from '../lib/chips';
 
@@ -56,8 +57,7 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
   const [selected, setSelected] = useState<TileId | null>(null);
   const [busy, setBusy] = useState(false);
   const [bubbles, setBubbles] = useState<Record<number, Bubble>>({});
-  const [flying, setFlying] = useState<{ seat: Seat; emoji: string; n: number } | null>(null);
-  const [chat, setChat] = useState(false);
+    const [chat, setChat] = useState(false);
   const [panel, setPanel] = useState<'scores' | 'voice' | null>(null);
   const [dealt, setDealt] = useState<number>(0);
   const [banner, setBanner] = useState(false);
@@ -139,14 +139,22 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
   useEffect(() => {
     if (said) bubble(said.seat, world.quickLines[said.line] ?? world.quickLines[0]!);
   }, [said?.n]);
+  // Thrown emoji fly up from the thrower; each stays until its flight ends, so quick throws overlap.
+  const [flights, setFlights] = useState<{ seat: Seat; emoji: number; n: number }[]>([]);
   useEffect(() => {
-    if (reacted) setFlying({ seat: reacted.seat, emoji: EMOJI[reacted.emoji] ?? '👍', n: reacted.n });
-  }, [reacted?.n]);
-  useEffect(() => {
-    if (!flying) return;
-    const id = setTimeout(() => setFlying(null), 1600);
+    if (!reacted) return;
+    const f = reacted;
+    setFlights((fs) => [...fs.slice(-5), f]);
+    const id = setTimeout(() => setFlights((fs) => fs.filter((x) => x.n !== f.n)), EMOJI_FLIGHT_MS);
     return () => clearTimeout(id);
-  }, [flying?.n]);
+  }, [reacted?.n]);
+  const [screen, setScreen] = useState({ w: 0, h: 0 });
+  /** Where a seat's emoji start: by their figure. */
+  const flightFrom = (s: Seat) => {
+    const rel = (s - me + 4) % 4;
+    const { w, h } = screen;
+    return rel === 0 ? { x: 70, y: h - 200 } : rel === 1 ? { x: w - 50, y: h * 0.32 } : rel === 2 ? { x: w / 2, y: 110 } : { x: 50, y: h * 0.32 };
+  };
 
   // Bubbles fade after a few seconds.
   useEffect(() => {
@@ -242,7 +250,7 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
   const tileSize = Math.max(20, Math.min(40, Math.floor((width - 16) / 15) - 2));
 
   return (
-    <View style={[styles.screen, { backgroundColor: world.table }]}>
+    <View style={[styles.screen, { backgroundColor: world.table }]} onLayout={(e) => setScreen({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
       <View style={styles.topBar}>
         <Pressable onPress={() => router.replace('/')} hitSlop={8}>
           <Text style={styles.topText}>⌂</Text>
@@ -315,7 +323,6 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
                     active={h.turn === s && h.phase === 'turn'}
                     bubble={bubbles[s]}
                     edge={theme.bubbleEdge ?? world.tiles.edge}
-                    flying={flying?.seat === s ? flying.emoji : undefined}
                     connected={table.seats[s]?.connected || !!table.seats[s]?.bot}
                   />
                 );
@@ -366,11 +373,11 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
       </View>
 
       <View style={styles.mine}>
-        {(bubbles[me] || flying?.seat === me) && (
+        {bubbles[me] && (
           <View style={styles.myBubble}>
             <SpeechBubble
-              key={`${bubbles[me]?.at ?? 0}${flying?.seat === me ? flying.emoji : ''}`}
-              text={`${flying?.seat === me ? flying.emoji + ' ' : ''}${bubbles[me]?.text ?? ''}`.trim()}
+              key={bubbles[me]!.at}
+              text={bubbles[me]!.text}
               kind={bubbles[me]?.kind ?? 'chat'}
               side="me"
               edge={theme.bubbleEdge ?? world.tiles.edge}
@@ -535,6 +542,8 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
 
       {panel === 'voice' && <VoiceMenu figure={figure(me)} onClose={() => setPanel(null)} />}
       {panel === 'scores' && <Scoreboard table={table} view={view} world={world} nameOf={nameOf} onClose={() => setPanel(null)} />}
+      {screen.w > 0 &&
+        flights.map((f) => <EmojiFlight key={f.n} char={EMOJI[f.emoji] ?? '👍'} index={f.emoji} {...flightFrom(f.seat)} />)}
       {burst > 0 && <WinBurst key={burst} emoji={theme.winBurst} onDone={() => setBurst(0)} />}
       {table.status === 'paused' && (
         <View style={styles.pausedCover}>
@@ -603,7 +612,7 @@ function WinBurst({ emoji, onDone }: { emoji: string[]; onDone: () => void }) {
 
 function Opponent(p: {
   pos: object; side: 'top' | 'left' | 'right'; edge: string; seat: Seat; name: string; emoji: string; hero?: HeroId | undefined; theme: ThemeId; hat: string; fig: number;
-  world: World; view: SeatView; active: boolean; bubble?: Bubble | undefined; flying?: string; connected: boolean;
+  world: World; view: SeatView; active: boolean; bubble?: Bubble | undefined; connected: boolean;
 }) {
   const h = p.view.hand!;
   return (
@@ -624,11 +633,11 @@ function Opponent(p: {
       </Text>
       <Melds melds={h.melds[p.seat]!} flowers={h.flowers[p.seat]!} world={p.world} size={9} />
       </View>
-      {(p.bubble || p.flying) && (
+      {p.bubble && (
         <View style={[styles.bubble, p.side === 'right' && styles.bubbleRight]}>
           <SpeechBubble
-            key={`${p.bubble?.at ?? 0}${p.flying ?? ''}`}
-            text={`${p.flying ? p.flying + ' ' : ''}${p.bubble?.text ?? ''}`.trim()}
+            key={p.bubble.at}
+            text={p.bubble.text}
             kind={p.bubble?.kind ?? 'chat'}
             side={p.side}
             edge={p.edge}
