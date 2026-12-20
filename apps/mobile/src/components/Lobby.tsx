@@ -43,40 +43,7 @@ export function Lobby({ table, me, isCreator, send }: Props) {
       </Text>
       <Button title={tr('Share invite link')} onPress={share} />
 
-      <View style={styles.seats}>
-        {table.seats.map((s) => {
-          const fig = figureOf(world, s.figure, s.bot);
-          const empty = s.name === null;
-          return (
-            <Pressable key={s.seat} style={[styles.seat, s.seat === me && styles.mySeat]} disabled={!empty} onPress={() => send({ t: 'sit', seat: s.seat })}>
-              <Text style={styles.wind}>{WIND[s.seat]}</Text>
-              {empty ? <Text style={styles.figure}>🪑</Text> : <Bouncy emoji={fig.emoji} hero={fig.hero} theme={themeId} seat={s.seat} size={40} still={!s.bot && !s.connected} />}
-              <Text style={styles.name} numberOfLines={1}>
-                {empty ? (lang === 'zh' ? '空位' : 'Empty') : s.name || pick(fig.name, lang)}
-                {s.bot ? ' 🤖' : !empty && !s.connected ? ' 💤' : ''}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
-
-      {mine && !mine.bot && (
-        <View style={styles.panel}>
-          <Text style={styles.heading}>{tr('Pick your figure')}</Text>
-          <View style={styles.figures}>
-            {Array.from({ length: FIGURE_SLOTS }, (_, i) => {
-              const f = world.figures[i]!;
-              return (
-                <Pressable key={i} disabled={taken.has(i)} onPress={() => send({ t: 'figure', slot: i })} style={[styles.fig, mine.figure === i && styles.figOn, taken.has(i) && styles.figTaken]}>
-                  {f.hero ? <Avatar hero={f.hero} size={44} /> : <Text style={styles.figEmoji}>{f.emoji}</Text>}
-                  <Text style={styles.figName}>{pick(f.name, lang)}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        </View>
-      )}
-
+      {/* Table settings sit near the top, so the pinned Start bar never covers them (Wei Ru, Dec 19). */}
       <View style={styles.panel}>
         <Pressable
           accessibilityRole="button"
@@ -126,6 +93,41 @@ export function Lobby({ table, me, isCreator, send }: Props) {
         </>
         )}
       </View>
+
+      <View style={styles.seats}>
+        {table.seats.map((s) => {
+          const fig = figureOf(world, s.figure, s.bot);
+          const empty = s.name === null;
+          return (
+            <Pressable key={s.seat} style={[styles.seat, s.seat === me && styles.mySeat]} disabled={!empty} onPress={() => send({ t: 'sit', seat: s.seat })}>
+              <Text style={styles.wind}>{WIND[s.seat]}</Text>
+              {empty ? <Text style={styles.figure}>🪑</Text> : <Bouncy emoji={fig.emoji} hero={fig.hero} theme={themeId} seat={s.seat} size={40} still={!s.bot && !s.connected} />}
+              <Text style={styles.name} numberOfLines={1}>
+                {empty ? (lang === 'zh' ? '空位' : 'Empty') : s.name || pick(fig.name, lang)}
+                {s.bot ? ' 🤖' : !empty && !s.connected ? ' 💤' : ''}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
+      {mine && !mine.bot && (
+        <View style={styles.panel}>
+          <Text style={styles.heading}>{tr('Pick your figure')}</Text>
+          <View style={styles.figures}>
+            {Array.from({ length: FIGURE_SLOTS }, (_, i) => {
+              const f = world.figures[i]!;
+              return (
+                <Pressable key={i} disabled={taken.has(i)} onPress={() => send({ t: 'figure', slot: i })} style={[styles.fig, mine.figure === i && styles.figOn, taken.has(i) && styles.figTaken]}>
+                  {f.hero ? <Avatar hero={f.hero} size={44} /> : <Text style={styles.figEmoji}>{f.emoji}</Text>}
+                  <Text style={styles.figName}>{pick(f.name, lang)}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+      )}
+
     </ScrollView>
 
       {isCreator && (

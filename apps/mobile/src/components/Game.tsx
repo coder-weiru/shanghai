@@ -163,6 +163,7 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
 
   const moves = useMemo(() => movesFrom(view?.me.legal ?? []), [view]);
   const myTurn = !!view?.hand && view.hand.phase === 'turn' && view.hand.turn === me && moves.discards.size > 0;
+  const otherDiscard = !!view?.hand?.claimWindow && view.hand.claimWindow.about === 'discard' && view.hand.claimWindow.seat !== me;
   const turnKey = `${view?.handNo}:${view?.hand?.turn}:${view?.hand?.discards.flat().length}:${view?.hand?.melds.flat().length}`;
 
   // Nudges: 30, 60 and 90 seconds into your turn, another figure teases you (SPEC "Table feel").
@@ -230,8 +231,12 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
 
       <View style={styles.tableArea} onLayout={(e) => setArea({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
         {area.w > 0 && (() => {
-          const S = Math.floor(Math.min(area.w - 8, area.h - 4) * 0.96);
-          const d = Math.max(9, Math.min(16, Math.floor(S / 28)));
+          // Spare height under the table holds each player's latest discard, big enough to read (Wei Ru, Dec 19).
+          const spare = area.h - area.w;
+          const strip = spare >= 0 ? 72 : 0;
+          const S = Math.floor(Math.min(area.w - 8, area.h - 4 - strip) * 0.96);
+          const d = Math.max(9, Math.min(17, Math.floor(S / 26)));
+          const big = Math.max(18, Math.min(34, Math.floor((strip - 22) / 1.45)));
           const fig = Math.max(24, Math.floor(S * 0.085));
           // Discards sit inside the wall, which runs round the cloth at about 0.27S to 0.73S.
           const ring = { l: S * 0.29, t: S * 0.285, r: S * 0.71, b: S * 0.715 };
@@ -244,7 +249,7 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
             </View>
           );
           return (
-            <View style={{ width: S, height: S }}>
+            <View style={{ width: S, height: S + strip }}>
               <View style={{ position: 'absolute', left: S * 0.08, top: S * 0.08 }} pointerEvents="none">
                 <SquareTable
                   size={S * 0.84}
@@ -300,10 +305,37 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
                       {hasClaim(moves) ? ` · ${(claimLeft / 1000).toFixed(1)}s` : ''}
                     </Text>
                   </View>
+                ) : h.lastDiscard ? (
+                  <View style={styles.window}>
+                    <Tile tile={h.lastDiscard.tile} style={style} size={Math.round(d * 2)} />
+                    <Text style={styles.windowText} numberOfLines={1}>
+                      {nameOf(h.lastDiscard.seat)}
+                    </Text>
+                  </View>
                 ) : (
                   <Text style={styles.wall}>🀫 {h.wallLeft}</Text>
                 )}
               </View>
+              {strip > 0 && (
+                <View style={[styles.latest, { top: S + 4, width: S }]} pointerEvents="none">
+                  {[3, 2, 1, 0].map((rel) => {
+                    const s = seatAt(rel);
+                    const t = h.discards[s]!.at(-1);
+                    return (
+                      <View key={s} style={styles.latestSeat}>
+                        {t !== undefined ? (
+                          <Tile tile={t} style={style} size={big} highlight={h.lastDiscard?.tile === t && h.lastDiscard.seat === s} />
+                        ) : (
+                          <View style={{ width: big, height: big * 1.35 }} />
+                        )}
+                        <Text style={[styles.latestName, h.turn === s && styles.latestNameTurn]} numberOfLines={1}>
+                          {rel === 0 ? (lang === 'zh' ? '我' : 'Me') : nameOf(s)}
+                        </Text>
+                      </View>
+                    );
+                  })}
+                </View>
+              )}
             </View>
           );
         })()}
@@ -352,7 +384,11 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
             <Button key={k} small kind="secondary" title={`杠 ${kindFace(k).main}${kindFace(k).sub}`} onPress={() => act({ t: 'kong', kind: k })} />
           ))}
           {moves.claimKong && <Button small kind="secondary" title="杠" onPress={() => act({ t: 'claim', claim: { type: 'kong' } })} />}
-          {moves.claimPung && <Button small kind="secondary" title="碰" onPress={() => act({ t: 'claim', claim: { type: 'pung' } })} />}
+          {/* After every other player's discard, 吃, 碰 and Pass always show, greyed when you can't use them (Wei Ru, Dec 19). */}
+          {(moves.claimPung || otherDiscard) && (
+            <Button small kind="secondary" title="碰" disabled={!moves.claimPung} onPress={() => act({ t: 'claim', claim: { type: 'pung' } })} />
+          )}
+          {otherDiscard && moves.chows.length === 0 && <Button small kind="secondary" title="吃" disabled onPress={() => {}} />}
           {moves.chows.map(([a, b]) => (
             <Button
               key={`${a}-${b}`}
@@ -362,7 +398,9 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
               onPress={() => act({ t: 'claim', claim: { type: 'chow', tiles: [a, b] } })}
             />
           ))}
-          {moves.pass && hasClaim(moves) && <Button small kind="ghost" title={tr('Pass')} onPress={() => act({ t: 'pass' })} />}
+          {((moves.pass && hasClaim(moves)) || otherDiscard) && (
+            <Button small kind="ghost" title={lang === 'zh' ? '过' : 'Pass 过'} disabled={!moves.pass} onPress={() => act({ t: 'pass' })} />
+          )}
           {myTurn && selected !== null && moves.readyDiscards.has(kindOf(selected)) && (
             <Button small title={lang === 'zh' ? '敲 + 打出' : 'Knock 敲 + discard'} onPress={() => act({ t: 'discard', tile: selected, ready: true })} />
           )}
@@ -536,6 +574,10 @@ const styles = StyleSheet.create({
   zone: { position: 'absolute', flexDirection: 'row', flexWrap: 'wrap', gap: 1, alignContent: 'flex-start', overflow: 'hidden' },
   zoneColumn: { flexDirection: 'column', flexWrap: 'wrap', alignContent: 'center', justifyContent: 'flex-start' },
   middle: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
+  latest: { position: 'absolute', left: 0, flexDirection: 'row', justifyContent: 'space-around', alignItems: 'flex-end' },
+  latestSeat: { alignItems: 'center', gap: 2, minWidth: 60 },
+  latestName: { color: 'rgba(255,255,255,0.8)', fontSize: 11, fontWeight: '700', maxWidth: 80 },
+  latestNameTurn: { color: colors.glow },
   wall: { color: 'rgba(255,255,255,0.75)', fontWeight: '800', fontSize: 13 },
   opp: { position: 'absolute', gap: 1, zIndex: 5 },
   oppTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, justifyContent: 'center' },
@@ -547,7 +589,7 @@ const styles = StyleSheet.create({
   meRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 6 },
   oppMeta: { color: colors.muted, fontSize: 10 },
   bubble: { backgroundColor: colors.paper, color: colors.ink, borderRadius: 8, padding: 4, fontSize: 12, fontWeight: '600', maxWidth: 150, zIndex: 20 },
-  window: { alignItems: 'center', gap: 4, backgroundColor: 'rgba(0,0,0,0.3)', borderRadius: radius, padding: 6 },
+  window: { alignItems: 'center', gap: 4, maxWidth: '100%', backgroundColor: 'rgba(0,0,0,0.3)', borderRadius: radius, padding: 6 },
   windowText: { color: colors.glow, fontWeight: '800', fontSize: 12 },
   mine: { padding: 6, gap: 6, backgroundColor: 'rgba(0,0,0,0.18)' },
   myBubble: { alignSelf: 'center', backgroundColor: colors.paper, color: colors.ink, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4, fontWeight: '700' },
