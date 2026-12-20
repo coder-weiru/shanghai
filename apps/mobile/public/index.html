@@ -26,6 +26,9 @@
       @supports (height: 100dvh) {
         html, body, #root { height: 100dvh; }
       }
+      /* Home Screen app: keep everything clear of the status bar, the notch and the home indicator. */
+      body { background: #1f5f45; }
+      #root { box-sizing: border-box; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
     </style>
       <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" href="/favicon.png" />
