@@ -30,5 +30,17 @@ export async function fetchHistory(code: string, token: string): Promise<TableHi
   return (await r.json()) as TableHistory;
 }
 
+/** Delete a table (its creator only). 'deleted', 'forbidden' when this phone isn't the creator, or 'missing'. */
+export async function deleteTable(code: string, token: string): Promise<'deleted' | 'forbidden' | 'missing'> {
+  const r = await fetch(`${SERVER_URL}/api/tables/${encodeURIComponent(code)}`, {
+    method: 'DELETE',
+    headers: { authorization: `Bearer ${token}` },
+  });
+  if (r.status === 204) return 'deleted';
+  if (r.status === 403) return 'forbidden';
+  if (r.status === 404) return 'missing';
+  throw new Error('Could not reach the server.');
+}
+
 /** Codes are shown as "K7Q XRM"; accept any spacing or case. */
 export const normalizeCode = (input: string) => input.replace(/[\s-]/g, '').toUpperCase();

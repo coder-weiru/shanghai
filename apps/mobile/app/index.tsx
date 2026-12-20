@@ -3,10 +3,10 @@ import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '../src/components/Button';
-import { createTable, normalizeCode } from '../src/lib/api';
+import { createTable, deleteTable, normalizeCode } from '../src/lib/api';
 import { tablePath } from '../src/lib/config';
 import { setPrefs, usePrefs, useT } from '../src/lib/prefs';
-import { deviceToken, savedTables, saveTable, type SavedTable } from '../src/lib/storage';
+import { deviceToken, forgetTable, savedTables, saveTable, type SavedTable } from '../src/lib/storage';
 import { autoTheme, THEME_LIST, THEMES } from '../src/lib/themes';
 import { pick, WORLDS } from '../src/lib/worlds';
 import { colors, radius } from '../src/theme';
@@ -17,6 +17,23 @@ export default function Home() {
   const [name, setName] = useState('');
   const [code, setCode] = useState('');
   const [tables, setTables] = useState<SavedTable[]>([]);
+  const [confirming, setConfirming] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  // 🗑 then a second tap: the creator deletes the table for everyone; anyone else just drops it from this phone (Wei Ru, Dec 20).
+  const remove = async (c: string) => {
+    if (confirming !== c) return setConfirming(c);
+    setConfirming(null);
+    try {
+      const result = await deleteTable(c, await deviceToken());
+      setNotice(result === 'forbidden' ? tr('Removed from your list. Only the creator can delete the table.') : tr('Table deleted.'));
+    } catch {
+      setNotice(tr('Could not reach the server.'));
+      return;
+    }
+    await forgetTable(c);
+    setTables(await savedTables());
+  };
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -103,6 +120,16 @@ export default function Home() {
                   <Text style={styles.savedSub}>{new Date(t.lastSeen).toLocaleDateString()}</Text>
                   <Pressable
                     accessibilityRole="button"
+                    accessibilityLabel={`${tr('Delete')} ${t.code}`}
+                    hitSlop={8}
+                    onPress={() => void remove(t.code)}
+                  >
+                    <Text style={[styles.savedLink, confirming === t.code && styles.savedDanger]}>
+                      {confirming === t.code ? tr('Tap again to delete') : '🗑'}
+                    </Text>
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
                     accessibilityLabel={`${tr('History')} ${t.code}`}
                     hitSlop={8}
                     onPress={() => router.push(`/history/${t.code}`)}
@@ -115,6 +142,7 @@ export default function Home() {
           </View>
         )}
 
+        {notice && <Text style={styles.notice}>{notice}</Text>}
         {error && <Text style={styles.error}>{error}</Text>}
       </ScrollView>
     </SafeAreaView>
@@ -134,6 +162,8 @@ const styles = StyleSheet.create({
   savedSub: { color: colors.muted },
   savedRight: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   savedLink: { color: colors.glow, fontWeight: '700' },
+  savedDanger: { color: '#ffb4ab' },
+  notice: { color: colors.glow, textAlign: 'center', fontWeight: '700' },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center' },
   label: { color: colors.muted, fontWeight: '700', textAlign: 'center', marginBottom: -6 },
   error: { color: '#ffb4ab', textAlign: 'center', fontWeight: '700' },

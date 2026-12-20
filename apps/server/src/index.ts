@@ -8,7 +8,7 @@ export { TableRoom };
 
 const CORS = {
   'access-control-allow-origin': '*',
-  'access-control-allow-methods': 'GET, POST, OPTIONS',
+  'access-control-allow-methods': 'GET, POST, DELETE, OPTIONS',
   'access-control-allow-headers': 'content-type, authorization',
 };
 
@@ -57,6 +57,14 @@ export default {
     if (parts.length === 3 && request.method === 'GET') {
       const preview = await stub.preview();
       return preview ? json(preview) : json({ error: 'Not found' }, 404);
+    }
+
+    // DELETE /api/tables/:code  with "Authorization: Bearer <token>": only the table's creator may delete it.
+    if (parts.length === 3 && request.method === 'DELETE') {
+      const token = /^Bearer (.+)$/.exec(request.headers.get('authorization') ?? '')?.[1] ?? '';
+      const result = token ? await stub.remove(token) : 'missing';
+      if (result === 'deleted') return new Response(null, { status: 204, headers: CORS });
+      return result === 'forbidden' ? json({ error: 'Only the creator can delete this table.' }, 403) : json({ error: 'Not found' }, 404);
     }
 
     // GET /api/tables/:code/history  with "Authorization: Bearer <token>" (kept out of the URL and logs).

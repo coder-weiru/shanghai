@@ -115,6 +115,20 @@ export class Room {
     return { code: this.meta.code, status: this.meta.status, names: SEATS.map((s) => this.nameOf(s)), open: this.meta.status === 'lobby' && this.seats.size < 4 };
   }
 
+  /**
+   * The creator deletes the table, in any state (Wei Ru, Dec 20): everyone is disconnected and nothing is kept.
+   * 'deleted', 'forbidden' for anyone else seated here, or 'missing' for a stranger or a table that is gone.
+   */
+  async remove(token: string): Promise<'deleted' | 'forbidden' | 'missing'> {
+    if (!this.meta || !token) return 'missing';
+    const tokenHash = await this.host.sha256(token);
+    const record = [...this.seats.values()].find((r) => !r.bot && r.tokenHash === tokenHash);
+    if (!record) return 'missing';
+    if (record.seat !== this.meta.creatorSeat) return 'forbidden';
+    this.purge('Table deleted');
+    return 'deleted';
+  }
+
   /** The finished hands, for a player seated at the table (people only, found by their token), else null. */
   async history(token: string): Promise<TableHistory | null> {
     if (!this.meta || !token) return null;
