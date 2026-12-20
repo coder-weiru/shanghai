@@ -8,7 +8,7 @@ import { Circle, ClipPath, Defs, Ellipse, G, Line, LinearGradient, Path, Polylin
 import type { WorldId } from '@shanghai/protocol';
 import type { ThemeId } from '../lib/themes';
 import type { World } from '../lib/worlds';
-import { ChristmasCloth, HolidayTable } from './festive';
+import { ChristmasCloth, CornerDecor, MoonCloth, SpringCloth } from './festive';
 
 /** A colour lightened (t > 0) or darkened (t < 0) toward white or black. */
 export function shade(hex: string, t: number): string {
@@ -47,12 +47,15 @@ export function SquareTable({ size, world, wind, theme, wall, hands }: { size: n
       <Rect x={12} y={12} width={174} height={174} rx={8} fill="url(#cloth)" />
       {theme === 'christmas' ? (
         <ChristmasCloth />
+      ) : theme === 'chinesenewyear' ? (
+        <SpringCloth />
+      ) : theme === 'midautumn' ? (
+        <MoonCloth />
       ) : (
         <G clipPath="url(#clothClip)" opacity={0.2}>
           {clothPattern(world.id, shade(cloth, 0.55))}
         </G>
       )}
-      {(theme === 'chinesenewyear' || theme === 'midautumn') && <HolidayTable kind={theme === 'chinesenewyear' ? 'spring' : 'midautumn'} />}
       <Rect x={17} y={17} width={164} height={164} rx={6} fill="none" stroke={shade(cloth, 0.3)} strokeWidth={0.8} strokeDasharray="3 2" />
       <G opacity={0.22}>
         <Circle cx={100} cy={100} r={22} fill="none" stroke="#ffffff" strokeWidth={1.2} />
@@ -61,6 +64,7 @@ export function SquareTable({ size, world, wind, theme, wall, hands }: { size: n
         </SvgText>
       </G>
       {hands && <StandingHands hands={hands} back={world.tiles.back} edge={world.tiles.edge} seed={wall?.seed ?? 0} />}
+      {theme && theme !== 'everyday' && <CornerDecor theme={theme} />}
       {wall && <Wall wall={wall} back={world.tiles.back} edge={world.tiles.edge} ink={world.tiles.backInk ?? '#ffffff'} />}
     </Svg>
   );

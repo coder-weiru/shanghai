@@ -217,7 +217,7 @@ One player creates a table and shares an invite link; when four seats are filled
 4. The lobby shows four seats around a table. Each player picks a figure from the table's world. The creator picks the world and theme, the rule set (清混碰 or 敲麻), the 勒子 cap, 大包 or 小包, playing to the last tile or keeping 16 back, 抢杠胡 on or off, the starting chips (default 1,000) and whether the game ends once someone runs out, and can fill empty seats with computer players.
 5. When all four seats are full, the creator taps **Start**.
 
-No accounts in v1: a player is a name plus a device token, so a dropped player can rejoin the same seat from the same phone. In a game against computer players (one person, three bots), the table code alone takes the person's seat back from any phone or app (Wei Ru, Dec 20), because iPhone keeps Safari and the Home Screen app apart. With two or more people at the table, a started game still turns away a new phone.
+No accounts in v1: a player is a name plus a device token, so a dropped player can rejoin the same seat from the same phone. In a game against computer players (one person, three bots), the table code alone takes the person's seat back from any phone or app (Wei Ru, Dec 20), because iPhone keeps Safari and the Home Screen app apart. With two or more people at the table, a started game still turns away a new phone. On Home, 🗑 then a second tap deletes a saved table: its creator deletes it for everyone, in any state; anyone else only removes it from their own list (Wei Ru, Dec 20).
 
 ### Screens
 

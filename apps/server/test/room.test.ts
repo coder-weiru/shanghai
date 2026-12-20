@@ -134,6 +134,25 @@ describe('The lobby', () => {
     expect(await room.history(token(5))).not.toBeNull();
   });
 
+  it('lets only the creator delete the table, in any state', async () => {
+    const host = new FakeHost();
+    const room = new Room(host);
+    await room.init('K7QXRM', 'Ann', token(0));
+    const a = host.open();
+    await send(room, a, { t: 'hello', v: 1, token: token(0) });
+    const b = host.open();
+    await send(room, b, { t: 'hello', v: 1, token: token(1), name: 'Bo' });
+    await send(room, a, { t: 'addBots' });
+    await send(room, a, { t: 'start' });
+    expect(await room.remove(token(1))).toBe('forbidden');
+    expect(await room.remove(token(7))).toBe('missing');
+    expect(await room.remove(token(0))).toBe('deleted');
+    expect(a.closed?.code).toBe(CLOSE.UNAUTHORIZED);
+    expect(b.closed?.code).toBe(CLOSE.UNAUTHORIZED);
+    expect(room.preview()).toBeNull();
+    expect(await room.remove(token(0))).toBe('missing');
+  });
+
   it('keeps seats in a started game with two people', async () => {
     const host = new FakeHost();
     const room = new Room(host);

@@ -82,6 +82,10 @@ export class TableRoom extends DurableObject<Env> {
     return this.room.preview();
   }
 
+  remove(token: string) {
+    return this.room.remove(token);
+  }
+
   history(token: string) {
     return this.room.history(token);
   }

@@ -237,7 +237,6 @@ export function ChristmasCloth() {
       <G opacity={0.85}>
         <HollyWreath c={c} r={58} />
       </G>
-      {[[30, 30], [170, 30], [30, 170], [170, 170]].map(([x = 0, y = 0]) => <Poinsettia key={`${x}${y}`} x={x} y={y} r={10} />)}
       {[[100, 26], [26, 100], [174, 100], [100, 174]].map(([x = 0, y = 0]) => <Path key={`${x}${y}`} d={star(x, y, 4.6, 2)} fill={XMAS.gold} stroke="#b8860b" strokeWidth={0.4} />)}
       <G stroke="#ffffff" strokeOpacity={0.5} strokeWidth={0.9} strokeLinecap="round">
         {[[58, 52], [142, 56], [54, 146], [146, 142], [100, 60], [100, 140]].map(([x = 0, y = 0]) => (
@@ -248,6 +247,167 @@ export function ChristmasCloth() {
           </G>
         ))}
       </G>
+    </G>
+  );
+}
+
+/** A gold cloud curl (祥云) at (x, y). */
+const cloud = (x: number, y: number, r: number, c: string, k: string) => (
+  <Path key={k} d={`M${x - r * 1.6} ${y} a${r * 0.6} ${r * 0.6} 0 0 1 ${r * 0.9} ${-r * 0.5} a${r * 0.7} ${r * 0.7} 0 0 1 ${r * 1.3} ${-r * 0.2} a${r * 0.6} ${r * 0.6} 0 0 1 ${r} ${r * 0.7} Z`} fill="none" stroke={c} strokeWidth={0.9} strokeLinecap="round" />
+);
+
+/**
+ * The 春节 tablecloth, for the 200×200 box (cloth from 12 to 186): deep red with a gold 回纹 key border,
+ * gold lucky clouds and coins, and a large faint 福 in the middle.
+ */
+export function SpringCloth() {
+  const lo = 12;
+  const span = 174;
+  const grid = [34, 66, 98, 130, 162];
+  return (
+    <G>
+      <Defs>
+        <ClipPath id="springCloth">
+          <Rect x={lo} y={lo} width={span} height={span} rx={8} />
+        </ClipPath>
+      </Defs>
+      <G clipPath="url(#springCloth)">
+        <Rect x={lo} y={lo} width={span} height={span} fill="#b3171d" />
+        {grid.map((x, i) => grid.map((y, j) => ((i + j) % 2 ? cloud(x, y + 2, 5, SPRING.gold, `c${x}${y}`) : (
+          <G key={`k${x}${y}`} opacity={0.75}>
+            <Circle cx={x} cy={y} r={3.6} fill="none" stroke={SPRING.gold} strokeWidth={0.8} />
+            <Rect x={x - 1.2} y={y - 1.2} width={2.4} height={2.4} fill="none" stroke={SPRING.gold} strokeWidth={0.6} />
+          </G>
+        ))))}
+        {/* 回纹 key border in gold */}
+        <Rect x={lo + 3} y={lo + 3} width={span - 6} height={span - 6} rx={6} fill="none" stroke={SPRING.gold} strokeWidth={1.4} />
+        <Rect x={lo + 7} y={lo + 7} width={span - 14} height={span - 14} rx={4} fill="none" stroke={SPRING.gold} strokeWidth={3.2} strokeDasharray="3 1.5 1 1.5" opacity={0.85} />
+        <SvgText x={100} y={118} fontSize={56} fontWeight="bold" fill={SPRING.gold} opacity={0.14} textAnchor="middle">福</SvgText>
+      </G>
+    </G>
+  );
+}
+
+/**
+ * The Mid-Autumn tablecloth, for the 200×200 box: night blue with a large pale full moon, the jade rabbit,
+ * stars, osmanthus sprigs and a silver cloud border.
+ */
+export function MoonCloth() {
+  const lo = 12;
+  const span = 174;
+  return (
+    <G>
+      <Defs>
+        <ClipPath id="moonCloth">
+          <Rect x={lo} y={lo} width={span} height={span} rx={8} />
+        </ClipPath>
+      </Defs>
+      <G clipPath="url(#moonCloth)">
+        <Rect x={lo} y={lo} width={span} height={span} fill={MOON.night} />
+        <Circle cx={100} cy={100} r={44} fill={MOON.gold} opacity={0.16} />
+        <Circle cx={100} cy={100} r={34} fill={MOON.gold} opacity={0.18} />
+        {/* The jade rabbit, sitting on the moon */}
+        <G opacity={0.3} transform="translate(112 112)">
+          <Ellipse cx={0} cy={0} rx={7} ry={5.4} fill={MOON.rabbit} />
+          <Circle cx={-6} cy={-4} r={3.4} fill={MOON.rabbit} />
+          <Ellipse cx={-8} cy={-10} rx={1.2} ry={4} fill={MOON.rabbit} transform="rotate(-15 -8 -10)" />
+          <Ellipse cx={-5} cy={-10.5} rx={1.2} ry={4} fill={MOON.rabbit} transform="rotate(10 -5 -10.5)" />
+        </G>
+        {[[30, 40], [168, 36], [46, 160], [158, 150], [100, 30], [28, 104], [172, 98], [100, 172], [62, 66], [140, 64], [64, 138], [138, 140]].map(([x = 0, y = 0], i) => (
+          <Circle key={i} cx={x} cy={y} r={i % 3 ? 0.9 : 1.4} fill="#ffffff" opacity={0.7} />
+        ))}
+        {[[50, 48, 30], [150, 152, 210], [150, 48, 150], [50, 152, -30]].map(([x = 0, y = 0, a = 0], i) => (
+          <G key={`o${i}`} transform={`translate(${x} ${y}) rotate(${a})`} opacity={0.75}>
+            <Path d="M-10 0 Q0 -2 10 0" stroke="#7a6a3a" strokeWidth={0.7} fill="none" />
+            {[-7, -2, 3, 8].map((dx, j) => (
+              <G key={j}>
+                <Ellipse cx={dx} cy={j % 2 ? 2.4 : -2.4} rx={2.2} ry={1} fill="#4f7a3a" />
+                <Circle cx={dx + 1} cy={j % 2 ? -0.8 : 0.8} r={0.9} fill="#f2a93b" />
+              </G>
+            ))}
+          </G>
+        ))}
+        <Rect x={lo + 3} y={lo + 3} width={span - 6} height={span - 6} rx={6} fill="none" stroke="#d9dde8" strokeWidth={1.2} opacity={0.7} />
+        {[30, 70, 110, 150].map((x) => cloud(x + 8, lo + 12, 4, '#d9dde8', `t${x}`))}
+        {[30, 70, 110, 150].map((x) => cloud(x + 8, lo + span - 6, 4, '#d9dde8', `b${x}`))}
+      </G>
+    </G>
+  );
+}
+
+/** A poinsettia in a red foil pot with a gold band, standing at (0, 0) on its base. */
+function PottedPoinsettia() {
+  return (
+    <G>
+      <Ellipse cx={0} cy={1} rx={9} ry={2.4} fill="#000000" opacity={0.25} />
+      <Path d="M-7 -10 L7 -10 L5.2 0 L-5.2 0 Z" fill={XMAS.red} stroke={XMAS.redDark} strokeWidth={0.6} />
+      <Rect x={-7.6} y={-11.5} width={15.2} height={3} rx={1} fill={XMAS.gold} stroke="#b8860b" strokeWidth={0.4} />
+      <Path d="M-2 -8 L0 -4 L2 -8" stroke="#ffffff" strokeOpacity={0.5} strokeWidth={0.6} fill="none" />
+      <Poinsettia x={0} y={-17} r={9} />
+    </G>
+  );
+}
+
+/** A fanned stack of red packets (红包) with gold 福 coins, standing at (0, 0). */
+function RedPackets() {
+  const packets: [number, number, number][] = [[-8, -2, -24], [-3, -5, -8], [3, -5, 8], [8, -2, 24], [0, 0, 0]];
+  return (
+    <G>
+      <Ellipse cx={0} cy={2} rx={13} ry={2.6} fill="#000000" opacity={0.25} />
+      {packets.map(([x, y, a], i) => (
+        <G key={i} transform={`translate(${x} ${y}) rotate(${a})`}>
+          <Rect x={-5} y={-15} width={10} height={15} rx={1} fill={SPRING.red} stroke={SPRING.redDark} strokeWidth={0.5} />
+          <Path d="M-5 -15 L0 -11 L5 -15" fill="none" stroke={SPRING.redDark} strokeWidth={0.5} />
+          <Circle cx={0} cy={-7} r={2.8} fill={SPRING.gold} stroke="#b8860b" strokeWidth={0.4} />
+          <SvgText x={0} y={-5.8} fontSize={3.4} fontWeight="bold" fill={SPRING.redDark} textAnchor="middle">福</SvgText>
+        </G>
+      ))}
+    </G>
+  );
+}
+
+/** A teapot and cup with a plate of two mooncakes, standing at (0, 0). */
+function TeaSet() {
+  return (
+    <G>
+      <Ellipse cx={0} cy={1} rx={16} ry={3.2} fill="#000000" opacity={0.25} />
+      {/* Teapot */}
+      <Path d="M-14 -6 Q-19 -10 -17 -15" stroke="#7a4b2a" strokeWidth={1.8} fill="none" strokeLinecap="round" />
+      <Path d="M-2 -10 Q2 -8 0 -4" stroke="#7a4b2a" strokeWidth={1.6} fill="none" />
+      <Ellipse cx={-8} cy={-7} rx={7} ry={6} fill="#9c5a32" stroke="#6b3a1e" strokeWidth={0.6} />
+      <Ellipse cx={-8} cy={-12.6} rx={3.6} ry={1.4} fill="#7a4b2a" />
+      <Circle cx={-8} cy={-14.4} r={1.1} fill="#7a4b2a" />
+      <Path d="M-11 -9 Q-8 -10.5 -5 -9" stroke="#e8c39a" strokeOpacity={0.6} strokeWidth={0.6} fill="none" />
+      {/* Cup */}
+      <Path d="M-1 -5 L5 -5 L4 0 L0 0 Z" fill="#f4f1ea" stroke="#c9c2b2" strokeWidth={0.5} />
+      <Rect x={-1} y={-5.4} width={6} height={1} fill="#4f7a3a" opacity={0.7} />
+      {/* Plate of mooncakes */}
+      <Ellipse cx={10} cy={-1} rx={7.5} ry={2.6} fill="#f4f1ea" stroke="#c9c2b2" strokeWidth={0.5} />
+      {[[7.5, -3.4], [12.5, -3.4]].map(([x, y], i) => (
+        <G key={i}>
+          <Ellipse cx={x} cy={y} rx={2.9} ry={2} fill="#c98a3c" stroke="#8a5a22" strokeWidth={0.4} />
+          <Ellipse cx={x} cy={y} rx={1.6} ry={1} fill="none" stroke="#e8b56a" strokeWidth={0.4} />
+        </G>
+      ))}
+    </G>
+  );
+}
+
+/**
+ * The holiday's decoration at the table's four corners (Wei Ru, Dec 19): potted poinsettias for Christmas,
+ * fanned red packets for 春节, tea sets with mooncakes for Mid-Autumn. For the 200×200 box.
+ */
+export function CornerDecor({ theme }: { theme: 'christmas' | 'chinesenewyear' | 'midautumn' }) {
+  const spots: [number, number, number][] = [[16, 20, -1], [184, 20, 1], [16, 192, -1], [184, 192, 1]];
+  return (
+    <G>
+      {spots.map(([x, y, side], i) => (
+        <G key={i} transform={`translate(${x} ${y})`}>
+          {theme === 'christmas' && <PottedPoinsettia />}
+          {theme === 'chinesenewyear' && <RedPackets />}
+          {theme === 'midautumn' && <G transform={`scale(${side} 1)`}><TeaSet /></G>}
+        </G>
+      ))}
     </G>
   );
 }
