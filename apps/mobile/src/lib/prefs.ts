@@ -97,6 +97,7 @@ const ZH: Record<string, string> = {
   'High': '高',
   'Speed': '语速',
   'Test my voice': '试听',
+  'Pick a tile, then tap 出牌 (or tap the tile again).': '选一张牌，再点 出牌（或者再点一下那张牌）。',
   'Voice used:': '刚才用的声音：',
   'Voices this phone gives the game:': '这台手机给游戏的语音：',
   none: '没有',

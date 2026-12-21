@@ -517,11 +517,20 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
           {((moves.pass && hasClaim(moves)) || otherDiscard) && (
             <Button small kind="ghost" title={lang === 'zh' ? '过' : 'Pass 过'} disabled={hints && !moves.pass} onPress={() => (moves.pass ? act({ t: 'pass' }) : setFlash(null))} />
           )}
+          {/* An explicit 出牌 button beside the double tap (Wei Ru, Dec 21). */}
+          {myTurn && view.me.hand.concat(view.me.drawn ?? []).some((t) => canDiscard(moves, t)) && (
+            <Button
+              small
+              title={lang === 'zh' ? '出牌' : 'Play 出牌'}
+              disabled={busy || selected === null || !canDiscard(moves, selected)}
+              onPress={() => selected !== null && act({ t: 'discard', tile: selected, ...(moves.plain.has(kindOf(selected)) ? {} : { ready: true }) })}
+            />
+          )}
           {myTurn && selected !== null && moves.readyDiscards.has(kindOf(selected)) && (
             <Button small title={lang === 'zh' ? '敲 + 打出' : 'Knock 敲 + discard'} onPress={() => act({ t: 'discard', tile: selected, ready: true })} />
           )}
           {myTurn && !hasClaim(moves) && !moves.selfWin && moves.kongs.length === 0 && (
-            <Text style={styles.hint}>{selected === null ? tr('Tap a tile, then tap it again to discard.') : ''}</Text>
+            <Text style={styles.hint}>{selected === null ? tr('Pick a tile, then tap 出牌 (or tap the tile again).') : ''}</Text>
           )}
         </View>
 

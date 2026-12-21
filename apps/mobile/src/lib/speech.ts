@@ -1,7 +1,7 @@
 /** Spoken calls and lines, in the caller's language and in the voice they picked (or one to fit their figure). */
 import { markRefused, markStarted } from './soundCheck';
 import { pitchFor, STYLE, styleFor } from './voiceStyle';
-import { assignVoices, type DeviceVoice, type Gender } from './voiceAssign';
+import { assignVoices, genderOf, type DeviceVoice, type Gender } from './voiceAssign';
 export { pitchFor, styleFor } from './voiceStyle';
 import * as Speech from 'expo-speech';
 import { Platform } from 'react-native';
@@ -18,10 +18,36 @@ type WebSynth = {
   resume(): void;
   speak(u: unknown): void;
   getVoices(): WebVoice[];
+  addEventListener?(t: string, f: () => void): void;
 };
 
 const webSynth = (): WebSynth | null =>
   Platform.OS === 'web' && typeof window !== 'undefined' ? ((window as unknown as { speechSynthesis?: WebSynth }).speechSynthesis ?? null) : null;
+
+/**
+ * iPhone hands a web page its voice list late: getVoices() is often empty at first and fills in after a
+ * 'voiceschanged' event. Every line then fell back to the default woman's voice (Wei Ru, Dec 20: four players,
+ * one woman's voice). Keep the last full list, and keep asking until it arrives.
+ */
+let cachedVoices: WebVoice[] = [];
+function voicesNow(synth: WebSynth): WebVoice[] {
+  const v = synth.getVoices();
+  if (v.length > 0) cachedVoices = v;
+  return cachedVoices;
+}
+let watching = false;
+function watchVoices(): void {
+  const synth = webSynth();
+  if (watching || !synth) return;
+  watching = true;
+  voicesNow(synth);
+  synth.addEventListener?.('voiceschanged', () => voicesNow(synth));
+  let tries = 0;
+  const poll = setInterval(() => {
+    tries += 1;
+    if (voicesNow(synth).length > 0 || tries > 40) clearInterval(poll);
+  }, 250);
+}
 
 /** The voice the last line used, and the phone's voices for a language, for the voice menu. */
 let lastVoice: string | null = null;
@@ -30,7 +56,7 @@ export function phoneVoices(lang: Lang): string[] {
   const synth = webSynth();
   if (!synth) return [];
   const want = lang === 'zh' ? /^(zh|cmn|yue)/i : /^en/i;
-  return synth.getVoices().filter((v) => want.test(v.lang)).map((v) => `${v.name} (${v.lang})`);
+  return voicesNow(synth).filter((v) => want.test(v.lang)).map((v) => `${v.name} (${v.lang})`);
 }
 
 /** The table's seat genders, set by the game screen, so each seat gets its own device voice. */
@@ -44,7 +70,7 @@ export function setSeatGenders(g: (Gender | null)[]): void {
  * matched to a man's or woman's voice (as 80 Points does). Without a seat, the first voice for the language.
  */
 function voiceFor(synth: WebSynth, lang: Lang, seat?: number, woman?: boolean): WebVoice | undefined {
-  const voices = synth.getVoices();
+  const voices = voicesNow(synth);
   const list: DeviceVoice[] = voices.map((v) => ({ id: v.name, name: v.name, lang: v.lang }));
   const genders = [...seatGenders];
   const at = seat ?? 0;
@@ -82,7 +108,7 @@ function speakWeb(synth: WebSynth, text: string, lang: Lang, pitch: number, rate
     markRefused();
     report?.(`error:${e?.error ?? 'unknown'}`);
   };
-  if (report) setTimeout(() => !started && report(synth.getVoices().length === 0 ? 'novoices' : 'silent'), 2500);
+  if (report) setTimeout(() => !started && report(voicesNow(synth).length === 0 ? 'novoices' : 'silent'), 2500);
   if (synth.speaking || synth.pending) synth.cancel();
   if (synth.paused) synth.resume();
   synth.speak(u);
@@ -98,10 +124,12 @@ export type Report = (status: string) => void;
 let unlocked = false;
 export function unlockSpeech(): void {
   const synth = webSynth();
+  watchVoices();
   if (unlocked || !synth || typeof document === 'undefined') return;
   const go = () => {
     if (unlocked) return;
     unlocked = true;
+    watchVoices();
     try {
       const U = (window as unknown as { SpeechSynthesisUtterance: new (t: string) => Record<string, unknown> }).SpeechSynthesisUtterance;
       const u = new U(' ');
@@ -124,7 +152,13 @@ export function say(line: Line, figure: Figure, lang: Lang = usePrefs.getState()
     const synth = webSynth();
     const r = rate * STYLE[styleFor(figure, choice)].rate;
     const woman = !choice || choice.kind === 'auto' ? figure.voice === 'female' : choice.kind === 'woman';
-    if (synth) return speakWeb(synth, line[lang], lang, pitchFor(figure, choice), r, voiceFor(synth, lang, seat, woman), report);
+    if (synth) {
+      watchVoices();
+      const v = voiceFor(synth, lang, seat, woman);
+      // A man with no man's voice on the phone: speak lower, so he still sounds like a man.
+      const deeper = !woman && (!v || genderOf(v.name) !== 'm') ? 0.78 : 1;
+      return speakWeb(synth, line[lang], lang, pitchFor(figure, choice) * deeper, r, v, report);
+    }
     if (Platform.OS === 'web') return report?.('unsupported');
     Speech.stop();
     Speech.speak(line[lang], { language: lang === 'zh' ? 'zh-CN' : 'en-US', pitch: pitchFor(figure, choice), rate: r });
