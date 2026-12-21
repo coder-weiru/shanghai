@@ -50,7 +50,7 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
   const [, setArrangeTick] = useState(0);
   const [flash, setFlash] = useState<string | null>(null);
   const [chowPick, setChowPick] = useState(false);
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const world = worldOf(table.look.world);
   const theme = resolveTheme(table.look.theme);
   const [burst, setBurst] = useState<number>(0);
@@ -284,7 +284,32 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
   const waiting = new Set(view.me.waitingOn);
   const seatAt = (rel: number) => ((me + rel) % 4) as Seat;
   const showResult = view.phase === 'handOver' || view.phase === 'over';
-  const tileSize = Math.max(20, Math.min(40, Math.floor((width - 16) / 15) - 2));
+  // Wide screens (a phone held sideways, an iPad): the table alone on the left, your side on the right, like 80 Points (Wei Ru, Dec 21).
+  const wide = width > height * 1.15;
+  const sideW = wide ? Math.max(330, Math.floor(width * 0.46)) : width;
+  const tileSize = Math.max(20, Math.min(wide ? 56 : 40, Math.floor((sideW - 16) / 15) - 2));
+
+  // One round of discards, big enough to read: under the table, or beside your tiles on a wide screen.
+  const roundSeats = (big: number) => (
+    <>
+    {[3, 2, 1, 0].map((rel) => {
+      const s = seatAt(rel);
+      const t = roundTiles.tiles[s];
+      return (
+        <View key={s} style={styles.latestSeat}>
+          {t !== undefined ? (
+            <Tile tile={t} style={style} size={big} highlight={h.lastDiscard?.tile === t && h.lastDiscard.seat === s} />
+          ) : (
+            <View style={{ width: big, height: big * 1.35 }} />
+          )}
+          <Text style={[styles.latestName, h.turn === s && styles.latestNameTurn]} numberOfLines={1}>
+            {rel === 0 ? (lang === 'zh' ? '我' : 'Me') : nameOf(s)}
+          </Text>
+        </View>
+      );
+    })}
+    </>
+  );
 
   return (
     <View style={[styles.screen, { backgroundColor: world.table }]} onLayout={(e) => setScreen({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
@@ -298,13 +323,14 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
         <View style={{ width: 24 }} />
       </View>
 
+      <View style={wide ? styles.wideBody : styles.body}>
       <View style={styles.tableArea} onLayout={(e) => setArea({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
         {area.w > 0 && (() => {
           // Spare height under the table holds each player's latest discard, big enough to read (Wei Ru, Dec 19).
           // On a phone turned sideways the row stands as a column beside the table (Wei Ru, Dec 20).
           const spare = area.h - area.w;
-          const side = spare < 0;
-          const strip = side ? 0 : 72;
+          const side = !wide && spare < 0;
+          const strip = wide || side ? 0 : 72;
           const col = side ? 230 : 0;
           const S = Math.floor(Math.min(area.w - 8 - col, area.h - 4 - strip) * 0.96);
           const d = Math.max(9, Math.min(17, Math.floor(S / 26)));
@@ -389,22 +415,7 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
               </View>
               {(strip > 0 || side) && (
                 <View style={[styles.latest, side ? { left: S + 80, top: Math.max(0, (S - 2 * (big * 1.45 + 20)) / 2), width: col - 80, flexWrap: 'wrap', justifyContent: 'center', rowGap: 4 } : { top: S + 4, width: S }]} pointerEvents="none">
-                  {[3, 2, 1, 0].map((rel) => {
-                    const s = seatAt(rel);
-                    const t = roundTiles.tiles[s];
-                    return (
-                      <View key={s} style={styles.latestSeat}>
-                        {t !== undefined ? (
-                          <Tile tile={t} style={style} size={big} highlight={h.lastDiscard?.tile === t && h.lastDiscard.seat === s} />
-                        ) : (
-                          <View style={{ width: big, height: big * 1.35 }} />
-                        )}
-                        <Text style={[styles.latestName, h.turn === s && styles.latestNameTurn]} numberOfLines={1}>
-                          {rel === 0 ? (lang === 'zh' ? '我' : 'Me') : nameOf(s)}
-                        </Text>
-                      </View>
-                    );
-                  })}
+                  {roundSeats(big)}
                 </View>
               )}
             </View>
@@ -412,7 +423,12 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
         })()}
       </View>
 
-      <View style={styles.mine}>
+      <View style={[styles.mine, wide && { width: sideW, justifyContent: 'flex-end' }]}>
+        {wide && (
+          <View style={styles.wideRound} pointerEvents="none">
+            {roundSeats(Math.max(22, Math.min(64, Math.floor(sideW / 4 / 1.8), Math.floor((height - 330) / 1.45))))}
+          </View>
+        )}
         {bubbles[me] && (
           <View style={styles.myBubble}>
             <SpeechBubble
@@ -558,6 +574,7 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
         </View>
       </View>
 
+      </View>
       {chat && (
         <View style={styles.chat}>
           <ScrollView contentContainerStyle={styles.chatLines}>
@@ -721,6 +738,9 @@ function Melds({ melds, flowers, world, size }: { melds: NonNullable<SeatView['h
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
+  body: { flex: 1 },
+  wideBody: { flex: 1, flexDirection: 'row' },
+  wideRound: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', flex: 1, paddingTop: 8 },
   pausedCover: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.6)', alignItems: 'center', justifyContent: 'center', padding: 24, zIndex: 50 },
   pausedCard: { backgroundColor: colors.feltDark, borderRadius: 16, borderWidth: 2, borderColor: colors.gold, padding: 20, gap: 12, alignItems: 'stretch', maxWidth: 340, width: '100%' },
   pausedTitle: { color: colors.white, fontSize: 24, fontWeight: '700', textAlign: 'center' },
