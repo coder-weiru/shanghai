@@ -1,6 +1,6 @@
 /** What one seat may see. Hidden tiles never leave the engine except through the seat's own hand. See ADR 0002. */
 import type { RulesConfig } from './config.js';
-import { legalActions, tilesLeft, winningKinds, type Action, type GameState, type HandResult } from './game.js';
+import { blockedWin, legalActions, tilesLeft, winningKinds, type Action, type GameState, type HandResult } from './game.js';
 import type { Meld } from './scoring.js';
 import type { Kind, Seat, TileId } from './tiles.js';
 import { rng, seedFromHex } from './shuffle.js';
@@ -14,7 +14,7 @@ export type SeatView = {
   scores: number[];
   handNo: number;
   dealer: Seat;
-  me: { seat: Seat; hand: TileId[]; drawn: TileId | null; legal: Action[]; waitingOn: Kind[] };
+  me: { seat: Seat; hand: TileId[]; drawn: TileId | null; legal: Action[]; blockedWin: 'pattern' | 'ready' | null; waitingOn: Kind[] };
   hand: {
     prevailing: number;
     wallLeft: number;
@@ -57,6 +57,7 @@ export function viewFor(state: GameState, seat: Seat): SeatView {
       hand: h ? [...h.hands[seat]!] : [],
       drawn: h && h.turn === seat ? h.drawn : null,
       legal: legalActions(state, seat),
+      blockedWin: blockedWin(state, seat),
       waitingOn: h && h.phase !== 'ended' && h.hands[seat]!.length % 3 === 1 ? winningKinds(state, seat) : [],
     },
     hand: h && {

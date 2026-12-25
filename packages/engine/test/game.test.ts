@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { allAnswered, decide, initialGame, legalActions, tilesLeft, type GameState } from '../src/game.js';
+import { allAnswered, blockedWin, decide, initialGame, legalActions, tilesLeft, type GameState } from '../src/game.js';
 import { isFlower, kindOf, type Seat, type TileId } from '../src/tiles.js';
 import { act, kinds, SEED, setup } from './helpers.js';
 
@@ -181,5 +181,28 @@ describe('End of the wall', () => {
       expect(s.hand!.exhausted).toBe(true);
       expect(s.dealer).toBe(0); // the dealer keeps the deal (Rules question 11)
     }
+  });
+});
+
+describe('Explaining a complete hand that may not win (Wei Ru, Dec 25)', () => {
+  const others: [string, string, string] = ['9m 19s 19p 12345z 5m 2s 3s 4s', '8m 789s 678p 1235z 7m', '6m 7m 3s4s5s6s 7p8p9p 4z 3z 2z 1z'];
+  const after5m = (preset: 'qinghunpeng' | 'qiaoma', hand: string) => {
+    let s = setup({ config: { preset }, hands: [others[0], hand, others[1], others[2]] });
+    s = discard(s, 0, '5m');
+    return s;
+  };
+  it('says 平胡 is blocked under 清混碰', () => {
+    const s = after5m('qinghunpeng', '123m 456s 789p 66z 55m');
+    expect(blockedWin(s, 1)).toBe('pattern');
+    expect(s.hand!.options[1]!.some((o) => o.type === 'win')).toBe(false);
+  });
+  it('says nothing for a big pattern that may win', () => {
+    expect(blockedWin(after5m('qinghunpeng', '111m 222s 333p 44z 55m'), 1)).toBeNull();
+  });
+  it('says nothing when the tile does not complete the hand', () => {
+    expect(blockedWin(after5m('qinghunpeng', '123m 456s 789p 66z 58m'), 1)).toBeNull();
+  });
+  it('says 敲 is needed first under 敲麻', () => {
+    expect(blockedWin(after5m('qiaoma', '123m 456s 789p 66z 55m'), 1)).toBe('ready');
   });
 });

@@ -148,6 +148,26 @@ export function evaluateWin(
 }
 
 /**
+ * Why the seat can't win on the tile in front of it (another player's discard, or its own draw) although the tiles
+ * make a complete hand: 'pattern' when the rule set only allows big patterns (清混碰 平胡), 'ready' when 敲麻 needs 敲
+ * first. Null when it can win, or the tiles don't make a hand at all (Wei Ru, Dec 25).
+ */
+export function blockedWin(state: GameState, seat: Seat): 'pattern' | 'ready' | null {
+  const h = state.hand;
+  if (!h || h.phase === 'ended') return null;
+  let extra: TileId | null;
+  if (h.window && h.window.seat !== seat) extra = h.window.tile;
+  else if (h.phase === 'turn' && h.turn === seat && h.drawn !== null) extra = null;
+  else return null;
+  const selfDrawn = extra === null;
+  if (evaluateWin(state, seat, extra, selfDrawn)) return null;
+  const loose = { ...state, config: { ...state.config, requireReady: false, allowedWins: 'any' as const } };
+  if (!evaluateWin(loose, seat, extra, selfDrawn)) return null;
+  if (state.config.requireReady && !h.ready[seat]) return 'ready';
+  return 'pattern';
+}
+
+/**
  * Kinds that would complete the seat's 13-tile hand under the rules (ignoring 敲, which this is used to check).
  * Kinds the seat already holds all four of are left out.
  */

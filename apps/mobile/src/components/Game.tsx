@@ -233,6 +233,8 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
       }, NUDGE_MS * (i + 1)),
     );
     if (Platform.OS !== 'web') void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+    // A spoken reminder that it's your turn, after any call has been said (Wei Ru, Dec 25).
+    ids.push(setTimeout(() => say({ en: 'Your turn', zh: '轮到你出牌了' }, figure(me), lang, table.seats[me]?.voice, undefined, me), 1200));
     return () => ids.forEach(clearTimeout);
   }, [turnKey, myTurn]);
 
@@ -318,10 +320,19 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
           <Text style={styles.topText}>⌂</Text>
         </Pressable>
         <Text style={styles.topText}>
-          {tr('Hand')} {view.handNo} · {WIND_ZH[h.prevailing]}风 · {tr('Wall')} {h.wallLeft}
+          {tr('Table')} {table.code} · {tr('Hand')} {view.handNo} · {WIND_ZH[h.prevailing]}风 · {tr('Wall')} {h.wallLeft}
         </Text>
         <View style={{ width: 24 }} />
       </View>
+      {h.phase !== 'ended' && (
+        <Text style={[styles.turnLine, h.turn === me && h.phase === 'turn' && styles.turnLineMine]}>
+          {h.phase === 'claims' && h.claimWindow && h.claimWindow.seat !== me && hasClaim(moves)
+            ? tr('Claim or pass?')
+            : h.turn === me
+              ? tr('Your turn to play a tile')
+              : fill({ en: "{name}'s turn", zh: '轮到 {name} 出牌' }, { name: nameOf(h.turn) })[lang]}
+        </Text>
+      )}
 
       <View style={wide ? styles.wideBody : styles.body}>
       <View style={styles.tableArea} onLayout={(e) => setArea({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
@@ -551,6 +562,11 @@ export function Game({ table, me, last, send, rejected, said, reacted }: Props) 
         </View>
 
         {!!flash && <Text style={styles.hint}>{flash}</Text>}
+        {!!view.me.blockedWin && (
+          <Text style={styles.blocked}>
+            {view.me.blockedWin === 'ready' ? tr('Your tiles make a hand, but under 敲麻 you must 敲 first.') : tr("平胡 can't win under 清混碰: only 混一色, 清一色, 碰碰胡 or 风向 hands win. To count hands like 平胡, choose 敲麻 in the lobby under ⚙️ before you start.")}
+          </Text>
+        )}
         <View style={styles.hand}>
           <HandRow
             tiles={shown}
@@ -787,6 +803,9 @@ const styles = StyleSheet.create({
   meld: { flexDirection: 'row', gap: 1 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, minHeight: 40, alignItems: 'center', justifyContent: 'center' },
   hint: { color: colors.muted, fontSize: 13 },
+  blocked: { color: '#ffd166', fontSize: 13, fontWeight: '700', textAlign: 'center' },
+  turnLine: { color: colors.white, textAlign: 'center', fontSize: 14, fontWeight: '700', paddingVertical: 2, backgroundColor: 'rgba(0,0,0,0.12)' },
+  turnLineMine: { color: '#ffd166' },
   hand: { flexDirection: 'row', flexWrap: 'nowrap', justifyContent: 'center', alignItems: 'flex-end', gap: 1, paddingTop: 12 },
   drawnGap: { marginLeft: 6 },
   chat: { position: 'absolute', right: 8, top: 44, width: 280, maxHeight: '70%', backgroundColor: '#1d1d1d', borderRadius: radius, padding: 8, gap: 8 },
